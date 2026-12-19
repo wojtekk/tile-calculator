@@ -27,7 +27,11 @@ export function HelpArticle({ section, onClose }: { section: HelpSection; onClos
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     closeBtn.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onCloseRef.current(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCloseRef.current();
+      // Zamknij is the only control, so keep focus on it instead of letting Tab reach the page behind.
+      else if (e.key === "Tab") { e.preventDefault(); closeBtn.current?.focus(); }
+    };
     document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("keydown", onKey); opener?.focus?.(); };
   }, []);
@@ -45,7 +49,7 @@ export function HelpArticle({ section, onClose }: { section: HelpSection; onClos
         <section id="help-methods">
           <h3>Dwie metody liczenia</h3>
           <figure><AreaDiagram />
-            <figcaption><b>Z powierzchni.</b> Dzielimy powierzchnię netto przez wielkość płytki z fugą i dodajemy zapas na odpady.</figcaption>
+            <figcaption><b>Z powierzchni.</b> Dzielimy powierzchnię netto przez wielkość płytki z fugą, dodajemy zapas na odpady i zaokrąglamy w górę.</figcaption>
           </figure>
           <figure><LayoutDiagram />
             <figcaption><b>Z ułożenia.</b> Układamy płytki w pomieszczeniu i liczymy te, które naprawdę leżą: całe i docinane. Każda docięta zużywa całą płytkę. Dochodzą płytki na ościeżach i zapas na stłuczki.</figcaption>
@@ -54,7 +58,7 @@ export function HelpArticle({ section, onClose }: { section: HelpSection; onClos
           <ul>
             <li>Układ uwzględnia docinki i wąskie paski przy ścianach. Metoda z powierzchni ich nie widzi.</li>
             <li>Zapas jest inny: odpady w metodzie z powierzchni, stłuczki w metodzie z ułożenia.</li>
-            <li>„Do kupienia” bierzemy z układu. Liczba z powierzchni to kontrola: duża różnica oznacza dużo docinków.</li>
+            <li>„Do kupienia” bierzemy z układu. Liczba z powierzchni to kontrola: duża dodatnia różnica oznacza dużo docinków.</li>
           </ul>
         </section>
         <section id="help-options">

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { createRoot } from "react-dom/client";
 import { act } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RULE_LABELS } from "../LayoutOptions";
 import { HelpArticle } from "./HelpArticle";
 import { HelpButton, HelpContext } from "./HelpContext";
@@ -17,6 +17,8 @@ function mount(node: React.ReactNode) {
 }
 afterEach(() => { act(() => root?.unmount()); root = null; document.body.innerHTML = ""; });
 
+const scroll = vi.fn();
+beforeEach(() => { scroll.mockClear(); Element.prototype.scrollIntoView = scroll; });
 const esc = () => act(() => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
 
 describe("HelpArticle", () => {
@@ -66,8 +68,27 @@ describe("HelpArticle", () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it("scrolls to the section that was asked for", () => {
+    const target = () => (scroll.mock.contexts.at(-1) as HTMLElement | undefined)?.id;
+    mount(<HelpArticle section="options" onClose={() => {}} />);
+    expect(target()).toBe("help-options");
+    act(() => root!.unmount()); root = null; scroll.mockClear();
+    mount(<HelpArticle section="results" onClose={() => {}} />);
+    expect(target()).toBe("help-methods");
+  });
+
+  it("traps Tab: the only focusable control is Zamknij, so Tab and Shift+Tab are cancelled", () => {
+    mount(<HelpArticle section="top" onClose={() => {}} />);
+    for (const shiftKey of [false, true]) {
+      const ev = new KeyboardEvent("keydown", { key: "Tab", shiftKey, bubbles: true, cancelable: true });
+      act(() => { document.dispatchEvent(ev); });
+      expect(ev.defaultPrevented).toBe(true);
+      expect(document.activeElement!.textContent).toBe("Zamknij");
+    }
+  });
+
   it("does not throw where scrollIntoView is missing (jsdom)", () => {
-    expect(Element.prototype.scrollIntoView).toBeUndefined();
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
     expect(() => mount(<HelpArticle section="options" onClose={() => {}} />)).not.toThrow();
   });
 });

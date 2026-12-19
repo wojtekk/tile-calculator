@@ -50,7 +50,7 @@ export function LayoutDiagram() {
   return (
     <Svg label="Płytki rozłożone na podłodze; przy brzegu płytki są docięte, a każda docięta zużywa całą płytkę">
       {room(30, 10, 160, 80)}
-      <rect x="170" y="10" width="20" height="80" style={{ fill: "var(--hatch)" }} opacity=".55" />
+      <rect x="180" y="10" width="10" height="80" style={{ fill: "var(--hatch)" }} opacity=".55" />
       {vLines(30, 190, 10, 80, 30, 60)}{hLines(30, 160, 10, 90, 20).slice(1)}
       {note(110, 108, "docięte płytki zużywają całą płytkę")}
     </Svg>
@@ -62,8 +62,8 @@ export function DoorWallDiagram() {
   return (
     <Svg label="Układanie zaczyna się od ściany z drzwiami: przy drzwiach płytki całe, docinki na przeciwległej ścianie">
       {room(50, 10, 120, 80)}
-      <rect x="50" y="10" width="120" height="10" style={{ fill: "var(--hatch)" }} opacity=".55" />
-      {hLines(50, 120, 20, 90, 20).reverse()}{vLines(50, 170, 20, 70, 30, 80)}
+      <rect x="50" y="10" width="120" height="14" style={{ fill: "var(--hatch)" }} opacity=".55" />
+      {[68, 46].map(y => <line key={y} x1="50" x2="170" y1={y} y2={y} stroke={FUGA} strokeWidth="1.5" />)}<line x1="50" x2="170" y1="24" y2="24" stroke={FUGA} strokeWidth="1.5" />{vLines(50, 170, 24, 66, 30, 80)}
       {door(100, 90)}
       {note(110, 108, "drzwi: tu zaczynamy")}
     </Svg>

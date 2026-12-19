@@ -56,3 +56,21 @@ describe("ResultCards: pasek w kolorze płytek", () => {
     expect(html(p, zero)).not.toContain("Ościeża");
   });
 });
+
+describe("ResultCards: plakietka Z resztek", () => {
+  const room = (cutMargin: number) => (q: Project): Project => ({ ...q,
+    wallTiles: { ...q.wallTiles, cutMargin },
+    floorTiles: { ...q.floorTiles, a: 60, b: 60, grout: 0, start: "corner", pattern: "straight", cutMargin } });
+  it("jest, gdy docinki pochodzą z resztek", () => {
+    const { p, results } = setup(room(1));
+    if (!results.floor.ok) throw new Error("floor not ok");
+    expect(results.floor.fromOffcuts).toBeGreaterThan(0);
+    expect(html(p, results)).toContain("Z resztek");
+  });
+  it("nie ma jej, gdy każdy docinek to osobna płytka", () => {
+    const { p, results } = setup(room(100));
+    if (!results.floor.ok || !results.walls.ok) throw new Error("not ok");
+    expect(results.floor.fromOffcuts + results.walls.fromOffcuts).toBe(0);
+    expect(html(p, results)).not.toContain("Z resztek");
+  });
+});

@@ -30,7 +30,10 @@ describe("HelpArticle", () => {
     expect(text).toContain("Z ułożenia");
     expect(document.getElementById("help-methods")).not.toBeNull();
     expect(document.getElementById("help-options")).not.toBeNull();
-    expect(document.querySelectorAll('svg[role="img"]').length).toBe(6);
+    expect(document.querySelectorAll('svg[role="img"]').length).toBe(7);
+    expect(text).toContain("resztka");
+    expect(text).toContain("zapas na cięcie");
+    expect(text).not.toContain("zużywa");
     expect(document.querySelector('[role="dialog"]')!.getAttribute("aria-modal")).toBe("true");
   });
 

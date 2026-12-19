@@ -48,11 +48,26 @@ export function AreaDiagram() {
 /** Method "z ułożenia": real layout, the last column is cut. */
 export function LayoutDiagram() {
   return (
-    <Svg label="Płytki rozłożone na podłodze; przy brzegu płytki są docięte, a każda docięta zużywa całą płytkę">
+    <Svg label="Płytki rozłożone na podłodze; przy brzegu płytki są docięte">
       {room(30, 10, 160, 80)}
       <rect x="180" y="10" width="10" height="80" style={{ fill: "var(--hatch)" }} opacity=".55" />
       {vLines(30, 190, 10, 80, 30, 60)}{hLines(30, 160, 10, 90, 20).slice(1)}
-      {note(110, 108, "docięte płytki zużywają całą płytkę")}
+      {note(110, 108, "liczymy płytki, które naprawdę leżą")}
+    </Svg>
+  );
+}
+
+/** Offcuts: one tile gives a strip for the left wall and, after the kerf, a strip for the right wall. */
+export function OffcutDiagram() {
+  return (
+    <Svg label="Jedna płytka daje dwa docinki: pasek przy lewej i przy prawej ścianie">
+      <rect x="70" y="10" width="80" height="80" fill={TILE} stroke={INK} strokeWidth="2" />
+      <rect x="70" y="10" width="30" height="80" style={{ fill: "var(--hatch)" }} opacity=".55" />
+      <rect x="106" y="10" width="44" height="80" style={{ fill: "var(--hatch)" }} opacity=".3" />
+      <line x1="103" x2="103" y1="6" y2="94" stroke={AKCENT} strokeWidth="2" strokeDasharray="4 3" />
+      <text x="64" y="54" fontSize="10" fill={INK} textAnchor="end">lewa ściana</text>
+      {note(155, 54, "prawa ściana", "start")}
+      {note(110, 110, "rzaz = zapas na cięcie")}
     </Svg>
   );
 }

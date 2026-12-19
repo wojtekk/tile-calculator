@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { RuleId } from "../../engine/types";
 import { RULE_LABELS } from "../LayoutOptions";
-import { AreaDiagram, DoorWallDiagram, LayoutDiagram, NoNarrowDiagram, ViewAxisDiagram, WallsMatchFloorDiagram } from "./diagrams";
+import { AreaDiagram, DoorWallDiagram, LayoutDiagram, NoNarrowDiagram, OffcutDiagram, ViewAxisDiagram, WallsMatchFloorDiagram } from "./diagrams";
 import type { HelpSection } from "./HelpContext";
 
 const RULES: { id: RuleId; text: string; Diagram: () => React.JSX.Element }[] = [
@@ -52,8 +52,10 @@ export function HelpArticle({ section, onClose }: { section: HelpSection; onClos
             <figcaption><b>Z powierzchni.</b> Dzielimy powierzchnię netto przez wielkość płytki z fugą, dodajemy zapas na odpady i zaokrąglamy w górę.</figcaption>
           </figure>
           <figure><LayoutDiagram />
-            <figcaption><b>Z ułożenia.</b> Układamy płytki w pomieszczeniu i liczymy te, które naprawdę leżą: całe i docinane. Każda docięta zużywa całą płytkę. Dochodzą płytki na ościeżach i zapas na stłuczki.</figcaption>
+            <figcaption><b>Z ułożenia.</b> Układamy płytki w pomieszczeniu i liczymy te, które naprawdę leżą: całe i docinane. Dochodzą płytki na ościeżach i zapas na stłuczki.</figcaption>
           </figure>
+          <figure><OffcutDiagram />
+            <figcaption><b>Resztki.</b> Docinek tniemy z płytki. Jeśli zostanie resztka większa niż inny docinek plus zapas na cięcie, kładziemy ją tam. Tylko w układzie Prosto; w jodełce i karo każdy docinek to osobna płytka.</figcaption></figure>
           <h3>Dlaczego wyniki się różnią</h3>
           <ul>
             <li>Układ uwzględnia docinki i wąskie paski przy ścianach. Metoda z powierzchni ich nie widzi.</li>

@@ -214,3 +214,13 @@ describe("Drzwi wejściowe na karcie drzwi", () => {
     expect(sent).toEqual([{ type: "setEntryDoor", id: "door-1" }, { type: "setEntryDoor", id: null }]);
   });
 });
+
+describe("TilesStep: zapas na cięcie", () => {
+  const html = (p: Project) => renderToStaticMarkup(<TilesStep project={p} issues={[]} layout={computeLayout(p)} dispatch={noop} />);
+  it("pole tylko dla Prosto", () => {
+    const p = defaultProject();
+    expect(html(p)).toContain("Zapas na cięcie (z ułożenia)");
+    p.wallTiles = { ...p.wallTiles, a: 60, b: 20, pattern: "herringbone" };
+    expect(html(p)).not.toContain("Zapas na cięcie");
+  });
+});

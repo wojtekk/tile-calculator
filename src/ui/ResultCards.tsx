@@ -41,6 +41,7 @@ function Card({ surface, title, res, look, wastePct, breakagePct }:
         <Chip label="Powierzchnia netto">{m2Text(res.netCm2)}</Chip>
         <Chip label="Z ułożenia">{res.layoutSum} szt.</Chip>
         <Chip label="Całe / docinane" muted>{res.whole} / {res.cut}</Chip>
+        {res.fromOffcuts > 0 && <Chip label="Z resztek" muted>{res.fromOffcuts}</Chip>}
         {res.revealTiles > 0 && <Chip label="Ościeża" muted>{res.revealTiles}</Chip>}
         <Chip label={`Z powierzchni (+${wastePct} %)`}>{res.areaPcs} szt.</Chip>
         <Chip label="Różnica metod" help={<HelpButton section="results" label="Pomoc: różnica między metodami" />}>{diffText(res.diffPcs, res.diffPct)}</Chip>

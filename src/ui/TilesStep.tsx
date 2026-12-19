@@ -59,7 +59,7 @@ export function TilesStep({ project, issues, layout, dispatch }: Props) {
   const setTiles = (patch: Partial<Omit<TileSettings, "chem" | "look">>) => dispatch({ type: "setTiles", surface, patch });
   const setChem = (patch: Partial<TileSettings["chem"]>) => dispatch({ type: "setChem", surface, patch });
   // Each field commits only a valid number; `null` (empty) is accepted only where the setting is optional.
-  const num = (key: "a" | "b" | "grout" | "wastePct" | "breakagePct") => (v: number | null) => { if (v !== null) setTiles({ [key]: v }); };
+  const num = (key: "a" | "b" | "grout" | "wastePct" | "breakagePct" | "cutMargin") => (v: number | null) => { if (v !== null) setTiles({ [key]: v }); };
   const chemNum = (key: "thickness" | "gluePerM2" | "bagKg" | "packKg") => (v: number | null) => { if (v !== null) setChem({ [key]: v }); };
   const note = packNote(t);
   return (
@@ -110,8 +110,11 @@ export function TilesStep({ project, issues, layout, dispatch }: Props) {
           <NumberField value={t.wastePct} unit="%" min={0} invalid={bad("wastePct")} onChange={num("wastePct")} /></label>
         <label className="f">Na stłuczki (z ułożenia)
           <NumberField value={t.breakagePct} unit="%" min={0} invalid={bad("breakagePct")} onChange={num("breakagePct")} /></label>
+        {t.pattern === "straight" && <label className="f">Zapas na cięcie (z ułożenia)
+          <NumberField value={t.cutMargin} unit="cm" min={0} invalid={bad("cutMargin")} onChange={num("cutMargin")} /></label>}
       </div>
       <p className="hint">{wasteHint(t.pattern)}</p>
+      {t.pattern === "straight" && <p className="hint">Szerokość cięcia i zapas na nierówną krawędź. Gdy resztka płytki jest większa niż inny docinek plus ten zapas, liczymy ją ponownie.</p>}
       <div className="grid2" style={{ marginTop: 8 }}>
         <label className="f">Cena
           <NumberField value={t.pricePerM2} unit="zł/m²" min={0} allowEmpty onChange={v => setTiles({ pricePerM2: v })} /></label>

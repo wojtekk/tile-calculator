@@ -14,7 +14,7 @@ Lokalne narzędzie w przeglądarce do policzenia, ile płytek kupić na remont j
 
 **Cele**
 - Kształt pomieszczenia: prostokąt, L, T.
-- Dla każdej ściany: czy kładziemy płytki, wysokość okładziny, otwory (drzwi/okno) z wymiarami, położeniem, wysokością osadzenia i głębokością ościeża.
+- Dla każdej ściany: czy kładziemy płytki, wysokość płytek, otwory (drzwi/okno) z wymiarami, położeniem, wysokością osadzenia i głębokością ościeża.
 - Układ: prosto, karo, jodełka — osobno dla ścian i dla podłogi.
 - Wymiar płytki, szerokość fugi, zapas — osobno dla ścian i dla podłogi.
 - Dwie metody liczenia: z ułożenia (wynik główny) i z powierzchni (porównanie).
@@ -58,17 +58,20 @@ Lokalne narzędzie w przeglądarce do policzenia, ile płytek kupić na remont j
 Użytkownik wybiera kształt i wpisuje jego wymiary przy schematycznym rysunku z oznaczonymi literami wymiarami. Program sam wyznacza obrys podłogi i listę ścian — dzięki temu ściany i podłoga zawsze do siebie pasują (obrys zawsze się „zamyka”). *(Moja decyzja — wpisywanie każdej ściany osobno pozwalałoby na obrys, który się nie domyka.)*
 
 - **Prostokąt:** szerokość `A`, głębokość `B` → 4 ściany.
-- **L:** obrys zewnętrzny `A × B`, wycięcie w jednym narożniku `C × D` (`C < A`, `D < B`) → 6 ścian. Wycięcie domyślnie w prawym górnym narożniku; lustrzane odbicie nie zmienia liczby płytek, ale użytkownik może wybrać narożnik, żeby rzut pasował do mieszkania.
+- **L:** obrys zewnętrzny `A × B`, wycięcie w jednym narożniku `C × D` (`C < A`, `D < B`) → 6 ścian. Wycięcie w prawym górnym narożniku (położenie zmienia się obrotem, patrz niżej).
 - **T:** belka `A × B` (szerokość × głębokość), trzon `C × D` (szerokość × długość) wychodzący od belki, przesunięcie trzonu `E` od lewej krawędzi belki (domyślnie wyśrodkowany) → 8 ścian.
-- **Wysokość pomieszczenia** `H` — wspólna; potrzebna do 3D i jako górny limit wysokości okładziny.
+- **Wysokość pomieszczenia** `H` — wspólna; potrzebna do 3D i jako górny limit wysokości płytek.
 
-Ściany są numerowane zgodnie z ruchem wskazówek zegara od lewego górnego narożnika (Ś1, Ś2, …), z długością podaną przy nazwie. Na schemacie kształtu widać numery ścian.
+- **Obrót:** mała ikonka ⟳ w rogu schematu obraca kształt o 90° zgodnie z ruchem wskazówek zegara (0°/90°/180°/270°), dla każdego kształtu, także prostokąta. Obrót zastępuje wybór narożnika wycięcia; ma pomóc użytkownikowi zobaczyć plan tak, jak wygląda jego mieszkanie. Litery wymiarów obracają się razem z kształtem. Lustrzane L to obrót z zamienionymi `A` i `B`, więc osobny przycisk odbicia nie jest potrzebny *(moja decyzja)*.
+
+Ściany są numerowane zgodnie z ruchem wskazówek zegara od lewego górnego narożnika kształtu w położeniu 0° (Ś1, Ś2, …), z długością podaną przy nazwie. **Obrót nie zmienia numeracji:** ściana zachowuje swój numer, ustawienia i otwory, zmienia się tylko jej miejsce na rysunku *(moja decyzja — inaczej obrót „przenosiłby” drzwi na inną ścianę)*. Zmiana kształtu (np. L → T) resetuje listę ścian.
 
 Walidacja: wszystkie wymiary > 0, wycięcie/trzon mniejsze od obrysu; przy błędzie pole jest oznaczone, a wynik nie jest liczony.
 
 ### 5.2 Ściana
 - `kładziemy płytki` (tak/nie, domyślnie tak),
-- `wysokość okładziny` (cm, od podłogi; domyślnie = `H`, max `H`),
+- `płytki do wysokości` (cm, od podłogi; domyślnie = `H`, max `H`) — tak brzmi etykieta pola,
+- **podpowiedź pod polem:** program liczy, ile zostaje na górny rząd przy wysokości rzędu `wysokość płytki + fuga`. Gdy górny rząd jest docinany, pokazuje np. „Górny rząd to pas 29 cm. Bez docinania w pionie: [180 cm] [241 cm]” — przyciski ustawiają najbliższą wysokość w dół i w górę z samych całych rzędów (wariant w górę tylko gdy ≤ `H`). Gdy zostaje mniej niż 1 cm — „Same całe rzędy (n)”. Podpowiedź uwzględnia orientację płytki na ścianach (dla jodełki i karo — pomijana) *(moja decyzja)*,
 - lista otworów.
 
 ### 5.3 Otwór
@@ -98,7 +101,7 @@ Kolor niepokrytej ściany — jedno ustawienie globalne.
 
 **Punkt startowy** *(moja decyzja)*:
 - Każda powierzchnia (ściana, podłoga) układana jest niezależnie — fugi nie są ciągłe przez narożniki.
-- **Ściany, „od środka”:** w poziomie symetrycznie względem środka ściany — program sprawdza dwa warianty (oś ściany w środku płytki albo w fudze) i wybiera ten, który daje szersze skrajne docinki; w pionie pierwszy rząd całych płytek od podłogi, docinka u góry pod wysokością okładziny.
+- **Ściany, „od środka”:** w poziomie symetrycznie względem środka ściany — program sprawdza dwa warianty (oś ściany w środku płytki albo w fudze) i wybiera ten, który daje szersze skrajne docinki; w pionie pierwszy rząd całych płytek od podłogi, docinka u góry pod wysokością płytek.
 - **Podłoga, „od środka”:** symetrycznie w obu kierunkach względem środka prostokąta otaczającego obrys (dla L i T też), z tym samym wyborem wariantu „środek płytki / fuga” w każdym kierunku.
 - **„Od lewego dolnego narożnika”:** pierwsza płytka w narożniku (dla podłogi — narożnik prostokąta otaczającego).
 - Dla karo i jodełki „środek” oznacza, że środek wzoru (wierzchołek rombu / punkt styku pary jodełki) leży w punkcie środkowym; bez wyboru wariantu.
@@ -111,10 +114,10 @@ Kolor niepokrytej ściany — jedno ustawienie globalne.
 ## 7. Obliczenia
 
 ### 7.1 Powierzchnie do pokrycia
-- **Ściana:** prostokąt `długość × wysokość okładziny` minus części otworów leżące poniżej wysokości okładziny.
-- **Ościeża** (gdy `ościeże w płytkach`): pasy o szerokości = głębokość ościeża, w części poniżej wysokości okładziny:
-  - okno: dwa boczne pasy (wysokość × głębokość), parapet/dół (szerokość × głębokość), jeśli dół okna < wysokość okładziny, góra (szerokość × głębokość), jeśli góra okna ≤ wysokość okładziny;
-  - drzwi: dwa boczne pasy + góra (jeśli w zasięgu okładziny), bez dołu.
+- **Ściana:** prostokąt `długość × wysokość płytek` minus części otworów leżące poniżej wysokości płytek.
+- **Ościeża** (gdy `ościeże w płytkach`): pasy o szerokości = głębokość ościeża, w części poniżej wysokości płytek:
+  - okno: dwa boczne pasy (wysokość × głębokość), parapet/dół (szerokość × głębokość), jeśli dół okna < wysokość płytek, góra (szerokość × głębokość), jeśli góra okna ≤ wysokość płytek;
+  - drzwi: dwa boczne pasy + góra (jeśli w zasięgu płytek), bez dołu.
 - **Podłoga:** obrys kształtu (bez przeszkód). Progi w otworach drzwiowych (grubość muru pod drzwiami) nie są doliczane *(moja decyzja — zwykle jest tam listwa progowa)*.
 
 Powierzchnia netto = suma powyższego; ościeża są doliczane do ścian.
@@ -162,13 +165,15 @@ Dopisek: kupuj całość z jednej partii produkcyjnej.
 ## 8. Wizualizacja (cel dodatkowy)
 
 ### 8.1 Rzuty (SVG)
-- Rzut każdej ściany od środka pomieszczenia: płytki z fugą, otwory, wysokość okładziny, niepokryta część ściany w kolorze ściany, wymiary. Docinki zaznaczone innym odcieniem/kreskowaniem, wąskie paski — czerwonym obrysem.
+- Rzut każdej ściany od środka pomieszczenia: płytki z fugą, otwory, wysokość płytek, niepokryta część ściany w kolorze ściany, wymiary. Docinki zaznaczone innym odcieniem/kreskowaniem, wąskie paski — czerwonym obrysem.
 - Rzut podłogi z góry z układem płytek i numerami ścian.
 - Rzuty używają dokładnie tych samych wielokątów co metoda z ułożenia — rysunek i liczba sztuk zawsze się zgadzają.
 
 ### 8.2 Widok 3D (Three.js)
-- Pomieszczenie z obrotem i przybliżaniem kamery myszą; bez sufitu; ściany zwrócone do kamery są ukrywane, żeby było widać wnętrze.
-- Ściany z otworami i ościeżami, płytki do wysokości okładziny, powyżej kolor ściany; podłoga z płytkami.
+- Pomieszczenie bez sufitu; obrót przeciąganiem myszą wokół pionowej osi (kąt patrzenia z góry stały, ok. 35°), przybliżanie kółkiem.
+- **Ściany z przodu jako przezroczyste kontury** (decyzja użytkownika): ściana jest „z przodu”, gdy jest zwrócona do kamery **albo** jej środek leży bliżej kamery niż środek pomieszczenia. Drugi warunek łapie ściany wcięcia w L/T, które patrzą wnętrzem w stronę kamery, ale zasłaniają resztę pokoju. Takie ściany rysowane są tylko przerywanym konturem na pełną wysokość (z linią wysokości płytek i obrysem otworów), bez wypełnienia — wnętrze zostaje widoczne. Pozostałe ściany są pełne, z płytkami.
+- Wybrana ściana (z planu w kroku 2) ma kobaltowy obrys — pełny albo przerywany, gdy jest z przodu.
+- Ściany z otworami i ościeżami, płytki do wysokości płytek, powyżej kolor ściany; podłoga z płytkami.
 - Płytki rysowane z tych samych wielokątów co rzuty (instancjonowanie lub scalona geometria — decyzja buildera, ze względu na wydajność przy tysiącach płytek).
 
 ### 8.3 Zdjęcie płytki
@@ -190,8 +195,8 @@ Dopisek: kupuj całość z jednej partii produkcyjnej.
 │    kształt: (•)□ ( )L ( )T   │                                  │
 │    schemat z wymiarami A..E  │        widok 3D / rzut ściany    │
 │    H = 250 cm                │                                  │
-│ 2. Ściany  Ś1 Ś2 Ś3 Ś4 ...   │                                  │
-│    [x] płytki  wys. 200 cm   ├──────────────────────────────────┤
+│ 2. Ściany: mały plan, klik   │                                  │
+│    → Ś5 · płytki do 210 cm   ├──────────────────────────────────┤
 │    otwory: + drzwi + okno    │  ŚCIANY            PODŁOGA       │
 │ 3. Płytki: ściany | podłoga  │  18,4 m² netto     6,2 m² netto  │
 │    30×60, fuga 2 mm, prosto  │  128 szt. (+5%)    42 szt. (+5%) │
@@ -199,6 +204,8 @@ Dopisek: kupuj całość z jednej partii produkcyjnej.
 │ 4. Wygląd: kolor ściany      │  11 paczek         4 paczki      │
 └──────────────────────────────┴──────────────────────────────────┘
 ```
+W kroku 2 zamiast listy przycisków jest mały plan pomieszczenia (w aktualnym obrocie): klik w krawędź wybiera ścianę, wybrana jest pogrubiona kobaltem, ściany bez płytek — przerywane szare. Nad formularzem ściany: nazwa i długość wybranej.
+
 Lewa kolumna: formularz; prawa: wizualizacja na górze, karty wyników na dole (widoczne cały czas). Wartości na szkicu są przykładowe.
 
 ## 11. Technologia (moje decyzje)
@@ -213,7 +220,7 @@ Testy silnika na przypadkach, które da się policzyć ręcznie, m.in.:
 - ściana 300 × 240, płytka 30 × 60, fuga 0, prosto od narożnika → dokładnie 40 całych płytek, 0 docinek;
 - ta sama ściana z fugą 2 mm → zgodna z ręcznym wyliczeniem liczba całych i docinanych;
 - drzwi 80 × 200 na ścianie → właściwe odjęcie powierzchni i liczba płytek;
-- okno z ościeżem 15 cm, częściowo powyżej wysokości okładziny → poprawne pasy ościeży;
+- okno z ościeżem 15 cm, częściowo powyżej wysokości płytek → poprawne pasy ościeży;
 - prostokąt, L i T → poprawne pole podłogi i lista ścian;
 - karo i jodełka na prostokącie → suma pól kawałków = pole powierzchni (± tolerancja), liczba sztuk ≥ z metody z powierzchni bez zapasu;
 - metoda z powierzchni → zgodna ze wzorem;

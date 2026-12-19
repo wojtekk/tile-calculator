@@ -616,7 +616,7 @@ function drawFloor() {
 /* 3D: orbit around the room; walls whose outer side faces the camera are hidden */
 function drawIso() {
   view.innerHTML = "";
-  caption.innerHTML = `<b>Widok 3D</b> · przeciągnij w poziomie, żeby obrócić · ściany od strony kamery są ukryte`;
+  caption.innerHTML = `<b>Widok 3D</b> · przeciągnij w poziomie, żeby obrócić · ściany z przodu widać jako kontury`;
   const p = poly(), ws = walls(), H = S.H, { w: tw, h: th } = S.tile;
   const mx = Math.max(...p.map(q => q[0])), my = Math.max(...p.map(q => q[1])), cx = mx / 2, cy = my / 2;
   const ca = Math.cos(S.az), sa = Math.sin(S.az), el35 = 0.58, ce = Math.cos(el35), se = Math.sin(el35);
@@ -638,9 +638,13 @@ function drawIso() {
     el("polygon", { points: pts([[x + .7, y + .7, 0], [x + 59.3, y + .7, 0], [x + 59.3, y + 29.3, 0], [x + .7, y + 29.3, 0]]), fill: "#F7F8F8" }, gf);
   el("polygon", { points: fp, fill: "none", stroke: INK }, view);
   // walls: keep the ones whose outward normal points away from the camera (+v is toward camera)
-  const visible = ws.map(w => ({ w, nv: w.out[0] * sa + w.out[1] * ca, depth: rot((w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2)[1] }))
-    .filter(o => o.nv < -0.02).sort((a, b) => a.depth - b.depth);
-  visible.forEach(({ w, nv }) => {
+  // A wall is "in front" when it faces the camera OR stands in the near half of the room.
+  // The second test catches the inner walls of an L/T notch, which face away but still block the view.
+  const all = ws.map(w => ({ w, nv: w.out[0] * sa + w.out[1] * ca, depth: rot((w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2)[1] }));
+  const isFront = o => o.nv >= -0.02 || o.depth > 1;
+  const back = all.filter(o => !isFront(o)).sort((a, b) => a.depth - b.depth);
+  const front = all.filter(isFront);
+  back.forEach(({ w }) => {
     const dir = [(w.a[0] - w.b[0]) / w.len, (w.a[1] - w.b[1]) / w.len]; // u measured from the wall's left edge seen from inside (= b)
     const at = (u, z) => [w.b[0] + dir[0] * u, w.b[1] + dir[1] * u, z];
     const tH = tileTo(w.i), shade = Math.round(255 - 14 * Math.abs(w.out[0] * ca - w.out[1] * sa));
@@ -657,6 +661,17 @@ function drawIso() {
     el("polygon", { points: pts([at(0, 0), at(w.len, 0), at(w.len, H), at(0, H)]), fill: "none", stroke: sel ? COBALT : INK, "stroke-width": sel ? 2.5 : 1 }, view);
     const [lx, ly] = prj(...at(w.len / 2, H));
     el("text", { x: lx, y: ly - 8, "text-anchor": "middle", "font-size": 12, fill: sel ? COBALT : PENCIL, "font-weight": sel ? 700 : 500, "font-family": "Archivo" }, view).textContent = w.id;
+  });
+  // front walls: transparent outlines on top, so the interior stays visible
+  front.forEach(({ w }) => {
+    const dir = [(w.a[0] - w.b[0]) / w.len, (w.a[1] - w.b[1]) / w.len];
+    const at = (u, z) => [w.b[0] + dir[0] * u, w.b[1] + dir[1] * u, z];
+    const sel = w.i === S.current, stroke = sel ? COBALT : INK;
+    el("polygon", { points: pts([at(0, 0), at(w.len, 0), at(w.len, H), at(0, H)]), fill: sel ? "rgba(30,58,158,.05)" : "none", stroke, "stroke-width": sel ? 2 : 1, "stroke-opacity": sel ? 1 : .45, "stroke-dasharray": "5 4" }, view);
+    if (!S.off.has(w.i)) { const tH = tileTo(w.i); el("line", { x1: prj(...at(0, tH))[0], y1: prj(...at(0, tH))[1], x2: prj(...at(w.len, tH))[0], y2: prj(...at(w.len, tH))[1], stroke, "stroke-opacity": .35 }, view); }
+    openingsOf(w.i).forEach(o => el("polygon", { points: pts([at(o.x, o.y), at(o.x + o.w, o.y), at(o.x + o.w, o.y + o.h), at(o.x, o.y + o.h)]), fill: "none", stroke, "stroke-opacity": .45 }, view));
+    const [lx, ly] = prj(...at(w.len / 2, 0));
+    el("text", { x: lx, y: ly + 16, "text-anchor": "middle", "font-size": 12, fill: sel ? COBALT : PENCIL, "font-weight": sel ? 700 : 500, "font-family": "Archivo" }, view).textContent = w.id;
   });
 }
 

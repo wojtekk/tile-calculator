@@ -84,8 +84,10 @@ Walidacja: wszystkie wymiary > 0, wycięcie/trzon mniejsze od obrysu; przy błę
 - szerokość, wysokość (cm),
 - odległość od sąsiedniej ściany: pole `Od ściany [F▾]` z wyborem jednej z dwóch ścian sąsiadujących (domyślnie lewa, patrząc od środka pomieszczenia). Tak użytkownik mierzy w domu („okno 58 cm od ściany F”), więc nie musi przeliczać na „od lewej” *(decyzja z domyślnych wartości użytkownika)*. Program przelicza to na położenie od lewego końca ściany: od lewej sąsiadki `x = odstęp`, od prawej `x = długość − szerokość − odstęp`,
 - wysokość osadzenia od podłogi (dla drzwi stale 0); dla okna pod polem podpowiedź „Górna krawędź okna: … cm”, bo użytkownik często zna wysokość góry okna, a nie parapetu,
-- głębokość ościeża (cm, domyślnie 0),
+- głębokość ościeża (cm, domyślnie 0); w formularzu pole ma krótką etykietę `Ościeże` (pełna nazwa w podpowiedzi po najechaniu), żeby mieściła się w jednej linii z pozostałymi polami,
 - `płytki na ościeżu` (tak/nie) — tak brzmi etykieta opcji; domyślnie **tak dla okna, nie dla drzwi** (ościeże drzwi zwykle zakrywa ościeżnica) *(moja decyzja)*. Gdy głębokość = 0, opcja jest nieaktywna.
+
+Blok otworu ma w nagłówku typ („Drzwi”, „Okno”) i ikonę kosza do usunięcia (z opisem „Usuń otwór” dla czytników ekranu). Pod listą otworów są przyciski `Dodaj drzwi` i `Dodaj okno`, każdy z kolorową ikoną: drzwi z klamką, okno ze szprosami i parapetem.
 
 Walidacja: otwór musi mieścić się w ścianie (w poziomie i do wysokości pomieszczenia), otwory na jednej ścianie nie mogą na siebie nachodzić. Błąd → ostrzeżenie przy otworze i na karcie wyniku; wynik ścian nie jest liczony, dopóki błąd nie zostanie poprawiony.
 

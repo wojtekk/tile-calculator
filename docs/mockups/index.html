@@ -127,7 +127,13 @@
     padding: 10px; margin-top: 10px; background: var(--glaze);
   }
   .opening header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 600; font-size: 13px; }
-  .opening header .x { border: 0; background: none; color: var(--pencil); cursor: pointer; font: inherit; }
+  .opening header .x {
+    display: grid; place-items: center; width: 26px; height: 26px; margin: -4px -4px -4px 0;
+    border: 0; border-radius: var(--radius-s); background: none; color: var(--pencil); cursor: pointer;
+  }
+  .opening header .x:hover { color: #A3321F; background: #F6E4E0; }
+  .opening header .x svg { width: 16px; height: 16px; }
+  .opening label.f > span:first-child, .opening label.f { white-space: nowrap; }
   .warn { color: #8A5A0C; font-size: 12px; margin-top: 6px; display: flex; gap: 6px; }
   .warn::before { content: "!"; display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--ochre); color: #fff; font-weight: 800; font-size: 10px; flex: none; margin-top: 1px; }
 
@@ -138,6 +144,8 @@
     border-radius: var(--radius-s); padding: 6px 10px;
   }
   .btn:hover { border-color: var(--pencil); }
+  .btn.icon { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; }
+  .btn.icon svg { width: 22px; height: 22px; flex: none; }
   .btn.ghost { border-color: transparent; color: var(--pencil); padding: 4px 6px; font-size: 12px; }
 
   .seg { display: inline-flex; border: 1px solid var(--grout); border-radius: var(--radius-s); overflow: hidden; }
@@ -301,33 +309,33 @@
       <p class="suggest" id="suggest"></p>
 
       <div class="opening" data-op="0">
-        <header>Drzwi <button class="x" aria-label="Usuń otwór">Usuń</button></header>
+        <header>Drzwi <button class="x" aria-label="Usuń otwór" title="Usuń"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5"/></svg></button></header>
         <div class="grid3">
           <label class="f">Szerokość<span class="in"><input data-k="w" value="71"><span class="u">cm</span></span></label>
           <label class="f">Wysokość<span class="in"><input data-k="h" value="206"><span class="u">cm</span></span></label>
           <label class="f"><span>Od ściany <select data-k="from" class="from"></select></span><span class="in"><input data-k="gap" value="0"><span class="u">cm</span></span></label>
           <label class="f">Od podłogi<span class="in"><input value="0" disabled><span class="u">cm</span></span></label>
-          <label class="f">Głębokość ościeża<span class="in"><input data-k="d" value="0"><span class="u">cm</span></span></label>
+          <label class="f" title="Głębokość ościeża">Ościeże<span class="in"><input data-k="d" value="0"><span class="u">cm</span></span></label>
         </div>
         <label class="toggle" style="margin:8px 0 0"><input type="checkbox" data-k="tiled" disabled> Płytki na ościeżu</label>
       </div>
 
       <div class="opening" data-op="1">
-        <header>Okno <button class="x" aria-label="Usuń otwór">Usuń</button></header>
+        <header>Okno <button class="x" aria-label="Usuń otwór" title="Usuń"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5"/></svg></button></header>
         <div class="grid3">
           <label class="f">Szerokość<span class="in"><input data-k="w" value="83"><span class="u">cm</span></span></label>
           <label class="f">Wysokość<span class="in"><input data-k="h" value="71"><span class="u">cm</span></span></label>
           <label class="f"><span>Od ściany <select data-k="from" class="from"></select></span><span class="in"><input data-k="gap" value="58"><span class="u">cm</span></span></label>
           <label class="f">Od podłogi<span class="in"><input data-k="y" value="161"><span class="u">cm</span></span></label>
-          <label class="f">Głębokość ościeża<span class="in"><input data-k="d" value="18"><span class="u">cm</span></span></label>
+          <label class="f" title="Głębokość ościeża">Ościeże<span class="in"><input data-k="d" value="18"><span class="u">cm</span></span></label>
         </div>
         <p class="suggest" data-top>Górna krawędź okna: 232 cm.</p>
         <label class="toggle" style="margin:8px 0 0"><input type="checkbox" data-k="tiled" checked> Płytki na ościeżu</label>
       </div>
 
       <div class="add">
-        <button class="btn">Dodaj drzwi</button>
-        <button class="btn">Dodaj okno</button>
+        <button class="btn icon"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 20.5h14" stroke="#22272B" stroke-width="1.4" stroke-linecap="round"/><rect x="6" y="2.5" width="10" height="18" rx="1" fill="#DCE3F7" stroke="#1E3A9E" stroke-width="1.4"/><circle cx="13.3" cy="12" r="1.1" fill="#C2841A"/></svg>Dodaj drzwi</button>
+        <button class="btn icon"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="4" width="16" height="13" rx="1" fill="#DCE3F7" stroke="#1E3A9E" stroke-width="1.4"/><path d="M11 4v13M3 10.5h16" stroke="#1E3A9E" stroke-width="1.4"/><path d="M2 19h18" stroke="#C2841A" stroke-width="1.8" stroke-linecap="round"/></svg>Dodaj okno</button>
       </div>
     </section>
 

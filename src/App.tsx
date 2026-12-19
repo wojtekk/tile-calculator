@@ -14,6 +14,8 @@ import { WallsStep } from "./ui/WallsStep";
 import { FloorPlan } from "./viz/FloorPlan";
 import { Scene3D } from "./viz/Scene3D";
 import { WallElevation } from "./viz/WallElevation";
+import { HelpArticle } from "./ui/help/HelpArticle";
+import { HelpContext, type HelpSection } from "./ui/help/HelpContext";
 import "./styles.css";
 
 const NEW_PROJECT_PROMPT = "Zacząć nowy projekt? Obecny zostanie zastąpiony domyślnym.";
@@ -35,6 +37,7 @@ export function App() {
   const [view, setView] = useState<StageView>("list");
   const [pickedWall, setPickedWall] = useState<WallId>("A");
   const [importError, setImportError] = useState<string | null>(null);
+  const [help, setHelp] = useState<HelpSection | null>(null);
   const ids = wallIds(project.shape.kind);
   const wallId = ids.includes(pickedWall) ? pickedWall : ids[0];
   const wallSurface = layout.report.walls.find(w => w.id === wallId);
@@ -48,6 +51,7 @@ export function App() {
   }
 
   return (
+    <HelpContext.Provider value={{ open: setHelp }}>
     <div className="app">
       <aside className="form" aria-label="Dane pomieszczenia">
         <Header
@@ -72,6 +76,8 @@ export function App() {
         </Stage>
         <ResultCards project={project} results={results} />
       </main>
+      {help && <HelpArticle section={help} onClose={() => setHelp(null)} />}
     </div>
+    </HelpContext.Provider>
   );
 }

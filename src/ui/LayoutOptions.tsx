@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import type { RuleId, RuleState, Surface } from "../engine/types";
 import type { Action } from "../state/reducer";
+import { HelpButton } from "./help/HelpContext";
 
 export const RULE_LABELS: Record<RuleId, string> = {
   doorWall: "Zacznij od ściany z drzwiami wejściowymi",
@@ -45,7 +46,7 @@ export function LayoutOptions({ surface, rules, straight, hasDoor, pitchDiffers,
   const move = (id: RuleId, dir: -1 | 1) => { lastMove.current = { id, dir }; dispatch({ type: "moveRule", surface, id, dir }); };
   return (
     <details className="layout-options" open ref={root}>
-      <summary>Opcje układania</summary>
+      <summary>Opcje układania<HelpButton section="options" label="Pomoc: opcje układania" /></summary>
       {!straight && <p className="hint">Dotyczy układu Prosto</p>}
       <ul className="rules">
         {rules.map((r, i) => (

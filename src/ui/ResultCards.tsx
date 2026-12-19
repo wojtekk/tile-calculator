@@ -2,12 +2,13 @@ import { m2 } from "../engine/format";
 import type { Results, SurfaceResult } from "../engine/results";
 import type { Look, Project, Surface } from "../engine/types";
 import { bandStyle } from "./contrast";
+import { HelpButton } from "./help/HelpContext";
 import { diffText, glueText, groutText, packsText } from "./resultText";
 
 const m2Text = (cm2: number): string => `${m2(cm2)} m²`;
 
-function Chip({ label, children, muted }: { label: string; children: React.ReactNode; muted?: boolean }) {
-  return <li className={"chip" + (muted ? " diff" : "")}><span>{label}</span> <b>{children}</b></li>;
+function Chip({ label, children, muted, help }: { label: string; children: React.ReactNode; muted?: boolean; help?: React.ReactNode }) {
+  return <li className={"chip" + (muted ? " diff" : "")}><span>{label}</span> <b>{children}</b>{help}</li>;
 }
 
 function Card({ surface, title, res, look, wastePct, breakagePct }:
@@ -42,7 +43,7 @@ function Card({ surface, title, res, look, wastePct, breakagePct }:
         <Chip label="Całe / docinane" muted>{res.whole} / {res.cut}</Chip>
         {res.revealTiles > 0 && <Chip label="Ościeża" muted>{res.revealTiles}</Chip>}
         <Chip label={`Z powierzchni (+${wastePct} %)`}>{res.areaPcs} szt.</Chip>
-        <Chip label="Różnica metod">{diffText(res.diffPcs, res.diffPct)}</Chip>
+        <Chip label="Różnica metod" help={<HelpButton section="results" label="Pomoc: różnica między metodami" />}>{diffText(res.diffPcs, res.diffPct)}</Chip>
       </ul>
       <div className="msgs">{res.warnings.map(w => <p key={w} className="warn">{w}</p>)}</div>
     </div>

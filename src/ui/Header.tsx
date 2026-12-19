@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { HelpButton } from "./help/HelpContext";
 
 interface Props { onImport(file: File): void; onExport(): void; onNew(): void; errors: string[] }
 
@@ -7,7 +8,7 @@ export function Header({ onImport, onExport, onNew, errors }: Props) {
   return (
     <>
       <div className="brand">
-        <h1>Planner płytek</h1>
+        <h1>Planner płytek<HelpButton section="top" label="Pomoc: jak liczymy płytki" /></h1>
         <div className="file">
           <button type="button" className="btn ghost" onClick={() => file.current?.click()}>Importuj</button>
           <button type="button" className="btn ghost" onClick={onExport}>Eksportuj</button>

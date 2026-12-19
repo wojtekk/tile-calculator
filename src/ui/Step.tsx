@@ -7,7 +7,7 @@ const FOLD_MS = 180;
 export interface StepFold { open?: boolean; onToggle?(): void }
 
 interface Props extends StepFold {
-  n: number; title: string;
+  n: number; title: ReactNode;
   /** One line shown in the header while the section is collapsed. */
   summary?: string;
   children: ReactNode;

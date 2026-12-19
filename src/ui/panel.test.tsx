@@ -36,18 +36,18 @@ describe("podsumowania zwiniętych sekcji", () => {
 describe("tytuł sekcji Powierzchnia", () => {
   const p = defaultProject();
   it("ściana: wymiar (długość × wysokość pokoju) i powierzchnia płytek netto", () => {
-    expect(surfaceTitle(p, "B")).toBe("Ściana 156 × 269 cm · 3,62 m²");
+    expect(surfaceTitle(p, "B")).toEqual({ name: "Ściana", dims: "156 × 269 cm · 3,62 m²" });
     // Ściana A ma okno 83×71: powierzchnia jest netto.
-    expect(surfaceTitle(p, "A")).toMatch(/^Ściana 178 × 269 cm · \d,\d\d m²$/);
-    expect(surfaceTitle(p, "A")).not.toContain("4,13");
+    expect(surfaceTitle(p, "A").dims).toMatch(/^178 × 269 cm · \d,\d\d m²$/);
+    expect(surfaceTitle(p, "A").dims).not.toContain("4,13");
   });
   it("ściana bez płytek: sam wymiar", () => {
     const q = defaultProject();
     q.walls.B = { ...q.walls.B!, tiled: false };
-    expect(surfaceTitle(q, "B")).toBe("Ściana 156 × 269 cm");
+    expect(surfaceTitle(q, "B")).toEqual({ name: "Ściana", dims: "156 × 269 cm" });
   });
   it("podłoga: obrys jak ściana i powierzchnia", () => {
-    expect(surfaceTitle(p, "floor")).toBe("Podłoga 178 × 283 cm · 4,66 m²");
+    expect(surfaceTitle(p, "floor")).toEqual({ name: "Podłoga", dims: "178 × 283 cm · 4,66 m²" });
   });
 });
 
@@ -68,13 +68,13 @@ describe("panel w App", () => {
     act(() => toggles()[0].click());
     expect(toggles().map(b => b.getAttribute("aria-expanded"))).toEqual(["true", "false"]);
     // The header names the picked wall, with its size and tiled area.
-    expect(toggles()[1].textContent).toContain("Ściana 156 × 269 cm · 3,62 m²");
+    expect(toggles()[1].textContent).toContain("Ściana156 × 269 cm · 3,62 m²");
     // The floor is clickable too and swaps the section's content.
     click(host.querySelector('.wallplan [aria-label="Podłoga"]')!);
     expect(toggles().map(b => b.getAttribute("aria-expanded"))).toEqual(["false", "true"]);
     expect(host.querySelector('.wallplan [aria-label="Podłoga"]')!.getAttribute("aria-pressed")).toBe("true");
     expect(host.querySelector(".op-row")).toBeNull();
-    expect(toggles()[1].textContent).toContain("Podłoga 178 × 283 cm · 4,66 m²");
+    expect(toggles()[1].textContent).toContain("Podłoga178 × 283 cm · 4,66 m²");
     expect(host.querySelector(".wall-line")).toBeNull();
     act(() => root.unmount());
     host.remove();

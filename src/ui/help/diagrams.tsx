@@ -31,7 +31,7 @@ function hLines(x: number, w: number, y0: number, y1: number, step: number) {
   return out;
 }
 const door = (x: number, y: number) => <rect x={x} y={y - 2} width="24" height="4" fill={AKCENT} />;
-const note = (x: number, y: number, t: string, anchor: "start" | "middle" = "middle") =>
+const note = (x: number, y: number, t: string, anchor: "start" | "middle" | "end" = "middle") =>
   <text x={x} y={y} fontSize="10" fill={INK} textAnchor={anchor}>{t}</text>;
 
 /** Method "z powierzchni": area divided by tile size, no pieces drawn. */
@@ -114,16 +114,18 @@ export function NoNarrowDiagram() {
   );
 }
 
-/** wallsMatchFloor: wall vertical joints continue the floor joints. */
+/** wallsMatchFloor: isometric room corner; one wall joint runs on as a floor joint (highlighted). */
 export function WallsMatchFloorDiagram() {
+  const joint = (x1: number, y1: number, x2: number, y2: number) =>
+    <line key={`${x1},${y1}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={FUGA} strokeWidth="1.5" />;
   return (
-    <Svg label="Pionowe fugi na ścianie są przedłużeniem fug podłogi">
-      <rect x="40" y="10" width="140" height="40" fill={TILE} stroke={INK} strokeWidth="2" />
-      {vLines(40, 180, 10, 40, 35)}
-      <rect x="40" y="62" width="140" height="40" fill={TILE} stroke={INK} strokeWidth="2" />
-      {vLines(40, 180, 62, 40, 35)}
-      {[75, 110, 145].map(x => <line key={x} x1={x} x2={x} y1="50" y2="62" stroke={AKCENT} strokeWidth="2" strokeDasharray="3 2" />)}
-      {note(30, 33, "ściana", "start")}{note(30, 85, "podłoga", "start")}
+    <Svg label="Narożnik pokoju: pionowe fugi na ścianie są przedłużeniem fug podłogi">
+      <polygon points="80,50 149.3,90 114.6,110 45.4,70" fill={TILE} stroke={INK} strokeWidth="2" />
+      {joint(62.7, 60, 132, 100)}{joint(97.3, 60, 62.7, 80)}{joint(132, 80, 97.3, 100)}
+      <polygon points="80,10 149.3,50 149.3,90 80,50" fill="#F3F4F4" stroke={INK} strokeWidth="2" />
+      {joint(80, 30, 149.3, 70)}{joint(97.3, 20, 97.3, 60)}{joint(132, 40, 132, 80)}
+      <polyline points="114.6,31 114.6,70 81,89.5" fill="none" stroke={AKCENT} strokeWidth="2.5" />
+      {note(155, 64, "ściana", "start")}{note(62, 108, "podłoga", "end")}
     </Svg>
   );
 }

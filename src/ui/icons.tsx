@@ -1,0 +1,29 @@
+export const RotateIcon = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+    <path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.5v3h-3" />
+  </svg>
+);
+
+export const TrashIcon = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" />
+  </svg>
+);
+
+export const DoorIcon = () => (
+  <svg viewBox="0 0 22 22" aria-hidden="true">
+    <path d="M4 20.5h14" stroke="#22272B" strokeWidth="1.4" strokeLinecap="round" />
+    <rect x="6" y="2.5" width="10" height="18" rx="1" fill="#DCE3F7" stroke="#1E3A9E" strokeWidth="1.4" />
+    <circle cx="13.3" cy="12" r="1.1" fill="#C2841A" />
+  </svg>
+);
+
+export const WindowIcon = () => (
+  <svg viewBox="0 0 22 22" aria-hidden="true">
+    <rect x="3" y="4" width="16" height="13" rx="1" fill="#DCE3F7" stroke="#1E3A9E" strokeWidth="1.4" />
+    <path d="M11 4v13M3 10.5h16" stroke="#1E3A9E" strokeWidth="1.4" />
+    <path d="M2 19h18" stroke="#C2841A" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+);
+
+export const SHAPE_PATHS = { rect: "M4 4h36v26H4z", L: "M4 4h22v12h14v14H4z", T: "M4 4h36v11H28v15H16V15H4z" } as const;

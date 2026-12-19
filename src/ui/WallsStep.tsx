@@ -1,0 +1,56 @@
+import { neighbours, wallSegments } from "../engine/shape";
+import type { Issue } from "../engine/validate";
+import type { Project, WallId } from "../engine/types";
+import type { Action } from "../state/reducer";
+import { HeightSuggest } from "./HeightSuggest";
+import { DoorIcon, WindowIcon } from "./icons";
+import { formatNumber, NumberField } from "./NumberField";
+import { OpeningCard } from "./OpeningCard";
+import { WallPicker } from "./WallPicker";
+
+interface Props { project: Project; issues: Issue[]; wallId: WallId; onSelect(id: WallId): void; dispatch(a: Action): void }
+
+export function WallsStep({ project, issues, wallId, onSelect, dispatch }: Props) {
+  const seg = wallSegments(project.shape).find(s => s.id === wallId);
+  const wall = project.walls[wallId];
+  if (!seg || !wall) return null;
+  const { roomHeight } = project.shape;
+  const wallIssues = issues.filter(i => i.scope === "wall" && i.wallId === wallId);
+  const heightIssue = wallIssues.find(i => i.field === "tileHeight");
+  const nb = neighbours(project.shape, wallId);
+  return (
+    <section className="step">
+      <h2><span className="n">2</span>Ściany</h2>
+      <div className="wallplan"><WallPicker project={project} selected={wallId} onSelect={onSelect} /></div>
+      <div className="wall-head"><b>Ściana {wallId}</b><span>{formatNumber(seg.length)} cm</span></div>
+      <label className="toggle"><input type="checkbox" checked={wall.tiled}
+        onChange={e => dispatch({ type: "setWall", wallId, patch: { tiled: e.target.checked } })} /> Kładziemy płytki na tej ścianie</label>
+      <label className="f" style={{ maxWidth: 170 }}>Płytki do wysokości
+        <NumberField value={wall.tileHeight} unit="cm" min={0.1} invalid={!!heightIssue}
+          onChange={v => { if (v !== null) dispatch({ type: "setWall", wallId, patch: { tileHeight: v } }); }} />
+      </label>
+      {heightIssue && <p className="warn">{heightIssue.message}</p>}
+      <div className="def-note">
+        {wall.customHeight
+          ? <button type="button" className="btn link" onClick={() => dispatch({ type: "resetWallHeight", wallId })}>
+              Przywróć domyślną ({formatNumber(project.defaultTileHeight)} cm)</button>
+          : <span>domyślna</span>}
+      </div>
+      <HeightSuggest tileHeight={wall.tileHeight} roomHeight={roomHeight} tiles={project.wallTiles}
+        onPick={v => dispatch({ type: "setWall", wallId, patch: { tileHeight: v } })} />
+
+      {wall.openings.map(o => (
+        <OpeningCard key={o.id} opening={o} neighbours={nb}
+          issues={wallIssues.filter(i => i.openingId === o.id)}
+          onChange={patch => dispatch({ type: "updateOpening", wallId, openingId: o.id, patch })}
+          onRemove={() => dispatch({ type: "removeOpening", wallId, openingId: o.id })} />
+      ))}
+      <div className="add">
+        <button type="button" className="btn icon" onClick={() => dispatch({ type: "addOpening", wallId, openingType: "door" })}>
+          <DoorIcon />Dodaj drzwi</button>
+        <button type="button" className="btn icon" onClick={() => dispatch({ type: "addOpening", wallId, openingType: "window" })}>
+          <WindowIcon />Dodaj okno</button>
+      </div>
+    </section>
+  );
+}

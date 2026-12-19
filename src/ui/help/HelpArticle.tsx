@@ -1,0 +1,74 @@
+import { useEffect, useRef } from "react";
+import type { RuleId } from "../../engine/types";
+import { RULE_LABELS } from "../LayoutOptions";
+import { AreaDiagram, DoorWallDiagram, LayoutDiagram, NoNarrowDiagram, ViewAxisDiagram, WallsMatchFloorDiagram } from "./diagrams";
+import type { HelpSection } from "./HelpContext";
+
+const RULES: { id: RuleId; text: string; Diagram: () => React.JSX.Element }[] = [
+  { id: "doorWall", Diagram: DoorWallDiagram,
+    text: "Przy drzwiach płytki są całe, a docinki wypadają przy przeciwległej ścianie, gdzie rzadziej patrzysz. Dotyczy tylko podłogi." },
+  { id: "noNarrow", Diagram: NoNarrowDiagram,
+    text: "Jeśli przy ścianie wyszedłby pasek węższy niż ⅓ płytki, przesuwamy start. Wąskie paski wyglądają źle i łatwo pękają." },
+  { id: "viewAxis", Diagram: ViewAxisDiagram,
+    text: "Środek płytki leży na osi, którą widzisz od drzwi. Wzór wygląda wtedy symetrycznie. Dotyczy tylko podłogi." },
+  { id: "wallsMatchFloor", Diagram: WallsMatchFloorDiagram,
+    text: "Pionowe fugi na ścianie są przedłużeniem fug podłogi. Dotyczy tylko ścian." },
+];
+
+const SCROLL_TO: Record<HelpSection, string | null> = { top: null, options: "help-options", results: "help-methods" };
+
+/** Modal article: how tiles are counted and how the layout options work. */
+export function HelpArticle({ section, onClose }: { section: HelpSection; onClose(): void }) {
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const modal = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    closeBtn.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onCloseRef.current(); };
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("keydown", onKey); opener?.focus?.(); };
+  }, []);
+
+  useEffect(() => {
+    const id = SCROLL_TO[section];
+    if (id) document.getElementById(id)?.scrollIntoView?.({ block: "start" });
+    else modal.current?.scrollTo?.({ top: 0 });
+  }, [section]);
+
+  return (
+    <div className="modal-backdrop" role="presentation" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal help-article" role="dialog" aria-modal="true" aria-label="Pomoc: układanie i liczenie płytek" ref={modal}>
+        <h2>Jak liczymy płytki</h2>
+        <section id="help-methods">
+          <h3>Dwie metody liczenia</h3>
+          <figure><AreaDiagram />
+            <figcaption><b>Z powierzchni.</b> Dzielimy powierzchnię netto przez wielkość płytki z fugą i dodajemy zapas na odpady.</figcaption>
+          </figure>
+          <figure><LayoutDiagram />
+            <figcaption><b>Z ułożenia.</b> Układamy płytki w pomieszczeniu i liczymy te, które naprawdę leżą: całe i docinane. Każda docięta zużywa całą płytkę. Dochodzą płytki na ościeżach i zapas na stłuczki.</figcaption>
+          </figure>
+          <h3>Dlaczego wyniki się różnią</h3>
+          <ul>
+            <li>Układ uwzględnia docinki i wąskie paski przy ścianach. Metoda z powierzchni ich nie widzi.</li>
+            <li>Zapas jest inny: odpady w metodzie z powierzchni, stłuczki w metodzie z ułożenia.</li>
+            <li>„Do kupienia” bierzemy z układu. Liczba z powierzchni to kontrola: duża różnica oznacza dużo docinków.</li>
+          </ul>
+        </section>
+        <section id="help-options">
+          <h3>Opcje układania</h3>
+          <p>Działają tylko w układzie Prosto. Wyższa opcja na liście ma pierwszeństwo przed niższą.</p>
+          {RULES.map(({ id, text, Diagram }) => (
+            <figure key={id}><Diagram />
+              <figcaption><b>{RULE_LABELS[id]}.</b> {text}</figcaption>
+            </figure>
+          ))}
+          <p><b>Start.</b> Gdy żadna opcja nie wyznacza startu, płytki układamy od środka albo od lewego narożnika, zgodnie z polem Start.</p>
+        </section>
+        <div className="modal-actions"><button type="button" className="btn" ref={closeBtn} onClick={onClose}>Zamknij</button></div>
+      </div>
+    </div>
+  );
+}

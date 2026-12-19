@@ -298,3 +298,14 @@ select.from { font: inherit; font-weight: 700; color: var(--cobalt); border: 0; 
 .layout-options .arrows button:last-child { border-radius: 0 0 var(--radius-s) var(--radius-s); border-top: 0; }
 .layout-options .arrows button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 1px; position: relative; z-index: 1; }
 .layout-options .arrows button:disabled { opacity: 0.35; cursor: default; }
+
+/* help: round "?" button and the article dialog */
+.help-btn { width: 20px; height: 20px; padding: 0; margin-left: 6px; border-radius: 50%; border: 1px solid var(--grout); background: var(--tile); color: var(--pencil); font: inherit; font-size: 12px; line-height: 1; cursor: pointer; vertical-align: middle; }
+.help-btn:hover { color: var(--ink); border-color: var(--pencil); }
+.help-btn:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+.modal.help-article { max-width: min(640px, 100%); gap: 10px; }
+.help-article h3 { font-size: 14px; margin: 10px 0 2px; }
+.help-article p, .help-article li, .help-article figcaption { font-size: 13px; line-height: 1.45; margin: 4px 0; }
+.help-article figure { margin: 8px 0; display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 12px; align-items: center; }
+.help-article .help-diagram { width: 100%; height: auto; background: var(--glaze); border-radius: 6px; }
+@media (max-width: 520px) { .help-article figure { grid-template-columns: 1fr; } }

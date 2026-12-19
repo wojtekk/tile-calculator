@@ -1,0 +1,90 @@
+// @vitest-environment jsdom
+import { createRoot } from "react-dom/client";
+import { act } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { RULE_LABELS } from "../LayoutOptions";
+import { HelpArticle } from "./HelpArticle";
+import { HelpButton, HelpContext } from "./HelpContext";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let root: ReturnType<typeof createRoot> | null = null;
+function mount(node: React.ReactNode) {
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+  act(() => root!.render(node));
+}
+afterEach(() => { act(() => root?.unmount()); root = null; document.body.innerHTML = ""; });
+
+const esc = () => act(() => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
+
+describe("HelpArticle", () => {
+  it("renders both sections, every rule label and all diagrams", () => {
+    mount(<HelpArticle section="top" onClose={() => {}} />);
+    const text = document.body.textContent!;
+    for (const label of Object.values(RULE_LABELS)) expect(text).toContain(label);
+    expect(text).toContain("Z powierzchni");
+    expect(text).toContain("Z ułożenia");
+    expect(document.getElementById("help-methods")).not.toBeNull();
+    expect(document.getElementById("help-options")).not.toBeNull();
+    expect(document.querySelectorAll('svg[role="img"]').length).toBe(6);
+    expect(document.querySelector('[role="dialog"]')!.getAttribute("aria-modal")).toBe("true");
+  });
+
+  it("closes via the Zamknij button, Esc and the backdrop, but not on a click inside", () => {
+    const onClose = vi.fn();
+    mount(<HelpArticle section="top" onClose={onClose} />);
+    const close = [...document.querySelectorAll("button")].find(b => b.textContent === "Zamknij")!;
+    act(() => close.click());
+    expect(onClose).toHaveBeenCalledTimes(1);
+    esc();
+    expect(onClose).toHaveBeenCalledTimes(2);
+    act(() => document.querySelector<HTMLElement>(".modal")!.click());
+    expect(onClose).toHaveBeenCalledTimes(2);
+    act(() => document.querySelector<HTMLElement>(".modal-backdrop")!.click());
+    expect(onClose).toHaveBeenCalledTimes(3);
+  });
+
+  it("stops listening for Esc after it is unmounted", () => {
+    const onClose = vi.fn();
+    mount(<HelpArticle section="top" onClose={onClose} />);
+    act(() => root!.unmount());
+    root = null;
+    esc();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("focuses Zamknij on open and returns focus to the opener on unmount", () => {
+    const opener = document.createElement("button");
+    document.body.appendChild(opener);
+    opener.focus();
+    mount(<HelpArticle section="top" onClose={() => {}} />);
+    expect(document.activeElement!.textContent).toBe("Zamknij");
+    act(() => root!.unmount());
+    root = null;
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("does not throw where scrollIntoView is missing (jsdom)", () => {
+    expect(Element.prototype.scrollIntoView).toBeUndefined();
+    expect(() => mount(<HelpArticle section="options" onClose={() => {}} />)).not.toThrow();
+  });
+});
+
+describe("HelpButton", () => {
+  it("opens its section and prevents the default (so a surrounding <summary> does not toggle)", () => {
+    const open = vi.fn();
+    mount(<HelpContext.Provider value={{ open }}><details open><summary>x<HelpButton section="options" label="Pomoc: test" /></summary></details></HelpContext.Provider>);
+    const b = document.querySelector<HTMLButtonElement>('button[aria-label="Pomoc: test"]')!;
+    const ev = new MouseEvent("click", { bubbles: true, cancelable: true });
+    act(() => { b.dispatchEvent(ev); });
+    expect(open).toHaveBeenCalledWith("options");
+    expect(ev.defaultPrevented).toBe(true);
+  });
+
+  it("does nothing harmful without a provider", () => {
+    mount(<HelpButton section="top" label="Pomoc: test" />);
+    expect(() => act(() => document.querySelector<HTMLButtonElement>("button")!.click())).not.toThrow();
+  });
+});

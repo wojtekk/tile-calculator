@@ -70,6 +70,9 @@ Przy nazwie ściany w formularzu podana jest jej długość („Ściana E · 320
 
 Walidacja: wszystkie wymiary > 0, wycięcie/trzon mniejsze od obrysu; przy błędzie pole jest oznaczone, a wynik nie jest liczony.
 
+**Domyślny projekt** (wartości użytkownika, ładowane przy pierwszym uruchomieniu): kształt L, `A` 178, `F` 283, `C` 30, `D` 127 (wyliczane `B` 156, `E` 148), wysokość pomieszczenia 250, płytki do wysokości 232 na wszystkich ścianach. Drzwi 71 × 206 na ścianie `E`, 0 cm od ściany `F`, ościeże 0. Okno 83 × 71, ościeże 18, na ścianie `A`, 58 cm od ściany `F`, górna krawędź na 232 (od podłogi 161).
+*Otwarte:* użytkownik zmierzył też `B` 152 i `E` 151, ale te pomiary nie domykają obrysu (`C + E` = 181 ≠ `A` 178, `B + D` = 279 ≠ `F` 283). Przy 4 wpisywanych wymiarach program wylicza `B` 156 i `E` 148.
+
 ### 5.2 Ściana
 - `kładziemy płytki` (tak/nie, domyślnie tak),
 - `płytki do wysokości` (cm, od podłogi; domyślnie = wysokość pomieszczenia, max wysokość pomieszczenia) — tak brzmi etykieta pola,
@@ -79,8 +82,8 @@ Walidacja: wszystkie wymiary > 0, wycięcie/trzon mniejsze od obrysu; przy błę
 ### 5.3 Otwór
 - typ: drzwi / okno,
 - szerokość, wysokość (cm),
-- odległość od lewej krawędzi ściany (patrząc na ścianę od środka pomieszczenia),
-- wysokość osadzenia od podłogi (dla drzwi stale 0),
+- odległość od sąsiedniej ściany: pole `Od ściany [F▾]` z wyborem jednej z dwóch ścian sąsiadujących (domyślnie lewa, patrząc od środka pomieszczenia). Tak użytkownik mierzy w domu („okno 58 cm od ściany F”), więc nie musi przeliczać na „od lewej” *(decyzja z domyślnych wartości użytkownika)*. Program przelicza to na położenie od lewego końca ściany: od lewej sąsiadki `x = odstęp`, od prawej `x = długość − szerokość − odstęp`,
+- wysokość osadzenia od podłogi (dla drzwi stale 0); dla okna pod polem podpowiedź „Górna krawędź okna: … cm”, bo użytkownik często zna wysokość góry okna, a nie parapetu,
 - głębokość ościeża (cm, domyślnie 0),
 - `płytki na ościeżu` (tak/nie) — tak brzmi etykieta opcji; domyślnie **tak dla okna, nie dla drzwi** (ościeże drzwi zwykle zakrywa ościeżnica) *(moja decyzja)*. Gdy głębokość = 0, opcja jest nieaktywna.
 

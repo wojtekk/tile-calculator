@@ -9,7 +9,7 @@ function rectWith(tileHeight: number, roomHeight: number, openings: Opening[]): 
   const p = defaultProject();
   p.shape = { kind: "rect", dims: { A: 300, B: 260 }, rotation: 0, roomHeight };
   p.walls = Object.fromEntries(["A", "B", "C", "D"].map(id =>
-    [id, { tiled: true, tileHeight, openings: id === "A" ? openings : [] }]));
+    [id, { tiled: true, tileHeight, customHeight: false, openings: id === "A" ? openings : [] }]));
   return p;
 }
 const win = (over: Partial<Opening>): Opening => ({ ...newOpening("window", "D"), ...over });

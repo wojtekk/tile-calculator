@@ -8,7 +8,7 @@ export type MultiPoly = Poly[];
 export interface Shape { kind: ShapeKind; dims: Record<string, number>; rotation: Rotation; roomHeight: number }
 export interface Opening { id: string; type: "door" | "window"; width: number; height: number;
   fromWall: WallId; offset: number; sill: number; revealDepth: number; tiledReveal: boolean }
-export interface WallSettings { tiled: boolean; tileHeight: number; openings: Opening[] }
+export interface WallSettings { tiled: boolean; tileHeight: number; customHeight: boolean; openings: Opening[] }
 export type Pattern = "straight" | "diamond" | "herringbone";
 export type Surface = "wall" | "floor";
 export interface Chem { on: boolean; thickness: number; gluePerM2: number; bagKg: number; packKg: number;
@@ -17,6 +17,6 @@ export interface Look { tileColor: string; groutColor: string; photo: string | n
 export interface TileSettings { a: number; b: number; grout: number; pattern: Pattern; start: "center" | "corner";
   rotation: 0 | 90; wastePct: number; breakagePct: number; pricePerM2: number | null; perPack: number | null;
   chem: Chem; look: Look }
-export interface Project { version: 1; shape: Shape; walls: Record<WallId, WallSettings>;
+export interface Project { version: 1; shape: Shape; defaultTileHeight: number; walls: Record<WallId, WallSettings>;
   wallTiles: TileSettings; floorTiles: TileSettings; wallColor: string }
 export interface Segment { id: WallId; a: Pt; b: Pt; length: number; out: Pt }

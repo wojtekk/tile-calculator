@@ -87,7 +87,7 @@ describe("validate", () => {
   it("flags T stem outside beam", () => {
     const p = defaultProject();
     p.shape = { kind: "T", dims: { A: 320, B: 260, E: 120, D: 110, G: 250 }, rotation: 0, roomHeight: 269 };
-    p.walls = Object.fromEntries(Object.keys(p.walls).map(k => [k, { tiled: true, tileHeight: 232, openings: [] }]));
+    p.walls = Object.fromEntries(Object.keys(p.walls).map(k => [k, { tiled: true, tileHeight: 232, customHeight: false, openings: [] }]));
     const issues = validate(p);
     expect(issues).toHaveLength(1);
     expect(issues[0]).toMatchObject({ scope: "shape", message: "Trzon musi mieścić się w belce." });

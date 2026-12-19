@@ -1,0 +1,49 @@
+import { wallIds } from "../engine/shape";
+import type { Project } from "../engine/types";
+
+type Obj = Record<string, unknown>;
+const isObj = (x: unknown): x is Obj => typeof x === "object" && x !== null && !Array.isArray(x);
+const num = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
+const pos = (x: unknown): x is number => num(x) && x > 0;
+const nonNeg = (x: unknown): x is number => num(x) && x >= 0;
+const str = (x: unknown): x is string => typeof x === "string";
+const optPrice = (x: unknown) => x === null || nonNeg(x);
+
+function validChem(c: unknown): boolean {
+  return isObj(c) && typeof c.on === "boolean" && nonNeg(c.thickness) && nonNeg(c.gluePerM2)
+    && pos(c.bagKg) && pos(c.packKg) && optPrice(c.bagPrice) && optPrice(c.packPrice);
+}
+
+function validTiles(t: unknown): boolean {
+  if (!isObj(t) || !isObj(t.look)) return false;
+  return pos(t.a) && pos(t.b) && nonNeg(t.grout) && ["straight", "diamond", "herringbone"].includes(t.pattern as string)
+    && (t.start === "center" || t.start === "corner") && (t.rotation === 0 || t.rotation === 90)
+    && nonNeg(t.wastePct) && nonNeg(t.breakagePct) && optPrice(t.pricePerM2)
+    && (t.perPack === null || pos(t.perPack)) && validChem(t.chem)
+    && str(t.look.tileColor) && str(t.look.groutColor) && (t.look.photo === null || str(t.look.photo));
+}
+
+function validOpening(o: unknown): boolean {
+  return isObj(o) && str(o.id) && (o.type === "door" || o.type === "window") && pos(o.width) && pos(o.height)
+    && str(o.fromWall) && num(o.offset) && nonNeg(o.sill) && nonNeg(o.revealDepth) && typeof o.tiledReveal === "boolean";
+}
+
+/** Structural check of a persisted project. Returns it typed, or null when it cannot be trusted. */
+export function parseProject(x: unknown): Project | null {
+  if (!isObj(x) || x.version !== 1 || !pos(x.defaultTileHeight) || !str(x.wallColor)) return null;
+  const s = x.shape;
+  if (!isObj(s) || !["rect", "L", "T"].includes(s.kind as string) || ![0, 90, 180, 270].includes(s.rotation as number)
+    || !pos(s.roomHeight) || !isObj(s.dims) || !Object.values(s.dims).every(pos)) return null;
+  const ids = wallIds(s.kind as "rect" | "L" | "T");
+  const w = x.walls;
+  if (!isObj(w)) return null;
+  const keys = Object.keys(w);
+  if (keys.length !== ids.length || !ids.every(id => keys.includes(id))) return null;
+  for (const id of ids) {
+    const ws = w[id];
+    if (!isObj(ws) || typeof ws.tiled !== "boolean" || typeof ws.customHeight !== "boolean" || !pos(ws.tileHeight)
+      || !Array.isArray(ws.openings) || !ws.openings.every(validOpening)) return null;
+  }
+  if (!validTiles(x.wallTiles) || !validTiles(x.floorTiles)) return null;
+  return x as unknown as Project;
+}

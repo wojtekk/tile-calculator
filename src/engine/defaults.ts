@@ -21,7 +21,7 @@ export function defaultTiles(s: Surface): TileSettings {
 }
 
 export function defaultWalls(kind: ShapeKind, tileHeight: number): Record<WallId, WallSettings> {
-  return Object.fromEntries(wallIds(kind).map(id => [id, { tiled: true, tileHeight, openings: [] }]));
+  return Object.fromEntries(wallIds(kind).map(id => [id, { tiled: true, tileHeight, customHeight: false, openings: [] }]));
 }
 
 export function defaultProject(): Project {
@@ -32,6 +32,7 @@ export function defaultProject(): Project {
     sill: 161, revealDepth: 18, tiledReveal: true });
   return {
     version: 1,
+    defaultTileHeight: 232,
     shape: { kind: "L", dims: { ...DEFAULT_DIMS.L }, rotation: 0, roomHeight: 269 },
     walls,
     wallTiles: defaultTiles("wall"),

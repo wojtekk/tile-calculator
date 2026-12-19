@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { defaultProject, WASTE_BY_PATTERN } from "../engine/defaults";
+import { defaultProject, defaultRules, offRules, WASTE_BY_PATTERN } from "../engine/defaults";
 import { newOpening } from "../engine/openings";
 import { reducer } from "./reducer";
+import { parseProject } from "./schema";
 import { exportJson, importJson, loadProject, saveProject } from "./storage";
 
 const start = () => defaultProject();
@@ -199,5 +200,87 @@ describe("schema photo", () => {
     expect(withPhoto("data:image/svg+xml;base64,PHN2Zz4=")).toBe(false);
     expect(withPhoto('data:image/png;base64,AAAA")')).toBe(false);
     expect(withPhoto(5)).toBe(false);
+  });
+});
+
+describe("layout rules", () => {
+  const ids = (l: { id: string }[]) => l.map(r => r.id);
+  const on = (l: { id: string; on: boolean }[]) => l.filter(r => r.on).map(r => r.id);
+
+  it("defaultProject has default rules and no entry door", () => {
+    const p = start();
+    expect(p.layoutRules).toEqual(defaultRules());
+    expect(p.entryDoorId).toBeNull();
+    expect(ids(p.layoutRules.floor)).toEqual(["doorWall", "noNarrow", "viewAxis"]);
+    expect(ids(p.layoutRules.wall)).toEqual(["noNarrow", "wallsMatchFloor"]);
+    expect(on(p.layoutRules.floor)).toEqual(["doorWall", "noNarrow"]);
+    expect(on(p.layoutRules.wall)).toEqual(["noNarrow"]);
+    expect(on(offRules().floor)).toEqual([]);
+    expect(ids(offRules().wall)).toEqual(ids(defaultRules().wall));
+  });
+
+  it("moveRule swaps neighbours and is a no-op at the ends", () => {
+    const p = reducer(start(), { type: "moveRule", surface: "floor", id: "noNarrow", dir: -1 });
+    expect(ids(p.layoutRules.floor)).toEqual(["noNarrow", "doorWall", "viewAxis"]);
+    expect(p.layoutRules.wall).toEqual(start().layoutRules.wall);
+    const q = reducer(start(), { type: "moveRule", surface: "floor", id: "doorWall", dir: -1 });
+    expect(q.layoutRules.floor).toEqual(start().layoutRules.floor);
+    const r = reducer(start(), { type: "moveRule", surface: "floor", id: "viewAxis", dir: 1 });
+    expect(r.layoutRules.floor).toEqual(start().layoutRules.floor);
+  });
+
+  it("setRule toggles only that rule", () => {
+    const p = reducer(start(), { type: "setRule", surface: "floor", id: "viewAxis", on: true });
+    expect(on(p.layoutRules.floor)).toEqual(["doorWall", "noNarrow", "viewAxis"]);
+    expect(p.layoutRules.wall).toEqual(start().layoutRules.wall);
+    const q = reducer(p, { type: "setRule", surface: "floor", id: "doorWall", on: false });
+    expect(on(q.layoutRules.floor)).toEqual(["noNarrow", "viewAxis"]);
+  });
+
+  it("setEntryDoor sets and clears", () => {
+    const p = reducer(start(), { type: "setEntryDoor", id: "door-1" });
+    expect(p.entryDoorId).toBe("door-1");
+    expect(reducer(p, { type: "setEntryDoor", id: null }).entryDoorId).toBeNull();
+  });
+
+  it("removeOpening clears the entry door only when it is the one removed", () => {
+    let p = reducer(start(), { type: "setEntryDoor", id: "door-1" });
+    expect(reducer(p, { type: "removeOpening", wallId: "A", openingId: "window-1" }).entryDoorId).toBe("door-1");
+    expect(reducer(p, { type: "removeOpening", wallId: "E", openingId: "door-1" }).entryDoorId).toBeNull();
+    p = reducer(p, { type: "setShapeKind", kind: "T" });
+    expect(p.entryDoorId).toBeNull();
+  });
+
+  const parsed = (mut: (p: Record<string, unknown>) => void) => {
+    const p = JSON.parse(JSON.stringify(start()));
+    mut(p);
+    return parseProject(p);
+  };
+
+  it("parseProject of an old save turns all rules off", () => {
+    const r = parsed(p => { delete p.layoutRules; delete p.entryDoorId; });
+    expect(r).toEqual({ ...start(), layoutRules: offRules(), entryDoorId: null });
+  });
+
+  it("parseProject rejects garbage layoutRules and entryDoorId", () => {
+    expect(parsed(p => { p.layoutRules = "x"; })).toBeNull();
+    expect(parsed(p => { p.layoutRules = { floor: [], wall: 3 }; })).toBeNull();
+    expect(parsed(p => { p.layoutRules = { floor: [{ id: 1, on: true }], wall: [] }; })).toBeNull();
+    expect(parsed(p => { p.layoutRules = { floor: [{ id: "doorWall", on: "y" }], wall: [] }; })).toBeNull();
+    expect(parsed(p => { p.entryDoorId = 5; })).toBeNull();
+    expect(parsed(p => { p.entryDoorId = "door-1"; })?.entryDoorId).toBe("door-1");
+  });
+
+  it("parseProject drops unknown, duplicate and wrong-surface ids and appends missing ones off", () => {
+    const r = parsed(p => {
+      p.layoutRules = {
+        floor: [{ id: "viewAxis", on: true }, { id: "bogus", on: true }, { id: "viewAxis", on: false },
+          { id: "wallsMatchFloor", on: true }],
+        wall: [],
+      };
+    })!;
+    expect(r.layoutRules.floor).toEqual([{ id: "viewAxis", on: true }, { id: "doorWall", on: false },
+      { id: "noNarrow", on: false }]);
+    expect(r.layoutRules.wall).toEqual(offRules().wall);
   });
 });

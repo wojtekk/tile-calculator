@@ -1,7 +1,7 @@
 import { DEFAULT_DIMS, defaultProject, defaultWalls, WASTE_BY_PATTERN } from "../engine/defaults";
 import { newOpening } from "../engine/openings";
 import { neighbours } from "../engine/shape";
-import type { Chem, Look, Opening, Project, Rotation, ShapeKind, Surface, TileSettings, WallId, WallSettings }
+import type { Chem, Look, Opening, Project, Rotation, RuleId, ShapeKind, Surface, TileSettings, WallId, WallSettings }
   from "../engine/types";
 
 export type Action =
@@ -15,6 +15,9 @@ export type Action =
   | { type: "setTiles"; surface: Surface; patch: Partial<Omit<TileSettings, "chem" | "look">> }
   | { type: "setChem"; surface: Surface; patch: Partial<Chem> }
   | { type: "setLook"; surface: Surface; patch: Partial<Look> }
+  | { type: "setRule"; surface: Surface; id: RuleId; on: boolean }
+  | { type: "moveRule"; surface: Surface; id: RuleId; dir: -1 | 1 }
+  | { type: "setEntryDoor"; id: string | null }
   | { type: "setWallColor"; color: string } | { type: "replace"; project: Project } | { type: "reset" };
 
 const tilesKey = (s: Surface) => (s === "wall" ? "wallTiles" : "floorTiles") as "wallTiles" | "floorTiles";
@@ -28,7 +31,7 @@ export function reducer(p: Project, a: Action): Project {
   switch (a.type) {
     case "setShapeKind":
       return { ...p, shape: { ...p.shape, kind: a.kind, dims: { ...DEFAULT_DIMS[a.kind] }, rotation: 0 },
-        walls: defaultWalls(a.kind, p.defaultTileHeight) };
+        walls: defaultWalls(a.kind, p.defaultTileHeight), entryDoorId: null };
     case "setDim":
       return { ...p, shape: { ...p.shape, dims: { ...p.shape.dims, [a.key]: a.value } } };
     case "setRoomHeight":
@@ -53,7 +56,8 @@ export function reducer(p: Project, a: Action): Project {
         return n.type === "door" ? { ...n, sill: 0 } : n;
       }) }));
     case "removeOpening":
-      return withWall(p, a.wallId, w => ({ ...w, openings: w.openings.filter(o => o.id !== a.openingId) }));
+      return { ...withWall(p, a.wallId, w => ({ ...w, openings: w.openings.filter(o => o.id !== a.openingId) })),
+        entryDoorId: p.entryDoorId === a.openingId ? null : p.entryDoorId };
     case "setTiles": {
       const k = tilesKey(a.surface);
       const patch = a.patch.pattern && a.patch.pattern !== p[k].pattern
@@ -68,6 +72,18 @@ export function reducer(p: Project, a: Action): Project {
       const k = tilesKey(a.surface);
       return { ...p, [k]: { ...p[k], look: { ...p[k].look, ...a.patch } } };
     }
+    case "setRule":
+      return { ...p, layoutRules: { ...p.layoutRules, [a.surface]: p.layoutRules[a.surface].map(
+        x => (x.id === a.id ? { ...x, on: a.on } : x)) } };
+    case "moveRule": {
+      const list = [...p.layoutRules[a.surface]];
+      const i = list.findIndex(x => x.id === a.id), j = i + a.dir;
+      if (i < 0 || j < 0 || j >= list.length) return p;
+      [list[i], list[j]] = [list[j], list[i]];
+      return { ...p, layoutRules: { ...p.layoutRules, [a.surface]: list } };
+    }
+    case "setEntryDoor":
+      return { ...p, entryDoorId: a.id };
     case "setWallColor":
       return { ...p, wallColor: a.color };
     case "replace":

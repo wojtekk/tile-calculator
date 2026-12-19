@@ -1,6 +1,6 @@
-import { DEFAULT_DIMS } from "../engine/defaults";
+import { DEFAULT_DIMS, offRules, RULES_BY_SURFACE } from "../engine/defaults";
 import { wallIds } from "../engine/shape";
-import type { Project } from "../engine/types";
+import type { Project, RuleState, Surface } from "../engine/types";
 
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => typeof x === "object" && x !== null && !Array.isArray(x);
@@ -32,6 +32,20 @@ function validOpening(o: unknown): boolean {
     && (o.type !== "zone" || typeof o.tiled === "boolean");
 }
 
+/** Cleans one rule list: null when malformed, else known ids only, no duplicates, missing ones appended off. */
+function normaliseRules(list: unknown, surface: Surface): RuleState[] | null {
+  if (!Array.isArray(list)) return null;
+  const allowed = RULES_BY_SURFACE[surface];
+  const out: RuleState[] = [];
+  for (const r of list) {
+    if (!isObj(r) || !str(r.id) || typeof r.on !== "boolean") return null;
+    const id = allowed.find(a => a === r.id);
+    if (id && !out.some(o => o.id === id)) out.push({ id, on: r.on });
+  }
+  for (const id of allowed) if (!out.some(o => o.id === id)) out.push({ id, on: false });
+  return out;
+}
+
 /** Structural check of a persisted project. Returns it typed, or null when it cannot be trusted. */
 export function parseProject(x: unknown): Project | null {
   if (!isObj(x) || x.version !== 1 || !pos(x.defaultTileHeight) || !str(x.wallColor)) return null;
@@ -50,5 +64,14 @@ export function parseProject(x: unknown): Project | null {
       || !Array.isArray(ws.openings) || !ws.openings.every(validOpening)) return null;
   }
   if (!validTiles(x.wallTiles) || !validTiles(x.floorTiles)) return null;
-  return x as unknown as Project;
+  if (x.entryDoorId !== undefined && x.entryDoorId !== null && !str(x.entryDoorId)) return null;
+  let layoutRules = offRules();
+  if (x.layoutRules !== undefined) {
+    if (!isObj(x.layoutRules)) return null;
+    const floor = normaliseRules(x.layoutRules.floor, "floor");
+    const wall = normaliseRules(x.layoutRules.wall, "wall");
+    if (!floor || !wall) return null;
+    layoutRules = { floor, wall };
+  }
+  return { ...(x as unknown as Project), layoutRules, entryDoorId: (x.entryDoorId as string | null | undefined) ?? null };
 }

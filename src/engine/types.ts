@@ -19,6 +19,10 @@ export interface Look { tileColor: string; groutColor: string; photo: string | n
 export interface TileSettings { a: number; b: number; grout: number; pattern: Pattern; start: "center" | "corner";
   rotation: 0 | 90; wastePct: number; breakagePct: number; pricePerM2: number | null; perPack: number | null;
   chem: Chem; look: Look }
+export type RuleId = "doorWall" | "noNarrow" | "viewAxis" | "wallsMatchFloor";
+export interface RuleState { id: RuleId; on: boolean }
+export interface LayoutRules { floor: RuleState[]; wall: RuleState[] }
 export interface Project { version: 1; shape: Shape; defaultTileHeight: number; walls: Record<WallId, WallSettings>;
-  wallTiles: TileSettings; floorTiles: TileSettings; wallColor: string }
+  wallTiles: TileSettings; floorTiles: TileSettings; wallColor: string;
+  layoutRules: LayoutRules; entryDoorId: string | null }
 export interface Segment { id: WallId; a: Pt; b: Pt; length: number; out: Pt }

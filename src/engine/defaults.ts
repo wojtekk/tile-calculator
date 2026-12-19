@@ -1,4 +1,4 @@
-import type { Pattern, Project, ShapeKind, Surface, TileSettings, WallId, WallSettings } from "./types";
+import type { LayoutRules, Pattern, Project, RuleId, ShapeKind, Surface, TileSettings, WallId, WallSettings } from "./types";
 import { wallIds } from "./shape";
 
 export const WASTE_BY_PATTERN: Record<Pattern, number> = { straight: 10, diamond: 15, herringbone: 20 };
@@ -8,6 +8,23 @@ export const DEFAULT_DIMS: Record<ShapeKind, Record<string, number>> = {
   L: { A: 178, F: 283, C: 30, D: 127 },
   T: { A: 320, B: 260, E: 120, D: 110, G: 100 },
 };
+
+/** Rules each surface knows, in their default priority order. */
+export const RULES_BY_SURFACE: Record<Surface, RuleId[]> = {
+  floor: ["doorWall", "noNarrow", "viewAxis"],
+  wall: ["noNarrow", "wallsMatchFloor"],
+};
+const DEFAULT_ON: RuleId[] = ["doorWall", "noNarrow"];
+
+export function defaultRules(): LayoutRules {
+  const list = (s: Surface) => RULES_BY_SURFACE[s].map(id => ({ id, on: DEFAULT_ON.includes(id) }));
+  return { floor: list("floor"), wall: list("wall") };
+}
+
+export function offRules(): LayoutRules {
+  const list = (s: Surface) => RULES_BY_SURFACE[s].map(id => ({ id, on: false }));
+  return { floor: list("floor"), wall: list("wall") };
+}
 
 export function defaultTiles(s: Surface): TileSettings {
   const wall = s === "wall";
@@ -38,5 +55,7 @@ export function defaultProject(): Project {
     wallTiles: defaultTiles("wall"),
     floorTiles: defaultTiles("floor"),
     wallColor: "#FFFFFF",
+    layoutRules: defaultRules(),
+    entryDoorId: null,
   };
 }

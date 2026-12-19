@@ -3,7 +3,7 @@ import type { Issue } from "../engine/validate";
 import type { Project, WallId } from "../engine/types";
 import type { Action } from "../state/reducer";
 import { HeightSuggest } from "./HeightSuggest";
-import { DoorIcon, WindowIcon } from "./icons";
+import { DoorIcon, WindowIcon, ZoneIcon } from "./icons";
 import { formatNumber, NumberField } from "./NumberField";
 import { OpeningCard } from "./OpeningCard";
 import { WallPicker } from "./WallPicker";
@@ -50,6 +50,8 @@ export function WallsStep({ project, issues, wallId, onSelect, dispatch }: Props
           <DoorIcon />Dodaj drzwi</button>
         <button type="button" className="btn icon" onClick={() => dispatch({ type: "addOpening", wallId, openingType: "window" })}>
           <WindowIcon />Dodaj okno</button>
+        <button type="button" className="btn icon" onClick={() => dispatch({ type: "addOpening", wallId, openingType: "zone" })}>
+          <ZoneIcon />+ Strefa</button>
       </div>
     </section>
   );

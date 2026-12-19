@@ -14,14 +14,21 @@ interface Props {
 
 export function OpeningCard({ opening: o, neighbours, issues, onChange, onRemove }: Props) {
   const door = o.type === "door";
+  const zone = o.type === "zone";
+  const zoneTiled = zone && o.tiled !== false;
   const num = (key: "width" | "height" | "offset" | "sill" | "revealDepth") => (v: number | null) => {
     if (v !== null) onChange({ [key]: v });
   };
   return (
     <div className="opening">
-      <header>{door ? "Drzwi" : "Okno"}
+      <header>{door ? "Drzwi" : zone ? "Strefa" : "Okno"}
         <button type="button" className="x" aria-label="Usuń otwór" title="Usuń" onClick={onRemove}><TrashIcon /></button>
       </header>
+      {zone && (
+        <label className="toggle" style={{ margin: "0 0 8px" }}>
+          <input type="checkbox" checked={zoneTiled} onChange={e => onChange({ tiled: e.target.checked })} /> Płytki w strefie
+        </label>
+      )}
       <div className="grid3">
         <label className="f">Szerokość
           <NumberField value={o.width} unit="cm" min={0.1} onChange={num("width")} /></label>
@@ -40,9 +47,9 @@ export function OpeningCard({ opening: o, neighbours, issues, onChange, onRemove
         <label className="f" title="Głębokość ościeża">Ościeże
           <NumberField value={o.revealDepth} unit="cm" onChange={num("revealDepth")} /></label>
       </div>
-      {!door && <p className="suggest">Górna krawędź okna: {formatNumber(round1(o.sill + o.height))} cm.</p>}
+      {!door && <p className="suggest">Górna krawędź{zone ? "" : " okna"}: {formatNumber(round1(o.sill + o.height))} cm.</p>}
       <label className="toggle" style={{ margin: "8px 0 0" }}>
-        <input type="checkbox" checked={o.tiledReveal} disabled={!(o.revealDepth > 0)}
+        <input type="checkbox" checked={o.tiledReveal} disabled={zoneTiled || !(o.revealDepth > 0)}
           onChange={e => onChange({ tiledReveal: e.target.checked })} /> Płytki na ościeżu
       </label>
       {issues.map(i => <p key={i.message} className="warn">{i.message}</p>)}

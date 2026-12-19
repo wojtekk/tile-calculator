@@ -14,7 +14,9 @@ export function WallPicker({ project, selected, onSelect }: Props) {
       <polygon points={segs.map(s => P(s.a).join(",")).join(" ")} fill="#fff" />
       {segs.filter(s => s.out.every(Number.isFinite)).map(s => {
         const [x1, y1] = P(s.a), [x2, y2] = P(s.b);
-        const sel = s.id === selected, off = project.walls[s.id]?.tiled === false;
+        const sel = s.id === selected, w = project.walls[s.id];
+        // A wall switched off still looks active while it has a tiled zone.
+        const off = w?.tiled === false && !w.openings.some(o => o.type === "zone" && o.tiled !== false);
         const pick = () => onSelect(s.id);
         return (
           <g key={s.id}>

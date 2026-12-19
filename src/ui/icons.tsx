@@ -26,4 +26,11 @@ export const WindowIcon = () => (
   </svg>
 );
 
+export const ZoneIcon = () => (
+  <svg viewBox="0 0 22 22" aria-hidden="true">
+    <rect x="3" y="4" width="16" height="14" rx="1" fill="#DCE3F7" stroke="#1E3A9E" strokeWidth="1.4" />
+    <path d="M3 8.7h16M3 13.3h16M8.3 4v14M13.7 4v14" stroke="#1E3A9E" strokeWidth="1" />
+  </svg>
+);
+
 export const SHAPE_PATHS = { rect: "M4 4h36v26H4z", L: "M4 4h22v12h14v14H4z", T: "M4 4h36v11H28v15H16V15H4z" } as const;

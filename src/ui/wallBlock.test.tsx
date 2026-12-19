@@ -30,13 +30,41 @@ const pick = (label: string) => [...document.querySelectorAll<HTMLButtonElement>
 const entryBox = () => [...document.querySelectorAll<HTMLInputElement>(".opening input[type=checkbox]")]
   .find(i => i.parentElement?.textContent?.includes("Drzwi wejściowe")) ?? null;
 
-describe("WallBlock: jedna linia ściany", () => {
-  it("długość × wysokość płytek i pole Płytki w jednej linii", () => {
+const resetBtn = () => q<HTMLButtonElement>(".tile-line .reset")!;
+
+describe("WallBlock: nagłówek i wysokość płytek", () => {
+  it("nagłówek: Ściana oraz długość × wysokość pokoju (szare)", () => {
     mount("A");
-    const line = q(".wall-line")!;
-    expect(line.textContent).toContain("Ściana");
+    const head = q(".wall-line")!;
+    expect(head.querySelector("b")!.textContent).toBe("Ściana");
+    expect(head.querySelector(".dims")!.textContent).toBe("178 × 269 cm");
+    expect(head.querySelector("input")).toBeNull();
+  });
+
+  it("wiersz „Płytki do”: checkbox, pole wysokości, bez starej notki", () => {
+    mount("A");
+    const line = q(".tile-line")!;
+    expect(line.textContent).toContain("Płytki do");
     expect(line.querySelector("input[type=checkbox]")!.getAttribute("aria-label")).toBe("Kładziemy płytki na tej ścianie");
     expect(line.querySelector(".h-field input")).not.toBeNull();
+    expect(q(".def-note")).toBeNull();
+  });
+
+  it("wysokość domyślna: szara pigułka „domyślna”, bez przycisku", () => {
+    mount("A");
+    expect(q(".tile-line .reset-state")!.textContent).toBe("domyślna");
+    expect(q(".tile-line button.reset")).toBeNull();
+  });
+
+  it("wysokość zmieniona: pigułka z wartością domyślną, klik przywraca", () => {
+    const start = defaultProject();
+    start.walls.A = { ...start.walls.A!, tileHeight: 180, customHeight: true };
+    const log: Action[] = [];
+    mount("A", start, log);
+    expect(resetBtn().textContent).toContain("232 cm");
+    act(() => resetBtn().click());
+    expect(log).toContainEqual({ type: "resetWallHeight", wallId: "A" });
+    expect(q(".tile-line .reset-state")!.textContent).toBe("domyślna");
   });
 });
 

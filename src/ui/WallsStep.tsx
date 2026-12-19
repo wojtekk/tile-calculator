@@ -5,7 +5,7 @@ import type { Issue } from "../engine/validate";
 import type { Opening, Project, WallId } from "../engine/types";
 import type { Action } from "../state/reducer";
 import { HeightSuggest } from "./HeightSuggest";
-import { DoorIcon, WindowIcon, ZoneIcon } from "./icons";
+import { DoorIcon, UndoIcon, WindowIcon, ZoneIcon } from "./icons";
 import { formatNumber, NumberField } from "./NumberField";
 import { OpeningCard } from "./OpeningCard";
 
@@ -24,7 +24,7 @@ const TYPES: { type: Opening["type"]; label: string; note: string; Icon: () => R
 ];
 const typeOf = (o: Opening) => TYPES.find(t => t.type === o.type)!;
 
-/** One wall in a single line (length × tile height, switch), then its openings as a row of tags that unfold into cards. */
+/** One wall: header (length × room height), a "Płytki do [h]" line with a reset to the default height, then its openings as tags that unfold into cards. */
 export function WallBlock({ project, issues, wallId, dispatch }: Props) {
   const [picking, setPicking] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -58,21 +58,22 @@ export function WallBlock({ project, issues, wallId, dispatch }: Props) {
     <>
       <div className="wall-line">
         <b>Ściana</b>
-        <span className="dims">{formatNumber(seg.length)} ×
-          <span className="h-field"><NumberField value={wall.tileHeight} unit="cm" min={0.1} invalid={!!heightIssue}
-            onChange={v => { if (v !== null) dispatch({ type: "setWall", wallId, patch: { tileHeight: v } }); }} /></span>
-        </span>
-        <label className="toggle" title="Kładziemy płytki na tej ścianie">Płytki
+        <span className="dims">{formatNumber(seg.length)} × {formatNumber(roomHeight)} cm</span>
+      </div>
+      <div className="tile-line">
+        <label className="toggle" title="Kładziemy płytki na tej ścianie">
           <input type="checkbox" checked={wall.tiled} aria-label="Kładziemy płytki na tej ścianie"
-            onChange={e => dispatch({ type: "setWall", wallId, patch: { tiled: e.target.checked } })} /></label>
+            onChange={e => dispatch({ type: "setWall", wallId, patch: { tiled: e.target.checked } })} />
+          Płytki do</label>
+        <span className="h-field"><NumberField value={wall.tileHeight} unit="cm" min={0.1} invalid={!!heightIssue}
+          onChange={v => { if (v !== null) dispatch({ type: "setWall", wallId, patch: { tileHeight: v } }); }} /></span>
+        {wall.customHeight
+          ? <button type="button" className="reset" title="Przywróć wysokość domyślną"
+              onClick={() => dispatch({ type: "resetWallHeight", wallId })}>
+              <UndoIcon />{formatNumber(project.defaultTileHeight)} cm</button>
+          : <span className="reset-state">domyślna</span>}
       </div>
       {heightIssue && <p className="warn">{heightIssue.message}</p>}
-      <div className="def-note">
-        {wall.customHeight
-          ? <button type="button" className="btn link" onClick={() => dispatch({ type: "resetWallHeight", wallId })}>
-              Przywróć domyślną ({formatNumber(project.defaultTileHeight)} cm)</button>
-          : <span>wysokość płytek: domyślna</span>}
-      </div>
       <HeightSuggest tileHeight={wall.tileHeight} roomHeight={roomHeight} tiles={project.wallTiles}
         onPick={v => dispatch({ type: "setWall", wallId, patch: { tileHeight: v } })} />
 

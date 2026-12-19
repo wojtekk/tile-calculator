@@ -4,6 +4,12 @@ export const RotateIcon = () => (
   </svg>
 );
 
+export const UndoIcon = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M6 3.5 3 6.5l3 3" /><path d="M3 6.5h6a3.5 3.5 0 0 1 0 7H6" />
+  </svg>
+);
+
 export const TrashIcon = () => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" />

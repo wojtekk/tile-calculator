@@ -16,6 +16,8 @@ export function cropPhoto(img: HTMLImageElement, box: Box, shown: { w: number; h
   canvas.width = out.w; canvas.height = out.h;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
+  ctx.fillStyle = "#fff"; // transparent pixels must not turn black in the JPEG and the average colour
+  ctx.fillRect(0, 0, out.w, out.h);
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, out.w, out.h);
   // middle half of the tile (half of each side), so grout lines and edges do not tint the colour
   const mid = ctx.getImageData(Math.floor(out.w / 4), Math.floor(out.h / 4), Math.max(1, Math.floor(out.w / 2)), Math.max(1, Math.floor(out.h / 2)));

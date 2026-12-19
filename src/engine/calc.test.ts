@@ -98,4 +98,12 @@ describe("costTable", () => {
     const z = costTable({ ...r, walls: surf(off, 172, 198929) }, { ...p, wallTiles: off });
     expect(z.sections[0].rows.map(x => x.label)).toEqual(["Płytki"]);
   });
+  test("powierzchnia bez wyniku: sekcja „nie policzono”, suma całości to null", () => {
+    const issue = { scope: "wall" as const, message: "Otwór wychodzi poza ścianę." };
+    const z = costTable({ ...r, walls: { ok: false, issues: [issue, issue] } }, p);
+    expect(z.sections.map(s => s.surface)).toEqual(["wall", "floor"]);
+    expect(z.sections[0]).toMatchObject({ skipped: true, rows: [], issues: ["Otwór wychodzi poza ścianę."] });
+    expect(z.sections[1].skipped).toBe(false);
+    expect(z.total).toBeNull();
+  });
 });

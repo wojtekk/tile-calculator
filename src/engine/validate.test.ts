@@ -133,3 +133,32 @@ describe("validate", () => {
     expect(issues.map(i => i.field).sort()).toEqual(["a", "grout"]);
   });
 });
+
+describe("tile settings validation (chem, waste, pack)", () => {
+  const fields = (mut: (p: Project) => void) => {
+    const p = defaultProject();
+    mut(p);
+    return validate(p).filter(i => i.scope === "tiles" && i.surface === "wall").map(i => i.field);
+  };
+  it("default project has none", () => expect(fields(() => {})).toEqual([]));
+  it("flags non-positive or non-finite bag/pack weights", () => {
+    expect(fields(p => { p.wallTiles.chem.bagKg = 0; })).toEqual(["bagKg"]);
+    expect(fields(p => { p.wallTiles.chem.packKg = -1; })).toEqual(["packKg"]);
+    expect(fields(p => { p.wallTiles.chem.bagKg = Infinity; })).toEqual(["bagKg"]);
+    expect(fields(p => { p.wallTiles.chem.bagKg = NaN; })).toEqual(["bagKg"]);
+  });
+  it("ignores chem fields when glue and grout are off", () => {
+    expect(fields(p => { p.wallTiles.chem.on = false; p.wallTiles.chem.bagKg = 0; })).toEqual([]);
+  });
+  it("flags thickness, glue, waste, breakage and perPack", () => {
+    expect(fields(p => { p.wallTiles.chem.thickness = -1; })).toEqual(["thickness"]);
+    expect(fields(p => { p.wallTiles.chem.gluePerM2 = NaN; })).toEqual(["gluePerM2"]);
+    expect(fields(p => { p.wallTiles.wastePct = -5; })).toEqual(["wastePct"]);
+    expect(fields(p => { p.wallTiles.breakagePct = NaN; })).toEqual(["breakagePct"]);
+    expect(fields(p => { p.wallTiles.perPack = 0; })).toEqual(["perPack"]);
+    expect(fields(p => { p.wallTiles.perPack = null; })).toEqual([]);
+  });
+  it("flags infinite tile size", () => {
+    expect(fields(p => { p.wallTiles.a = Infinity; })).toEqual(["a"]);
+  });
+});

@@ -3,20 +3,28 @@ import type { Results } from "./results";
 import type { Project, Surface } from "./types";
 
 export interface CostRow { label: "Płytki" | "Klej" | "Fuga"; qty: string; price: string; value: number | null }
-export interface CostSection { surface: Surface; title: "Ściany" | "Podłoga"; rows: CostRow[]; total: number }
+export interface CostSection {
+  surface: Surface; title: "Ściany" | "Podłoga"; rows: CostRow[]; total: number;
+  /** The surface could not be calculated (invalid data): no rows, `issues` says why. */
+  skipped: boolean; issues: string[];
+}
 
 const pl = (v: number): string => String(v).replace(".", ",");
 const priced = (p: number | null): p is number => p !== null && p > 0;
 const price = (p: number | null, unit: string): string => (priced(p) ? `${pl(p)} ${unit}` : "—");
 const value = (qty: number, p: number | null): number | null => (priced(p) ? Math.round(qty * p) : null);
 
-/** Cost table per surface (only surfaces with a valid result); items without a price are left out of the totals. */
-export function costTable(r: Results, p: Project): { sections: CostSection[]; total: number } {
+/** Cost table per surface; items without a price are left out of the totals. A surface that cannot be calculated is
+ *  emitted as `skipped`, and then the grand total is `null` (it would only be partial). */
+export function costTable(r: Results, p: Project): { sections: CostSection[]; total: number | null } {
   const sections: CostSection[] = [];
   for (const [surface, title, res, t] of [
     ["wall", "Ściany", r.walls, p.wallTiles], ["floor", "Podłoga", r.floor, p.floorTiles],
   ] as const) {
-    if (!res.ok) continue;
+    if (!res.ok) {
+      sections.push({ surface, title, rows: [], total: 0, skipped: true, issues: [...new Set(res.issues.map(i => i.message))] });
+      continue;
+    }
     const { packs, m2 } = res.buy;
     const tileQty = packs !== null
       ? `${packs} ${plN(packs, "paczka", "paczki", "paczek")} · ${fmtM2(m2 * 1e4)} m²`
@@ -32,7 +40,7 @@ export function costTable(r: Results, p: Project): { sections: CostSection[]; to
           price: price(t.chem.packPrice, "zł/op."), value: value(res.chem.packs, t.chem.packPrice) },
       );
     }
-    sections.push({ surface, title, rows, total: rows.reduce((s, row) => s + (row.value ?? 0), 0) });
+    sections.push({ surface, title, rows, total: rows.reduce((s, row) => s + (row.value ?? 0), 0), skipped: false, issues: [] });
   }
-  return { sections, total: sections.reduce((s, x) => s + x.total, 0) };
+  return { sections, total: sections.some(s => s.skipped) ? null : sections.reduce((s, x) => s + x.total, 0) };
 }

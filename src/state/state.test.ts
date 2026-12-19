@@ -159,3 +159,22 @@ describe("schema dims", () => {
     expect(bad(p => { p.shape.dims.Z = 5; })).toBe(true); // extra keys tolerated
   });
 });
+
+describe("schema photo", () => {
+  const withPhoto = (photo: unknown) => {
+    const doc = JSON.parse(exportJson(start()));
+    doc.project.wallTiles.look.photo = photo;
+    return importJson(JSON.stringify(doc)).ok;
+  };
+  it("accepts null and an embedded image", () => {
+    expect(withPhoto(null)).toBe(true);
+    expect(withPhoto("data:image/jpeg;base64,/9j/4AAQSkZJRg==")).toBe(true);
+    expect(withPhoto("data:image/png;base64,iVBORw0KGgo=")).toBe(true);
+  });
+  it("rejects anything that is not an embedded image", () => {
+    expect(withPhoto("https://example.com/x.jpg")).toBe(false);
+    expect(withPhoto("data:image/svg+xml;base64,PHN2Zz4=")).toBe(false);
+    expect(withPhoto('data:image/png;base64,AAAA")')).toBe(false);
+    expect(withPhoto(5)).toBe(false);
+  });
+});

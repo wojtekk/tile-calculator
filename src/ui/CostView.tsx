@@ -17,16 +17,21 @@ export function CostView({ project, results }: { project: Project; results: Resu
           <tbody>
             {sections.flatMap(s => [
               <tr key={s.surface} className="grp"><td>{s.title}</td><td></td><td></td><td></td></tr>,
+              ...(s.skipped ? [
+                <tr key={s.surface + "skip"} className="sub">
+                  <td>Nie policzono — popraw dane</td><td colSpan={3}>{s.issues.join(" ")}</td>
+                </tr>,
+              ] : []),
               ...s.rows.map(r => (
                 <tr key={s.surface + r.label} className="sub">
                   <td>{r.label}</td><td className="n">{r.qty}</td><td className="n">{r.price}</td><td className="n">{value(r.value)}</td>
                 </tr>
               )),
               <tr key={s.surface + "sum"} className="sum">
-                <td>{s.title} razem</td><td></td><td></td><td className="n">{value(s.total)}</td>
+                <td>{s.title} razem</td><td></td><td></td><td className="n">{s.skipped ? "—" : value(s.total)}</td>
               </tr>,
             ])}
-            <tr className="total"><td>Razem</td><td></td><td></td><td className="n">{value(total)}</td></tr>
+            <tr className="total"><td>Razem</td><td></td><td></td><td className="n">{total === null ? "—" : value(total)}</td></tr>
           </tbody>
         </table>
       </div>

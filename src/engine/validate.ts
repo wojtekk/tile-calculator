@@ -13,6 +13,7 @@ export interface Issue {
 
 const EPS = 1e-6;
 const POSITIVE = "Wymiar musi być większy od zera.";
+const NON_NEGATIVE = "Wartość nie może być ujemna.";
 
 function shapeIssues(p: Project): Issue[] {
   const { kind, dims, roomHeight } = p.shape;
@@ -80,6 +81,19 @@ function tileIssues(surface: Surface, t: TileSettings): Issue[] {
   if (!(t.a > 0)) bad("a", POSITIVE);
   if (!(t.b > 0)) bad("b", POSITIVE);
   if (!(t.grout >= 0)) bad("grout", POSITIVE);
+  if (!Number.isFinite(t.a)) bad("a", POSITIVE);
+  if (!Number.isFinite(t.b)) bad("b", POSITIVE);
+  if (!Number.isFinite(t.grout)) bad("grout", POSITIVE);
+  if (!(t.wastePct >= 0) || !Number.isFinite(t.wastePct)) bad("wastePct", NON_NEGATIVE);
+  if (!(t.breakagePct >= 0) || !Number.isFinite(t.breakagePct)) bad("breakagePct", NON_NEGATIVE);
+  if (t.perPack !== null && !(t.perPack > 0 && Number.isFinite(t.perPack))) bad("perPack", POSITIVE);
+  if (t.chem.on) {
+    const c = t.chem;
+    if (!(c.thickness >= 0) || !Number.isFinite(c.thickness)) bad("thickness", NON_NEGATIVE);
+    if (!(c.gluePerM2 >= 0) || !Number.isFinite(c.gluePerM2)) bad("gluePerM2", NON_NEGATIVE);
+    if (!(c.bagKg > 0 && Number.isFinite(c.bagKg))) bad("bagKg", POSITIVE);
+    if (!(c.packKg > 0 && Number.isFinite(c.packKg))) bad("packKg", POSITIVE);
+  }
   if (t.pattern === "herringbone" && t.a === t.b) {
     out.push({ scope: "tiles", surface, message: "Jodełka wymaga płytki prostokątnej." });
   }

@@ -82,16 +82,16 @@ export function TilesStep({ project, issues, dispatch }: Props) {
           <span className="in"><select value={t.rotation} onChange={e => setTiles({ rotation: Number(e.target.value) as 0 | 90 })}>
             <option value={0}>pionowo</option><option value={90}>poziomo</option></select></span></label>
         <label className="f">Szt. w paczce
-          <NumberField value={t.perPack} unit="szt" min={1} allowEmpty
+          <NumberField value={t.perPack} unit="szt" min={1} allowEmpty invalid={bad("perPack")}
             onChange={v => setTiles({ perPack: v === null ? null : Math.round(v) })} /></label>
       </div>
       <p className="hint">Podaj wymiar z opakowania lub karty technicznej</p>
       {note && <p className="hint">{note}</p>}
       <div className="grid2" style={{ marginTop: 8 }}>
         <label className="f">Zapas (z powierzchni)
-          <NumberField value={t.wastePct} unit="%" min={0} onChange={num("wastePct")} /></label>
+          <NumberField value={t.wastePct} unit="%" min={0} invalid={bad("wastePct")} onChange={num("wastePct")} /></label>
         <label className="f">Na stłuczki (z ułożenia)
-          <NumberField value={t.breakagePct} unit="%" min={0} onChange={num("breakagePct")} /></label>
+          <NumberField value={t.breakagePct} unit="%" min={0} invalid={bad("breakagePct")} onChange={num("breakagePct")} /></label>
       </div>
       <p className="hint">{wasteHint(t.pattern)}</p>
       <div className="grid2" style={{ marginTop: 8 }}>
@@ -107,15 +107,15 @@ export function TilesStep({ project, issues, dispatch }: Props) {
           <>
             <div className="grid2">
               <label className="f">Grubość płytki
-                <NumberField value={t.chem.thickness} unit="mm" min={0.1} onChange={chemNum("thickness")} /></label>
+                <NumberField value={t.chem.thickness} unit="mm" min={0.1} invalid={bad("thickness")} onChange={chemNum("thickness")} /></label>
               <label className="f">Zużycie kleju
-                <NumberField value={t.chem.gluePerM2} unit="kg/m²" min={0.1} onChange={chemNum("gluePerM2")} /></label>
+                <NumberField value={t.chem.gluePerM2} unit="kg/m²" min={0.1} invalid={bad("gluePerM2")} onChange={chemNum("gluePerM2")} /></label>
               <label className="f">Worek kleju
-                <NumberField value={t.chem.bagKg} unit="kg" min={0.1} onChange={chemNum("bagKg")} /></label>
+                <NumberField value={t.chem.bagKg} unit="kg" min={0.1} invalid={bad("bagKg")} onChange={chemNum("bagKg")} /></label>
               <label className="f">Cena worka
                 <NumberField value={t.chem.bagPrice} unit="zł" min={0} allowEmpty onChange={v => setChem({ bagPrice: v })} /></label>
               <label className="f">Opakowanie fugi
-                <NumberField value={t.chem.packKg} unit="kg" min={0.1} onChange={chemNum("packKg")} /></label>
+                <NumberField value={t.chem.packKg} unit="kg" min={0.1} invalid={bad("packKg")} onChange={chemNum("packKg")} /></label>
               <label className="f">Cena opakowania
                 <NumberField value={t.chem.packPrice} unit="zł" min={0} allowEmpty onChange={v => setChem({ packPrice: v })} /></label>
             </div>

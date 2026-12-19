@@ -8,6 +8,8 @@ const num = (x: unknown): x is number => typeof x === "number" && Number.isFinit
 const pos = (x: unknown): x is number => num(x) && x > 0;
 const nonNeg = (x: unknown): x is number => num(x) && x >= 0;
 const str = (x: unknown): x is string => typeof x === "string";
+/** Only an embedded picture: any other string (for example an http URL) would make the app fetch over the network. */
+const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const optPrice = (x: unknown) => x === null || nonNeg(x);
 
 function validChem(c: unknown): boolean {
@@ -21,7 +23,7 @@ function validTiles(t: unknown): boolean {
     && (t.start === "center" || t.start === "corner") && (t.rotation === 0 || t.rotation === 90)
     && nonNeg(t.wastePct) && nonNeg(t.breakagePct) && optPrice(t.pricePerM2)
     && (t.perPack === null || pos(t.perPack)) && validChem(t.chem)
-    && str(t.look.tileColor) && str(t.look.groutColor) && (t.look.photo === null || str(t.look.photo));
+    && str(t.look.tileColor) && str(t.look.groutColor) && (t.look.photo === null || (str(t.look.photo) && PHOTO_RE.test(t.look.photo)));
 }
 
 function validOpening(o: unknown): boolean {

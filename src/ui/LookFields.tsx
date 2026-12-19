@@ -49,7 +49,7 @@ export function LookFields({ surface, project, dispatch }: Props) {
         )}
       </div>
       <div className="photo">
-        <div className="swatch" aria-hidden="true" style={look.photo ? { backgroundImage: `url(${look.photo})`, backgroundSize: "cover" } : undefined}>
+        <div className="swatch" aria-hidden="true" style={look.photo ? { backgroundImage: `url("${look.photo}")`, backgroundSize: "cover" } : undefined}>
           {look.photo ? null : "+"}
         </div>
         <div>

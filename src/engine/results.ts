@@ -1,14 +1,16 @@
 import { areaMethod } from "./areaMethod";
 import { buy, chem } from "./chem";
 import { countPieces, narrowPieces, type Piece } from "./count";
-import { layoutTiles, tileDims } from "./layout";
+import { entryDoor } from "./entry";
+import { layoutPlan, tileDims } from "./layout";
+import type { PlanCtx } from "./layout/rules";
 import { floorRegion, wallRegion } from "./regions";
 import { revealTiles } from "./reveals";
 import { surfaceReport, type SurfaceReport } from "./areas";
 import { validate, type Issue } from "./validate";
-import type { MultiPoly, Poly, Project, Surface, TileSettings, WallId } from "./types";
+import type { MultiPoly, Poly, Project, Pt, RuleId, Surface, TileSettings, WallId } from "./types";
 
-export interface SurfaceLayout { region: MultiPoly; pieces: Piece[]; narrow: Piece[]; tiles: Poly[] }
+export interface SurfaceLayout { region: MultiPoly; pieces: Piece[]; narrow: Piece[]; tiles: Poly[]; origin: Pt | null; applied: RuleId[] }
 export interface Layout { walls: Record<WallId, SurfaceLayout>; floor: SurfaceLayout | null; report: SurfaceReport; issues: Issue[] }
 export type SurfaceResult =
   | { ok: true; netCm2: number; whole: number; cut: number; revealTiles: number; layoutSum: number; layoutTotal: number;
@@ -24,25 +26,34 @@ function blocking(issues: Issue[], surface: Surface): Issue[] {
   return issues.filter(i => i.scope === "shape" || (i.scope === "wall" && surface === "wall") || (i.scope === "tiles" && i.surface === surface));
 }
 
-function surfaceLayout(region: MultiPoly, t: TileSettings, surface: Surface): SurfaceLayout {
-  const tiles = layoutTiles(region, t, surface);
+function surfaceLayout(region: MultiPoly, t: TileSettings, surface: Surface, ctx: PlanCtx): SurfaceLayout {
+  const { tiles, origin, applied } = layoutPlan(region, t, surface, ctx);
   const { pieces } = countPieces(region, tiles, t.a * t.b);
   const { w, h } = tileDims(t);
-  return { region, pieces, narrow: t.pattern === "straight" ? narrowPieces(pieces, w, h) : [], tiles };
+  return { region, pieces, narrow: t.pattern === "straight" ? narrowPieces(pieces, w, h) : [], tiles, origin, applied };
 }
 
 /** Tile polygons and clipped pieces per surface. Surfaces with blocking issues get no layout (the layout loops need valid sizes). */
 export function computeLayout(p: Project): Layout {
   const issues = validate(p);
   const report = issues.some(i => i.scope === "shape") ? EMPTY_REPORT : surfaceReport(p);
+  const floor = blocking(issues, "floor").length === 0
+    ? surfaceLayout(floorRegion(p.shape), p.floorTiles, "floor", { rules: p.layoutRules.floor, entry: entryDoor(p), floor: null, wall: null })
+    : null;
   const walls: Record<WallId, SurfaceLayout> = {};
   if (blocking(issues, "wall").length === 0) {
+    const ctx: PlanCtx = { rules: p.layoutRules.wall, entry: null, floor: null, wall: null };
     for (const w of report.walls) {
-      if (w.hasTiles && w.length > 0 && (w.tileHeight > 0 || !w.tiled)) walls[w.id] = surfaceLayout(wallRegion(w), p.wallTiles, "wall");
+      if (w.hasTiles && w.length > 0 && (w.tileHeight > 0 || !w.tiled)) walls[w.id] = surfaceLayout(wallRegion(w), p.wallTiles, "wall", ctx);
     }
   }
-  const floor = blocking(issues, "floor").length === 0 ? surfaceLayout(floorRegion(p.shape), p.floorTiles, "floor") : null;
   return { walls, floor, report, issues };
+}
+
+/** Rules that decided the grid of a surface, deduplicated over its layouts. */
+export function appliedRules(layout: Layout, surface: Surface): RuleId[] {
+  const ls = surface === "floor" ? (layout.floor ? [layout.floor] : []) : Object.values(layout.walls);
+  return [...new Set(ls.flatMap(l => l.applied))];
 }
 
 function surfaceResult(netCm2: number, layouts: SurfaceLayout[], reveal: number, t: TileSettings): SurfaceResult {

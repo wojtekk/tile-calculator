@@ -1,8 +1,14 @@
 import { describe, expect, test } from "vitest";
 import { areaMethod } from "./areaMethod";
-import { defaultProject } from "./defaults";
+import { defaultProject, offRules } from "./defaults";
+import { entryDoor } from "./entry";
+import { bboxOf, wallIds } from "./shape";
+import { layoutTiles, tileDims } from "./layout";
+import { floorRegion } from "./regions";
+import type { Project } from "./types";
 import { newOpening } from "./openings";
-import { computeLayout, computeResults } from "./results";
+import type { EntryDoor } from "./layout/rules";
+import { appliedRules, computeLayout, computeResults } from "./results";
 
 describe("computeResults", () => {
   const p = defaultProject();
@@ -140,5 +146,77 @@ describe("computeResults", () => {
     if (!base.walls.ok || !deep.walls.ok) throw new Error("walls not ok");
     expect(base.walls.revealTiles).toBe(0);
     expect(deep.walls.revealTiles).toBeGreaterThan(0);
+  });
+});
+
+describe("layout rules in computeLayout", () => {
+  const anchored = (p: Project, v: number, e: EntryDoor) => {
+    const { w, h, g } = tileDims(p.floorTiles);
+    const size = e.axis === "x" ? w : h;
+    const d = (e.interiorPositive ? v : v + size) - e.line, period = size + g;
+    const r = ((d % period) + period) % period;
+    return Math.min(r, period - r);
+  };
+  const floorOrigin = (p: Project) => computeLayout(p).floor!.origin!;
+  const key = (p: Project) => JSON.stringify(computeLayout(p).floor!.tiles);
+
+  test("old project (rules off) keeps its tiles", () => {
+    const p = defaultProject();
+    p.layoutRules = offRules();
+    const l = computeLayout(p);
+    expect(l.floor!.tiles).toEqual(layoutTiles(floorRegion(p.shape), p.floorTiles, "floor"));
+    expect(l.floor!.applied).toEqual([]);
+    for (const w of Object.values(l.walls)) expect(w.applied).toEqual([]);
+  });
+
+  test("default project floor starts at the entry door wall", () => {
+    const p = defaultProject();
+    const l = computeLayout(p);
+    const e = entryDoor(p)!;
+    expect(l.floor!.applied).toContain("doorWall");
+    const [x0, y0] = l.floor!.origin!;
+    expect(anchored(p, e.axis === "x" ? x0 : y0, e)).toBeLessThan(1e-6);
+    expect(l.report.floor).toBe(46564);
+    expect(l.report.wallsNet).toBe(198929);
+  });
+
+  test("door on any wall, also an inner wall of the L, anchors the grid on that wall's line", () => {
+    let inner = 0;
+    for (const id of wallIds("L")) {
+      const p = defaultProject();
+      const door = p.walls.E.openings.splice(0, 1)[0];
+      p.walls[id].openings.push({ ...door, offset: 5 });
+      const e = entryDoor(p)!;
+      const box = bboxOf(floorRegion(p.shape)[0][0]);
+      const [lo, hi] = e.axis === "x" ? [box.minX, box.maxX] : [box.minY, box.maxY];
+      if (Math.abs(e.line - lo) > 1e-6 && Math.abs(e.line - hi) > 1e-6) inner++;
+      const [x0, y0] = floorOrigin(p);
+      expect(anchored(p, e.axis === "x" ? x0 : y0, e)).toBeLessThan(1e-6);
+    }
+    expect(inner).toBeGreaterThan(0);
+  });
+
+  test("stale entryDoorId equals null; no doors gives no doorWall", () => {
+    const a = defaultProject(), b = defaultProject();
+    a.entryDoorId = "nope";
+    expect(key(a)).toBe(key(b));
+    const q = defaultProject();
+    q.walls.E.openings = [];
+    expect(computeLayout(q).floor!.applied).not.toContain("doorWall");
+  });
+
+  test("non-straight pattern has no origin and no applied rules", () => {
+    const p = defaultProject();
+    p.floorTiles.pattern = "diamond";
+    const l = computeLayout(p);
+    expect(l.floor!.origin).toBeNull();
+    expect(l.floor!.applied).toEqual([]);
+  });
+
+  test("appliedRules is the deduplicated union", () => {
+    const l = computeLayout(defaultProject());
+    const a = appliedRules(l, "floor");
+    expect(new Set(a).size).toBe(a.length);
+    expect(a).toEqual(expect.arrayContaining(l.floor!.applied));
   });
 });

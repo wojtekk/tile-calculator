@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { defaultProject } from "../../engine/defaults";
+import { defaultProject, offRules } from "../../engine/defaults";
+import { axisOrigin } from "../../engine/layout/start";
 import { newOpening } from "../../engine/openings";
 import { computeLayout } from "../../engine/results";
 import type { Opening, Project } from "../../engine/types";
@@ -96,5 +97,27 @@ describe("buildRoom zones", () => {
     expect(outside.length).toBeGreaterThan(0);
     for (const d of inside) expect(d).toBeCloseTo(9.9, 5);
     for (const d of outside) expect(d).toBeCloseTo(-0.1, 5);
+  });
+});
+
+describe("reveal grid origin", () => {
+  const win = { ...newOpening("window", "D"), width: 80, height: 60, sill: 80, revealDepth: 15, tiledReveal: true, offset: 70 };
+  const tiles = (p: Project) => { p.wallTiles = { ...p.wallTiles, a: 40, b: 25, start: "center" }; return p; };
+
+  it("rules off: the wall layout origin equals the old reveal origin and the scene builds", () => {
+    const p = tiles(project(true, [win]));
+    p.layoutRules = offRules();
+    const l = computeLayout(p);
+    expect(l.walls.A.origin![0]).toBeCloseTo(axisOrigin(0, 300, 40, p.wallTiles.grout / 10, "center"), 9);
+    expect(wallA(p).total).toBeGreaterThan(0);
+  });
+
+  it("a shifted wall origin changes the reveal tiles", () => {
+    const p = tiles(project(true, [win]));
+    p.layoutRules = offRules();
+    const q = tiles(project(true, [win]));
+    q.layoutRules = { ...offRules(), wall: offRules().wall.map(r => ({ ...r, on: r.id === "noNarrow" })) };
+    const o = (x: Project) => computeLayout(x).walls.A.origin![0];
+    expect(wallA(q).total === wallA(p).total && o(q) !== o(p)).toBe(false);
   });
 });

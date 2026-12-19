@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { intersect, rect, subtract } from "../../engine/geom";
 import { tileDims } from "../../engine/layout";
-import { axisOrigin } from "../../engine/layout/start";
 import { isCutting, openingX } from "../../engine/openings";
 import type { Layout, SurfaceLayout } from "../../engine/results";
 import { bboxOf, neighbours, outline, wallSegments } from "../../engine/shape";
@@ -174,7 +173,7 @@ function tileMesh(ctx: Ctx, sl: SurfaceLayout, t: TileSettings, lift: (p: Pt) =>
  * tiles stop at the wall's tile height.
  */
 function addReveal(m: Mesher, o: Opening, x0: number, p: Project, seg: Segment, tH: number, tiled: boolean,
-  frame: { at(u: number, z: number): V3; out: V3; dir: V3 }, H: number) {
+  frame: { at(u: number, z: number): V3; out: V3; dir: V3 }, H: number, uOrigin: number) {
   const { at, out, dir } = frame;
   const x1 = x0 + o.width, z0 = o.sill, z1 = Math.min(o.sill + o.height, H), d = o.revealDepth;
   const pane = Math.max(d, 0.3);
@@ -186,7 +185,6 @@ function addReveal(m: Mesher, o: Opening, x0: number, p: Project, seg: Segment, 
   if (d <= 0) return;
 
   const t = p.wallTiles, { w: tw, h: th, g } = tileDims(t);
-  const uOrigin = t.pattern === "straight" ? axisOrigin(0, seg.length, tw, g, t.start) : 0;
   const withTiles = tiled && (tiledZone || o.tiledReveal);
   const bare = new THREE.Color(p.wallColor), grout = new THREE.Color(t.look.groutColor), tile = new THREE.Color(t.look.tileColor);
   const jamb = (u: number) => (s: number, k: number): V3 => add(at(u, s), out, k);
@@ -253,9 +251,10 @@ function wallNode(ctx: Ctx, seg: Segment, wl: SurfaceLayout | undefined): WallNo
   }
   const reveal = new Mesher(true);
   const frame = { at, out, dir };
-  for (const h of cutting) addReveal(reveal, h.o, h.x, p, seg, ws.tileHeight, revealsTiled, frame, H);
+  const uOrigin = wl?.origin?.[0] ?? 0;
+  for (const h of cutting) addReveal(reveal, h.o, h.x, p, seg, ws.tileHeight, revealsTiled, frame, H, uOrigin);
   for (const r of recessed) {
-    addReveal(reveal, { ...r.o, width: r.z.width, height: r.z.height, sill: r.z.sill }, r.z.x, p, seg, H, true, frame, H);
+    addReveal(reveal, { ...r.o, width: r.z.width, height: r.z.height, sill: r.z.sill }, r.z.x, p, seg, H, true, frame, H, uOrigin);
   }
   if (!reveal.empty) {
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });

@@ -130,4 +130,32 @@ describe("storage", () => {
     expect(loadProject(s)).toBeNull();
     expect(loadProject(memory())).toBeNull();
   });
+
+  it("default storage that throws on access: load gives null, save gives unknown", () => {
+    const saved = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    Object.defineProperty(globalThis, "localStorage", { configurable: true,
+      get() { throw new DOMException("blocked", "SecurityError"); } });
+    try {
+      expect(loadProject()).toBeNull();
+      expect(saveProject(start())).toEqual({ ok: false, reason: "unknown" });
+    } finally {
+      if (saved) Object.defineProperty(globalThis, "localStorage", saved);
+      else delete (globalThis as { localStorage?: unknown }).localStorage;
+    }
+  });
+});
+
+describe("schema dims", () => {
+  const bad = (mut: (p: ReturnType<typeof start>) => void) => {
+    const doc = JSON.parse(exportJson(start()));
+    mut(doc.project);
+    return importJson(JSON.stringify(doc)).ok;
+  };
+  it("requires every dim of the shape kind, positive", () => {
+    expect(bad(p => { p.shape.dims = {}; })).toBe(false);
+    expect(bad(p => { p.shape.dims = { A: 320, B: 260 }; })).toBe(false); // rect keys on an L
+    expect(bad(p => { delete p.shape.dims.D; })).toBe(false);
+    expect(bad(p => { p.shape.dims.D = 0; })).toBe(false);
+    expect(bad(p => { p.shape.dims.Z = 5; })).toBe(true); // extra keys tolerated
+  });
 });

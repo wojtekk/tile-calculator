@@ -6,18 +6,18 @@ const NOT_A_PROJECT = "To nie jest plik projektu Plannera płytek.";
 
 export type SaveResult = { ok: true } | { ok: false; reason: "quota" | "unknown" };
 
-export function saveProject(p: Project, storage: Storage = localStorage): SaveResult {
+export function saveProject(p: Project, storage?: Storage): SaveResult {
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(p));
+    (storage ?? localStorage).setItem(STORAGE_KEY, JSON.stringify(p));
     return { ok: true };
   } catch (e) {
     return { ok: false, reason: e instanceof DOMException && e.name === "QuotaExceededError" ? "quota" : "unknown" };
   }
 }
 
-export function loadProject(storage: Storage = localStorage): Project | null {
+export function loadProject(storage?: Storage): Project | null {
   try {
-    const raw = storage.getItem(STORAGE_KEY);
+    const raw = (storage ?? localStorage).getItem(STORAGE_KEY);
     return raw === null ? null : parseProject(JSON.parse(raw));
   } catch {
     return null;

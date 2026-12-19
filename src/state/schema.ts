@@ -1,3 +1,4 @@
+import { DEFAULT_DIMS } from "../engine/defaults";
 import { wallIds } from "../engine/shape";
 import type { Project } from "../engine/types";
 
@@ -33,7 +34,8 @@ export function parseProject(x: unknown): Project | null {
   if (!isObj(x) || x.version !== 1 || !pos(x.defaultTileHeight) || !str(x.wallColor)) return null;
   const s = x.shape;
   if (!isObj(s) || !["rect", "L", "T"].includes(s.kind as string) || ![0, 90, 180, 270].includes(s.rotation as number)
-    || !pos(s.roomHeight) || !isObj(s.dims) || !Object.values(s.dims).every(pos)) return null;
+    || !pos(s.roomHeight) || !isObj(s.dims)
+    || !Object.keys(DEFAULT_DIMS[s.kind as "rect" | "L" | "T"]).every(k => pos((s.dims as Obj)[k]))) return null;
   const ids = wallIds(s.kind as "rect" | "L" | "T");
   const w = x.walls;
   if (!isObj(w)) return null;

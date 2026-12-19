@@ -27,7 +27,7 @@ describe("help entry points", () => {
     expect(dialog()).toBeNull();
     act(() => helpBtn("Pomoc: jak liczymy płytki")!.click());
     expect(dialog()).not.toBeNull();
-    act(() => [...document.querySelectorAll("button")].find(b => b.textContent === "Zamknij")!.click());
+    act(() => document.querySelector<HTMLButtonElement>("button[aria-label=\"Zamknij\"]")!.click());
     expect(dialog()).toBeNull();
   });
 

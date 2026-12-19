@@ -309,3 +309,7 @@ select.from { font: inherit; font-weight: 700; color: var(--cobalt); border: 0; 
 .help-article figure { margin: 8px 0; display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 12px; align-items: center; }
 .help-article .help-diagram { width: 100%; height: auto; background: var(--glaze); border-radius: 6px; }
 @media (max-width: 520px) { .help-article figure { grid-template-columns: 1fr; } }
+.help-article .help-head { position: sticky; top: -18px; z-index: 1; margin: -18px -20px 0; padding: 14px 12px 10px 20px; background: var(--tile); border-bottom: 1px solid var(--grout); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.help-close { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--pencil); display: grid; place-items: center; cursor: pointer; flex: none; }
+.help-close:hover { background: var(--glaze); color: var(--ink); }
+.help-close:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }

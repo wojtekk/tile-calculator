@@ -29,7 +29,7 @@ export function HelpArticle({ section, onClose }: { section: HelpSection; onClos
     closeBtn.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCloseRef.current();
-      // Zamknij is the only control, so keep focus on it instead of letting Tab reach the page behind.
+      // The X (Zamknij) button is the only control, so keep focus on it instead of letting Tab reach the page behind.
       else if (e.key === "Tab") { e.preventDefault(); closeBtn.current?.focus(); }
     };
     document.addEventListener("keydown", onKey);
@@ -45,7 +45,12 @@ export function HelpArticle({ section, onClose }: { section: HelpSection; onClos
   return (
     <div className="modal-backdrop" role="presentation" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal help-article" role="dialog" aria-modal="true" aria-label="Pomoc: układanie i liczenie płytek" ref={modal}>
-        <h2>Jak liczymy płytki</h2>
+        <div className="help-head">
+          <h2>Jak liczymy płytki</h2>
+          <button type="button" className="help-close" aria-label="Zamknij" ref={closeBtn} onClick={onClose}>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          </button>
+        </div>
         <section id="help-methods">
           <h3>Dwie metody liczenia</h3>
           <figure><AreaDiagram />
@@ -73,7 +78,6 @@ export function HelpArticle({ section, onClose }: { section: HelpSection; onClos
           ))}
           <p><b>Start.</b> Gdy żadna opcja nie wyznacza startu, płytki układamy od środka albo od lewego narożnika, zgodnie z polem Start.</p>
         </section>
-        <div className="modal-actions"><button type="button" className="btn" ref={closeBtn} onClick={onClose}>Zamknij</button></div>
       </div>
     </div>
   );

@@ -37,10 +37,10 @@ describe("HelpArticle", () => {
     expect(document.querySelector('[role="dialog"]')!.getAttribute("aria-modal")).toBe("true");
   });
 
-  it("closes via the Zamknij button, Esc and the backdrop, but not on a click inside", () => {
+  it("closes via the X button in the sticky title bar, Esc and the backdrop, but not on a click inside", () => {
     const onClose = vi.fn();
     mount(<HelpArticle section="top" onClose={onClose} />);
-    const close = [...document.querySelectorAll("button")].find(b => b.textContent === "Zamknij")!;
+    const close = document.querySelector<HTMLButtonElement>(".help-head button[aria-label=\"Zamknij\"]")!;
     act(() => close.click());
     expect(onClose).toHaveBeenCalledTimes(1);
     esc();
@@ -65,7 +65,7 @@ describe("HelpArticle", () => {
     document.body.appendChild(opener);
     opener.focus();
     mount(<HelpArticle section="top" onClose={() => {}} />);
-    expect(document.activeElement!.textContent).toBe("Zamknij");
+    expect(document.activeElement!.getAttribute("aria-label")).toBe("Zamknij");
     act(() => root!.unmount());
     root = null;
     expect(document.activeElement).toBe(opener);
@@ -86,7 +86,7 @@ describe("HelpArticle", () => {
       const ev = new KeyboardEvent("keydown", { key: "Tab", shiftKey, bubbles: true, cancelable: true });
       act(() => { document.dispatchEvent(ev); });
       expect(ev.defaultPrevented).toBe(true);
-      expect(document.activeElement!.textContent).toBe("Zamknij");
+      expect(document.activeElement!.getAttribute("aria-label")).toBe("Zamknij");
     }
   });
 

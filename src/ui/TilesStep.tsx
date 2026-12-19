@@ -98,7 +98,8 @@ export function TilesStep({ project, issues, layout, dispatch }: Props) {
           <NumberField value={t.perPack} unit="szt" min={1} allowEmpty invalid={bad("perPack")}
             onChange={v => setTiles({ perPack: v === null ? null : Math.round(v) })} /></label>
       </div>
-      <p className="hint">Gdy żadna z opcji układania poniżej nie wyznacza startu, płytki układamy {t.start === "center" ? "od środka" : "od lewego narożnika"}.</p>
+      {t.pattern === "straight" && project.layoutRules[surface === "wall" ? "wall" : "floor"].some(r => r.on) &&
+        <p className="hint">Gdy żadna z opcji układania poniżej nie wyznacza startu, płytki układamy {t.start === "center" ? "od środka" : "od lewego narożnika"}.</p>}
       <LayoutOptions surface={surface} rules={project.layoutRules[surface === "wall" ? "wall" : "floor"]}
         straight={t.pattern === "straight"} hasDoor={pickEntryDoor(project) !== null} pitchDiffers={pitchDiffers(project)}
         applied={appliedRules(layout, surface)} dispatch={dispatch} />

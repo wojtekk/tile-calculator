@@ -120,6 +120,21 @@ describe("TilesStep z panelem", () => {
   });
 });
 
+describe("TilesStep: podpowiedź o Starcie", () => {
+  const phrase = "nie wyznacza startu";
+  const html = (p: Project) => renderToStaticMarkup(<TilesStep project={p} issues={[]} layout={computeLayout(p)} dispatch={noop} />);
+  it("znika, gdy wszystkie opcje układania są wyłączone", () => {
+    const p = defaultProject();
+    p.layoutRules = { ...p.layoutRules, wall: p.layoutRules.wall.map(r => ({ ...r, on: false })) };
+    expect(html(p)).not.toContain(phrase);
+  });
+  it("znika, gdy układ nie jest Prosto (opcje nie działają)", () => {
+    const p = defaultProject();
+    p.wallTiles = { ...p.wallTiles, pattern: "diamond" };
+    expect(html(p)).not.toContain(phrase);
+  });
+});
+
 describe("TilesStep: podpowiedź o rozstawie", () => {
   const hint = "Pełne wyrównanie tylko przy tej samej płytce i fudze na ścianach i podłodze.";
   const html = (p: Project) => renderToStaticMarkup(<TilesStep project={p} issues={[]} layout={computeLayout(p)} dispatch={noop} />);

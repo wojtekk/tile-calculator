@@ -10,8 +10,7 @@ import { PlanSketch } from "./ui/PlanSketch";
 import { ResultCards } from "./ui/ResultCards";
 import { RoomStep } from "./ui/RoomStep";
 import { Stage, type StageView } from "./ui/Stage";
-import { TilesStep } from "./ui/TilesStep";
-import { WallsStep } from "./ui/WallsStep";
+import { SurfaceStep, type Picked } from "./ui/SurfaceStep";
 import { FloorPlan } from "./viz/FloorPlan";
 import { Scene3D } from "./viz/Scene3D";
 import { WallElevation } from "./viz/WallElevation";
@@ -37,12 +36,14 @@ export function App() {
   const { project, dispatch, layout, results, issues, saveError } = useProject();
   const [view, setView] = useState<StageView>("list");
   const [pickedWall, setPickedWall] = useState<WallId>("A");
-  const [openStep, setOpenStep] = useState<"room" | "walls" | "tiles">("room");
+  const [floorPicked, setFloorPicked] = useState(false);
+  const [openStep, setOpenStep] = useState<"room" | "surface">("room");
   const [importError, setImportError] = useState<string | null>(null);
   const [help, setHelp] = useState<HelpSection | null>(null);
   const ids = wallIds(project.shape.kind);
   const wallId = ids.includes(pickedWall) ? pickedWall : ids[0];
-  const wallSurface = layout.report.walls.find(w => w.id === wallId);
+  const picked: Picked = floorPicked ? "floor" : wallId;
+  const wallSurface =layout.report.walls.find(w => w.id === wallId);
 
   async function onImport(file: File) {
     let text: string;
@@ -62,15 +63,17 @@ export function App() {
             onImport={onImport}
             onExport={() => downloadJson(exportJson(project))}
             onNew={() => { if (window.confirm(NEW_PROJECT_PROMPT)) { setImportError(null); dispatch({ type: "reset" }); } }} />
-          <PlanSketch project={project} selected={wallId} dispatch={dispatch}
-            onSelect={id => { setPickedWall(id); setOpenStep("walls"); }} />
+          <PlanSketch project={project} selected={picked} dispatch={dispatch}
+            onSelect={id => {
+              if (id === "floor") setFloorPicked(true);
+              else { setPickedWall(id); setFloorPicked(false); }
+              setOpenStep("surface");
+            }} />
         </div>
         <RoomStep project={project} issues={issues} dispatch={dispatch}
           open={openStep === "room"} onToggle={() => setOpenStep("room")} />
-        <WallsStep project={project} issues={issues} wallId={wallId} dispatch={dispatch}
-          open={openStep === "walls"} onToggle={() => setOpenStep("walls")} />
-        <TilesStep project={project} issues={issues} layout={layout} dispatch={dispatch}
-          open={openStep === "tiles"} onToggle={() => setOpenStep("tiles")} />
+        <SurfaceStep project={project} issues={issues} layout={layout} picked={picked} dispatch={dispatch}
+          open={openStep === "surface"} onToggle={() => setOpenStep("surface")} />
       </aside>
       <main className="stage">
         <Stage view={view} onView={setView}>

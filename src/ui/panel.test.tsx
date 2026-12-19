@@ -32,7 +32,7 @@ describe("podsumowania zwiniętych sekcji", () => {
   it("pomieszczenie: kształt, dwa wymiary i wysokość", () => {
     expect(roomSummary(p)).toBe("Litera L, 178×283, h 269");
   });
-  it("ściana: litera i długość", () => expect(wallSummary(p, "A")).toMatch(/^Ściana A, .+ cm$/));
+  it("ściana: długość, bez litery", () => expect(wallSummary(p, "A")).toMatch(/^Ściana, .+ cm$/));
   it("płytki: rozmiar", () => expect(tilesSummary(p)).toBe(`${p.wallTiles.a}×${p.wallTiles.b} cm`));
 });
 
@@ -45,12 +45,21 @@ describe("panel w App", () => {
     act(() => root.render(<App />));
     expect(host.querySelectorAll(".wallplan").length).toBe(1);
     const toggles = () => [...host.querySelectorAll<HTMLButtonElement>(".step-toggle")];
-    expect(toggles().map(b => b.getAttribute("aria-expanded"))).toEqual(["true", "false", "false"]);
-    const wall = host.querySelector<SVGElement>('.wallplan [role="button"]')!;
-    act(() => { wall.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
-    expect(toggles().map(b => b.getAttribute("aria-expanded"))).toEqual(["false", "true", "false"]);
-    act(() => toggles()[2].click());
-    expect(toggles().map(b => b.getAttribute("aria-expanded"))).toEqual(["false", "false", "true"]);
+    expect(toggles().map(b => b.getAttribute("aria-expanded"))).toEqual(["true", "false"]);
+    const click = (el: Element) => act(() => { el.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
+    click(host.querySelector('.wallplan [aria-label="Ściana B"]')!);
+    expect(toggles().map(b => b.getAttribute("aria-expanded"))).toEqual(["false", "true"]);
+    expect(host.querySelector(".op-row")).not.toBeNull();
+    act(() => toggles()[0].click());
+    expect(toggles().map(b => b.getAttribute("aria-expanded"))).toEqual(["true", "false"]);
+    // A folded section shows its summary in the header.
+    expect(toggles()[1].textContent).toContain("Ściana, ");
+    // The floor is clickable too and swaps the section's content.
+    click(host.querySelector('.wallplan [aria-label="Podłoga"]')!);
+    expect(toggles().map(b => b.getAttribute("aria-expanded"))).toEqual(["false", "true"]);
+    expect(host.querySelector('.wallplan [aria-label="Podłoga"]')!.getAttribute("aria-pressed")).toBe("true");
+    expect(host.querySelector(".op-row")).toBeNull();
+    expect(host.querySelector(".wall-line")!.textContent).toContain("Podłoga");
     act(() => root.unmount());
     host.remove();
   });

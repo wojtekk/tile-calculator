@@ -3,9 +3,9 @@ import type { Action } from "../state/reducer";
 import { RotateIcon } from "./icons";
 import { WallPicker } from "./WallPicker";
 
-interface Props { project: Project; selected: WallId; onSelect(id: WallId): void; dispatch(a: Action): void }
+interface Props { project: Project; selected: WallId | "floor"; onSelect(id: WallId | "floor"): void; dispatch(a: Action): void }
 
-/** The one room sketch above all sections: click a wall to pick it, rotate the room with the round button. */
+/** The one room sketch above all sections: click a wall or the floor to pick it, rotate the room with the round button. */
 export function PlanSketch({ project, selected, onSelect, dispatch }: Props) {
   return (
     <div className="wallplan schema">

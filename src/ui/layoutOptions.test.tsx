@@ -8,8 +8,7 @@ import type { Project, RuleId, RuleState } from "../engine/types";
 import type { Action } from "../state/reducer";
 import { LayoutOptions, RULE_LABELS } from "./LayoutOptions";
 import { OpeningCard } from "./OpeningCard";
-import { TilesStep } from "./TilesStep";
-import { WallsStep } from "./WallsStep";
+import { TilesFields } from "./TilesStep";
 
 const noop = () => {};
 const floorRules: RuleState[] = [
@@ -101,10 +100,10 @@ describe("panel Opcje układania", () => {
   });
 });
 
-describe("TilesStep z panelem", () => {
+describe("TilesFields z panelem", () => {
   it("domyślny projekt: panel i podpis Start", () => {
     const p = defaultProject();
-    const html = renderToStaticMarkup(<TilesStep project={p} issues={[]} layout={computeLayout(p)} dispatch={noop} />);
+    const html = renderToStaticMarkup(<TilesFields project={p} issues={[]} layout={computeLayout(p)} surface="wall" dispatch={noop} />);
     expect(html).toContain("Opcje układania");
     expect(html).toContain("Gdy żadna z opcji układania poniżej nie wyznacza startu, płytki układamy od środka.");
     expect(html).not.toContain('class="hint">używane');
@@ -113,16 +112,16 @@ describe("TilesStep z panelem", () => {
   it("podpowiedź Startu jest poza polem (nie rozciąga rzędu) i zależy od wyboru", () => {
     const p = defaultProject();
     p.wallTiles = { ...p.wallTiles, start: "corner" };
-    const html = renderToStaticMarkup(<TilesStep project={p} issues={[]} layout={computeLayout(p)} dispatch={noop} />);
+    const html = renderToStaticMarkup(<TilesFields project={p} issues={[]} layout={computeLayout(p)} surface="wall" dispatch={noop} />);
     expect(html).toContain("Gdy żadna z opcji układania poniżej nie wyznacza startu, płytki układamy od lewego narożnika.");
     const label = html.slice(html.indexOf("Start<"), html.indexOf("Obrót"));
     expect(label).not.toContain("opcji układania");
   });
 });
 
-describe("TilesStep: podpowiedź o Starcie", () => {
+describe("TilesFields: podpowiedź o Starcie", () => {
   const phrase = "nie wyznacza startu";
-  const html = (p: Project) => renderToStaticMarkup(<TilesStep project={p} issues={[]} layout={computeLayout(p)} dispatch={noop} />);
+  const html = (p: Project) => renderToStaticMarkup(<TilesFields project={p} issues={[]} layout={computeLayout(p)} surface="wall" dispatch={noop} />);
   it("znika, gdy wszystkie opcje układania są wyłączone", () => {
     const p = defaultProject();
     p.layoutRules = { ...p.layoutRules, wall: p.layoutRules.wall.map(r => ({ ...r, on: false })) };
@@ -135,9 +134,9 @@ describe("TilesStep: podpowiedź o Starcie", () => {
   });
 });
 
-describe("TilesStep: podpowiedź o rozstawie", () => {
+describe("TilesFields: podpowiedź o rozstawie", () => {
   const hint = "Pełne wyrównanie tylko przy tej samej płytce i fudze na ścianach i podłodze.";
-  const html = (p: Project) => renderToStaticMarkup(<TilesStep project={p} issues={[]} layout={computeLayout(p)} dispatch={noop} />);
+  const html = (p: Project) => renderToStaticMarkup(<TilesFields project={p} issues={[]} layout={computeLayout(p)} surface="wall" dispatch={noop} />);
   const withRule = (on: boolean): Project => {
     const p = defaultProject();
     p.wallTiles = { ...p.wallTiles, grout: 2 };
@@ -185,38 +184,10 @@ describe("Drzwi wejściowe na karcie drzwi", () => {
     (box!.props.onChange as (e: { target: { checked: boolean } }) => void)({ target: { checked: true } });
     expect(calls).toEqual([true]);
   });
-
-  const wallsHtml = (p: Project) =>
-    renderToStaticMarkup(<WallsStep project={p} issues={[]} wallId="E" dispatch={noop} />);
-  const HINT = "Używane jako wejściowe, dopóki nie wskażesz innych drzwi.";
-  it("WallsStep, entryDoorId null: podpowiedź na ścianie E i pole odznaczone", () => {
-    const html = wallsHtml(defaultProject());
-    expect(html).toContain(`<p class="hint">${HINT}</p>`);
-    expect(entryBox(html)).not.toBeNull();
-    expect(entryBox(html)).not.toContain("checked");
-  });
-  it("WallsStep, entryDoorId door-1: pole zaznaczone, bez podpowiedzi", () => {
-    const html = wallsHtml({ ...defaultProject(), entryDoorId: "door-1" });
-    expect(entryBox(html)).toContain("checked");
-    expect(html).not.toContain(HINT);
-  });
-  it("WallsStep, nieaktualne id: jak brak wskazania", () => {
-    const html = wallsHtml({ ...defaultProject(), entryDoorId: "gone" });
-    expect(html).toContain(HINT);
-    expect(entryBox(html)).not.toContain("checked");
-  });
-  it("WallsStep wysyła setEntryDoor z id drzwi, a odznaczenie z null", () => {
-    const sent: Action[] = [];
-    const el = WallsStep({ project: defaultProject(), issues: [], wallId: "E", dispatch: a => sent.push(a) });
-    const card = find(el, e => e.type === OpeningCard && (e.props.opening as { id: string }).id === "door-1")!;
-    (card.props.onEntryChange as (on: boolean) => void)(true);
-    (card.props.onEntryChange as (on: boolean) => void)(false);
-    expect(sent).toEqual([{ type: "setEntryDoor", id: "door-1" }, { type: "setEntryDoor", id: null }]);
-  });
 });
 
-describe("TilesStep: zapas na cięcie", () => {
-  const html = (p: Project) => renderToStaticMarkup(<TilesStep project={p} issues={[]} layout={computeLayout(p)} dispatch={noop} />);
+describe("TilesFields: zapas na cięcie", () => {
+  const html = (p: Project) => renderToStaticMarkup(<TilesFields project={p} issues={[]} layout={computeLayout(p)} surface="wall" dispatch={noop} />);
   it("pole tylko dla Prosto", () => {
     const p = defaultProject();
     expect(html(p)).toContain("Zapas na cięcie (z ułożenia)");

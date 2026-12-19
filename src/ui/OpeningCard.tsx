@@ -36,7 +36,7 @@ export function OpeningCard({ opening: o, neighbours, issues, onChange, onRemove
           <input type="checkbox" checked={!!entry} onChange={e => onEntryChange(e.target.checked)} /> Drzwi wejściowe
         </label>
       )}
-      <div className="grid3">
+      <div className="grid2">
         <label className="f">Szerokość
           <NumberField value={o.width} unit="cm" min={0.1} onChange={num("width")} /></label>
         <label className="f">Wysokość
@@ -44,7 +44,7 @@ export function OpeningCard({ opening: o, neighbours, issues, onChange, onRemove
         <label className="f">
           <span>Od ściany <select className="from" value={o.fromWall} aria-label="Od ściany"
             onChange={e => onChange({ fromWall: e.target.value })}>
-            {neighbours.map(id => <option key={id} value={id}>{id}</option>)}
+            {neighbours.map((id, i) => <option key={id} value={id}>{i === 0 ? "lewej" : "prawej"}</option>)}
           </select></span>
           <NumberField value={o.offset} unit="cm" onChange={num("offset")} /></label>
         {!door && (

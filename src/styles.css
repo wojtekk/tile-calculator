@@ -145,8 +145,6 @@ label.f { display: grid; gap: 3px; font-size: 12px; color: var(--pencil); }
 .warn { color: #8A5A0C; font-size: 12px; margin-top: 6px; display: flex; gap: 6px; }
 .warn::before { content: "!"; display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--ochre); color: #fff; font-weight: 800; font-size: 10px; flex: none; margin-top: 1px; }
 
-.add { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-.add .btn.icon { justify-content: center; }
 .btn {
   font: inherit; font-size: 13px; cursor: pointer;
   border: 1px solid var(--grout); background: var(--tile); color: var(--ink);
@@ -247,9 +245,6 @@ label.f { display: grid; gap: 3px; font-size: 12px; color: var(--pencil); }
 .wallplan.schema { aspect-ratio: 1; width: min(100%, 40vh); margin: 22px auto 0; }
 .wallplan .edge-hit { stroke: transparent; stroke-width: 14; cursor: pointer; }
 .wallplan .edge-hit:hover + .edge { stroke: var(--cobalt); }
-.wall-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-.wall-head b { font-size: 15px; }
-.wall-head span { color: var(--pencil); font-size: 12px; }
 .suggest { margin: 8px 0 0; font-size: 12px; color: var(--pencil); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .suggest .chip { font: inherit; font-size: 12px; cursor: pointer; border: 1px solid var(--cobalt); color: var(--cobalt); background: var(--tile); border-radius: 999px; padding: 2px 9px; }
 .suggest .chip:hover { background: #E6EAF6; }
@@ -336,3 +331,27 @@ select.from { font: inherit; font-weight: 700; color: var(--cobalt); border: 0; 
 .help-close { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--pencil); display: grid; place-items: center; cursor: pointer; flex: none; }
 .help-close:hover { background: var(--glaze); color: var(--ink); }
 .help-close:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+
+/* ---------- surface step: one-line wall, openings row, shared-tiles fold ---------- */
+.wall-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
+.wall-line b { font-size: 15px; }
+.wall-line .dims { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.wall-line .h-field { width: 92px; }
+.wall-line .toggle { margin: 0; gap: 6px; }
+.op-row { display: flex; align-items: flex-start; gap: 8px; border-top: 1px solid var(--grout); margin-top: 8px; padding-top: 8px; }
+.op-row .lbl { width: 48px; padding-top: 4px; color: var(--pencil); font-size: 12px; flex: none; }
+.op-row .none { color: var(--pencil); font-size: 12px; line-height: 26px; }
+.op-tags { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
+.op-tag { font: inherit; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border: 0; border-radius: var(--radius-s); background: var(--glaze); color: var(--ink); cursor: pointer; }
+.op-tag svg { width: 18px; height: 18px; }
+.op-tag[aria-expanded="true"] { background: #E8ECF8; color: var(--cobalt); }
+.op-add { white-space: nowrap; padding-top: 4px; }
+.op-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.op-pick button { font: inherit; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border: 1px solid var(--grout); border-radius: var(--radius-m); background: var(--tile); color: var(--ink); cursor: pointer; }
+.op-pick button:hover { border-color: var(--cobalt); color: var(--cobalt); }
+.op-pick svg { width: 22px; height: 22px; }
+.op-pick small { font-size: 11px; color: var(--pencil); }
+.fold-row { font: inherit; font-size: 13px; width: 100%; display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 0 2px; border: 0; border-top: 1px solid var(--grout); background: none; color: var(--ink); cursor: pointer; text-align: left; }
+.fold-row .sum { margin-left: auto; font-size: 12px; color: var(--pencil); }
+.fold-row .warn-text { color: #8A5A0C; }
+.wallplan .floor-hit { cursor: pointer; }

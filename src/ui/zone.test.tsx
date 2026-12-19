@@ -6,18 +6,17 @@ import type { Project } from "../engine/types";
 import { reducer } from "../state/reducer";
 import { OpeningCard } from "./OpeningCard";
 import { WallPicker } from "./WallPicker";
-import { WallsStep } from "./WallsStep";
+import { WallBlock } from "./WallsStep";
 
 const noop = () => {};
 const card = (o: ReturnType<typeof newOpening>) =>
   renderToStaticMarkup(<OpeningCard opening={o} neighbours={["A", "B"]} issues={[]} onChange={noop} onRemove={noop} />);
 
 describe("strefa w interfejsie", () => {
-  it("WallsStep ma krótkie przyciski Drzwi, Okno, Strefa", () => {
-    const p = defaultProject();
-    const html = renderToStaticMarkup(<WallsStep project={p} issues={[]} wallId="A" dispatch={noop} />);
-    for (const label of ["Drzwi", "Okno", "Strefa"]) expect(html).toContain(`</svg>${label}</button>`);
-    expect(html).not.toMatch(/Dodaj|\+ Strefa/);
+  it("WallBlock: wiersz otworów z „+ Dodaj”, wybór typu dopiero po kliknięciu", () => {
+    const html = renderToStaticMarkup(<WallBlock project={defaultProject()} issues={[]} wallId="A" dispatch={noop} />);
+    expect(html).toContain("+ Dodaj");
+    expect(html).not.toContain("Co dodać?");
   });
 
   it("karta strefy: nagłówek, przełącznik zaznaczony, Od podłogi, górna krawędź", () => {

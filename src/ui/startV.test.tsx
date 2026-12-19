@@ -6,24 +6,24 @@ import { defaultProject } from "../engine/defaults";
 import { computeLayout } from "../engine/results";
 import type { Project } from "../engine/types";
 import type { Action } from "../state/reducer";
-import { TilesStep } from "./TilesStep";
+import { TilesFields } from "./TilesStep";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let root: ReturnType<typeof createRoot> | null = null;
 afterEach(() => { act(() => root?.unmount()); root = null; document.body.innerHTML = ""; });
 
-function mount(p: Project, dispatch: (a: Action) => void = () => {}) {
+function mount(p: Project, dispatch: (a: Action) => void = () => {}, surface: "wall" | "floor" = "wall") {
   const host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
-  act(() => root!.render(<TilesStep project={p} issues={[]} layout={computeLayout(p)} dispatch={dispatch} />));
+  act(() => root!.render(<TilesFields project={p} issues={[]} layout={computeLayout(p)} surface={surface} dispatch={dispatch} />));
   return host;
 }
 const field = () => [...document.querySelectorAll("label.f")].find(l => l.textContent?.startsWith("Start w pionie")) ?? null;
 const select = () => field()?.querySelector("select") ?? null;
 
-describe("TilesStep: Start w pionie", () => {
+describe("TilesFields: Start w pionie", () => {
   it("ściany: pole z opcjami od podłogi / od góry, domyślnie od podłogi", () => {
     mount(defaultProject());
     expect(field()).not.toBeNull();
@@ -39,9 +39,7 @@ describe("TilesStep: Start w pionie", () => {
     expect(select()!.value).toBe("top");
   });
   it("podłoga: pola nie ma", () => {
-    mount(defaultProject());
-    const floorBtn = [...document.querySelectorAll("button")].find(b => b.textContent === "Podłoga")!;
-    act(() => floorBtn.click());
+    mount(defaultProject(), () => {}, "floor");
     expect(field()).toBeNull();
   });
   it("ściany w układzie innym niż Prosto: lista nieaktywna i podpowiedź", () => {

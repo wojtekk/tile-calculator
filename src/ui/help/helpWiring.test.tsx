@@ -33,8 +33,9 @@ describe("help entry points", () => {
 
   it("icon in Opcje układania opens the article without collapsing the panel", () => {
     mountApp();
-    // Opcje układania live in section 3, which starts collapsed.
-    act(() => document.querySelectorAll<HTMLButtonElement>(".step-toggle")[2].click());
+    // Opcje układania live in the "Płytki na wszystkich ścianach" fold of section 2; both start collapsed.
+    act(() => document.querySelectorAll<HTMLButtonElement>(".step-toggle")[1].click());
+    act(() => document.querySelector<HTMLButtonElement>(".fold-row")!.click());
     const details = document.querySelector<HTMLDetailsElement>("details.layout-options")!;
     const b = helpBtn("Pomoc: opcje układania")!;
     expect(details.querySelector("summary")!.contains(b)).toBe(true);

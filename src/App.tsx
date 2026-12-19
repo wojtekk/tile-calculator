@@ -37,7 +37,7 @@ export function App() {
   const [view, setView] = useState<StageView>("list");
   const [pickedWall, setPickedWall] = useState<WallId>("A");
   const [floorPicked, setFloorPicked] = useState(false);
-  const [openStep, setOpenStep] = useState<"room" | "surface">("room");
+  const [openStep, setOpenStep] = useState<"room" | "surface" | null>("room");
   const [importError, setImportError] = useState<string | null>(null);
   const [help, setHelp] = useState<HelpSection | null>(null);
   const ids = wallIds(project.shape.kind);
@@ -71,9 +71,9 @@ export function App() {
             }} />
         </div>
         <RoomStep project={project} issues={issues} dispatch={dispatch}
-          open={openStep === "room"} onToggle={() => setOpenStep("room")} />
+          open={openStep === "room"} onToggle={() => setOpenStep(o => o === "room" ? null : "room")} />
         <SurfaceStep project={project} issues={issues} layout={layout} picked={picked} dispatch={dispatch}
-          open={openStep === "surface"} onToggle={() => setOpenStep("surface")} />
+          open={openStep === "surface"} onToggle={() => setOpenStep(o => o === "surface" ? null : "surface")} />
       </aside>
       <main className="stage">
         <Stage view={view} onView={setView}>

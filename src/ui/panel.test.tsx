@@ -74,6 +74,15 @@ describe("panel w App", () => {
     expect(host.querySelector(".op-row")).not.toBeNull();
     act(() => toggles()[0].click());
     expect(toggles().map(b => b.getAttribute("aria-expanded"))).toEqual(["true", "false"]);
+    // A second click on the open header folds it; another click unfolds it again.
+    act(() => toggles()[0].click());
+    expect(toggles().map(b => b.getAttribute("aria-expanded"))).toEqual(["false", "false"]);
+    act(() => toggles()[0].click());
+    expect(toggles().map(b => b.getAttribute("aria-expanded"))).toEqual(["true", "false"]);
+    act(() => toggles()[1].click());
+    act(() => toggles()[1].click());
+    expect(toggles().map(b => b.getAttribute("aria-expanded"))).toEqual(["false", "false"]);
+    act(() => toggles()[1].click());
     // The header names the picked wall, with its size and tiled area.
     expect(host.querySelectorAll(".step-toggle .n svg").length).toBe(2);
     expect(toggles()[1].textContent).toContain("Ściana156 × 269 cm · 3,62 m²");

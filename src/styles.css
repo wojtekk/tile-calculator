@@ -340,12 +340,12 @@ select.from { font: inherit; font-weight: 700; color: var(--cobalt); border: 0; 
 .tile-line .h-field { width: 92px; }
 .tile-line .reset, .tile-line .reset-state {
   margin-left: auto; display: inline-flex; align-items: center; gap: 4px;
-  height: 24px; padding: 0 9px; border-radius: 12px; font-size: 12px; white-space: nowrap;
+  height: 24px; padding: 0 9px; border-radius: 12px; font-size: 13px; white-space: nowrap;
 }
 .tile-line .reset-state { background: var(--glaze); color: var(--pencil); }
 .tile-line .reset { border: 0; background: #E8ECF8; color: var(--cobalt); cursor: pointer; font-family: inherit; }
 .tile-line .reset:hover { background: #DCE3F5; }
-.tile-line .reset svg { width: 13px; height: 13px; }
+.tile-line .reset svg, .tile-line .reset-state svg { width: 13px; height: 13px; }
 .op-row { display: flex; align-items: flex-start; gap: 8px; border-top: 1px solid var(--grout); margin-top: 8px; padding-top: 8px; }
 .op-row .lbl { width: 48px; padding-top: 4px; color: var(--pencil); font-size: 12px; flex: none; }
 .op-row .none { color: var(--pencil); font-size: 12px; line-height: 26px; }

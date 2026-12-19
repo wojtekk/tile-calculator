@@ -47,9 +47,12 @@ describe("WallBlock: nagłówek i wysokość płytek", () => {
     expect(q(".def-note")).toBeNull();
   });
 
-  it("wysokość domyślna: szara pigułka „domyślna”, bez przycisku", () => {
+  it("wysokość domyślna: szara ikona zakręconej strzałki, bez tekstu i bez przycisku", () => {
     mount("A");
-    expect(q(".tile-line .reset-state")!.textContent).toBe("domyślna");
+    const st = q(".tile-line .reset-state")!;
+    expect(st.textContent).toBe("");
+    expect(st.querySelector("svg")).not.toBeNull();
+    expect(st.getAttribute("title")).toBe("Wysokość domyślna");
     expect(q(".tile-line button.reset")).toBeNull();
   });
 
@@ -61,7 +64,7 @@ describe("WallBlock: nagłówek i wysokość płytek", () => {
     expect(resetBtn().textContent).toContain("232 cm");
     act(() => resetBtn().click());
     expect(log).toContainEqual({ type: "resetWallHeight", wallId: "A" });
-    expect(q(".tile-line .reset-state")!.textContent).toBe("domyślna");
+    expect(q(".tile-line .reset-state")!.getAttribute("title")).toBe("Wysokość domyślna");
   });
 });
 

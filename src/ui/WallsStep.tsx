@@ -61,7 +61,7 @@ export function WallBlock({ project, issues, wallId, dispatch }: Props) {
           ? <button type="button" className="reset" title="Przywróć wysokość domyślną"
               onClick={() => dispatch({ type: "resetWallHeight", wallId })}>
               <UndoIcon />{formatNumber(project.defaultTileHeight)} cm</button>
-          : <span className="reset-state">domyślna</span>}
+          : <span className="reset-state" title="Wysokość domyślna"><UndoIcon /></span>}
       </div>
       {heightIssue && <p className="warn">{heightIssue.message}</p>}
       <HeightSuggest tileHeight={wall.tileHeight} roomHeight={roomHeight} tiles={project.wallTiles}

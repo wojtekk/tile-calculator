@@ -4,7 +4,6 @@ import type { Layout } from "../engine/results";
 import type { Project, WallId } from "../engine/types";
 import type { Issue } from "../engine/validate";
 import type { Action } from "../state/reducer";
-import { SurfaceIcon } from "./icons";
 import { formatNumber } from "./NumberField";
 import { Step, type StepFold } from "./Step";
 import { TilesFields } from "./TilesStep";
@@ -30,7 +29,7 @@ export function surfaceTitle(project: Project, picked: Picked): { name: string; 
 export function SurfaceStep({ project, issues, layout, picked, dispatch, open, onToggle }: Props) {
   const t = surfaceTitle(project, picked);
   return (
-    <Step icon={<SurfaceIcon />} title={<span className="surface-title">{t.name}<span className="dims">{t.dims}</span></span>} open={open} onToggle={onToggle}>
+    <Step title={<span className="surface-title">{t.name}<span className="dims">{t.dims}</span></span>} open={open} onToggle={onToggle}>
       {picked === "floor" ? (
         <>
           <TilesFields project={project} issues={issues} layout={layout} surface="floor" dispatch={dispatch} />

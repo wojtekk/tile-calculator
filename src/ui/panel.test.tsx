@@ -13,17 +13,20 @@ import { surfaceTitle } from "./SurfaceStep";
 
 describe("Step", () => {
   it("otwarta pokazuje treść, a nie podsumowanie", () => {
-    const html = renderToStaticMarkup(<Step icon={<i className="ic" />} title="T" summary="S" open onToggle={() => {}}><p>treść</p></Step>);
+    const html = renderToStaticMarkup(<Step title="T" summary="S" open onToggle={() => {}}><p>treść</p></Step>);
     expect(html).toContain("treść");
     expect(html).not.toContain("S</span>");
     expect(html).toContain('aria-expanded="true"');
   });
-  it("ikona zamiast numeru w znaczniku sekcji", () => {
-    const html = renderToStaticMarkup(<Step icon={<i className="ic" />} title="T" open onToggle={() => {}}><p>x</p></Step>);
-    expect(html).toContain('<span class="n"><i class="ic"></i></span>');
+  it("trójkąt: rozwinięta w dół, zwinięta w prawo", () => {
+    const o = renderToStaticMarkup(<Step title="T" open onToggle={() => {}}><p>x</p></Step>);
+    const c = renderToStaticMarkup(<Step title="T" open={false}><p>x</p></Step>);
+    expect(o).toContain('<span class="n"><svg');
+    expect(o).not.toContain("caret closed");
+    expect(c).toContain("caret closed");
   });
   it("zwinięta chowa treść i pokazuje podsumowanie", () => {
-    const html = renderToStaticMarkup(<Step icon={<i className="ic" />} title="T" summary="Podsumowanie" open={false}><p>treść</p></Step>);
+    const html = renderToStaticMarkup(<Step title="T" summary="Podsumowanie" open={false}><p>treść</p></Step>);
     expect(html).not.toContain("treść");
     expect(html).toContain("Podsumowanie");
     expect(html).toContain('aria-expanded="false"');

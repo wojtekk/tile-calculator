@@ -3,7 +3,7 @@ import { inputDims } from "../engine/shape";
 import type { Project, ShapeKind } from "../engine/types";
 import type { Action } from "../state/reducer";
 import { HeightSuggest } from "./HeightSuggest";
-import { RoomIcon, SHAPE_PATHS } from "./icons";
+import { SHAPE_PATHS } from "./icons";
 import { NumberField } from "./NumberField";
 import { Step, type StepFold } from "./Step";
 
@@ -27,7 +27,7 @@ export function RoomStep({ project, issues, dispatch, open, onToggle }: Props) {
   const bad = (field: string) => shapeIssues.some(i => i.field === field);
   const defaultTooHigh = defaultTileHeight > shape.roomHeight;
   return (
-    <Step icon={<RoomIcon />} title="Pomieszczenie" summary={roomSummary(project)} open={open} onToggle={onToggle}>
+    <Step title="Pomieszczenie" summary={roomSummary(project)} open={open} onToggle={onToggle}>
       <div className="shapes" role="group" aria-label="Kształt">
         {SHAPES.map(s => (
           <button key={s.kind} type="button" className="shape" aria-pressed={shape.kind === s.kind}

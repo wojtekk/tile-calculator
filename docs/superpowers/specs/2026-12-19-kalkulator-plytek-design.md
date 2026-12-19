@@ -82,7 +82,7 @@ Walidacja: wszystkie wymiary > 0, wycięcie/trzon mniejsze od obrysu; przy błę
 - odległość od lewej krawędzi ściany (patrząc na ścianę od środka pomieszczenia),
 - wysokość osadzenia od podłogi (dla drzwi stale 0),
 - głębokość ościeża (cm, domyślnie 0),
-- `ościeże w płytkach` (tak/nie, domyślnie tak, gdy głębokość > 0).
+- `płytki na ościeżu` (tak/nie) — tak brzmi etykieta opcji; domyślnie **tak dla okna, nie dla drzwi** (ościeże drzwi zwykle zakrywa ościeżnica) *(moja decyzja)*. Gdy głębokość = 0, opcja jest nieaktywna.
 
 Walidacja: otwór musi mieścić się w ścianie (w poziomie i do wysokości pomieszczenia), otwory na jednej ścianie nie mogą na siebie nachodzić. Błąd → ostrzeżenie przy otworze i na karcie wyniku; wynik ścian nie jest liczony, dopóki błąd nie zostanie poprawiony.
 
@@ -117,7 +117,7 @@ Kolor niepokrytej ściany — jedno ustawienie globalne.
 
 ### 7.1 Powierzchnie do pokrycia
 - **Ściana:** prostokąt `długość × wysokość płytek` minus części otworów leżące poniżej wysokości płytek.
-- **Ościeża** (gdy `ościeże w płytkach`): pasy o szerokości = głębokość ościeża, w części poniżej wysokości płytek:
+- **Ościeża** (gdy `płytki na ościeżu`): pasy o szerokości = głębokość ościeża, w części poniżej wysokości płytek:
   - okno: dwa boczne pasy (wysokość × głębokość), parapet/dół (szerokość × głębokość), jeśli dół okna < wysokość płytek, góra (szerokość × głębokość), jeśli góra okna ≤ wysokość płytek;
   - drzwi: dwa boczne pasy + góra (jeśli w zasięgu płytek), bez dołu.
 - **Podłoga:** obrys kształtu (bez przeszkód). Progi w otworach drzwiowych (grubość muru pod drzwiami) nie są doliczane *(moja decyzja — zwykle jest tam listwa progowa)*.
@@ -164,6 +164,14 @@ Dwie karty, **Ściany** i **Podłoga**:
 
 Dopisek: kupuj całość z jednej partii produkcyjnej.
 
+### 7.5 Lista powierzchni
+Osobny widok „Lista” (obok 3D, Ściana, Podłoga) — tabela do sprawdzenia, skąd biorą się metry:
+- kolumny: **Powierzchnia**, **Wymiar** (cm), **m²**;
+- wiersz na każdą ścianę: `długość × wysokość płytek` i powierzchnia brutto; pod nią wcięte wiersze: `− drzwi/okno` (wymiar części otworu poniżej wysokości płytek, powierzchnia ujemna), `+ ościeże` (rozpisane pasy, np. `2 × 100 × 20 + 90 × 20`) i `netto`, gdy różni się od brutto;
+- ściany bez płytek — szary wiersz „bez płytek”;
+- **Ściany razem**, **Podłoga** (powierzchnia obrysu, bez progów), **Razem** (ściany + podłoga).
+Wartości pochodzą z tych samych obliczeń co 7.1, więc suma ścian = m² netto na karcie Ściany.
+
 ## 8. Wizualizacja (cel dodatkowy)
 
 ### 8.1 Rzuty (SVG)
@@ -175,7 +183,8 @@ Dopisek: kupuj całość z jednej partii produkcyjnej.
 - Pomieszczenie bez sufitu; obrót przeciąganiem myszą wokół pionowej osi (kąt patrzenia z góry stały, ok. 35°), przybliżanie kółkiem.
 - **Ściany z przodu jako przezroczyste kontury** (decyzja użytkownika): ściana jest „z przodu”, gdy jest zwrócona do kamery **albo** jej środek leży bliżej kamery niż środek pomieszczenia. Drugi warunek łapie ściany wcięcia w L/T, które patrzą wnętrzem w stronę kamery, ale zasłaniają resztę pokoju. Takie ściany rysowane są tylko przerywanym konturem na pełną wysokość (z linią wysokości płytek i obrysem otworów), bez wypełnienia — wnętrze zostaje widoczne. Pozostałe ściany są pełne, z płytkami.
 - Wybrana ściana (z planu w kroku 2) ma kobaltowy obrys — pełny albo przerywany, gdy jest z przodu.
-- Ściany z otworami i ościeżami, płytki do wysokości płytek, powyżej kolor ściany; podłoga z płytkami.
+- Ściany z otworami, płytki do zadanej wysokości, powyżej kolor ściany; podłoga z płytkami.
+- **Ościeża widoczne w 3D:** otwór ma głębokość ościeża — przez otwór widać boczne ościeża, nadproże i (w oknie) parapet, a w głębi szybę lub skrzydło drzwi. Ościeże z `płytki na ościeżu` jest w płytkach, bez tej opcji — w kolorze ściany. Na ścianach rysowanych jako kontury ościeże pokazane jest tylko obrysem otworu.
 - Płytki rysowane z tych samych wielokątów co rzuty (instancjonowanie lub scalona geometria — decyzja buildera, ze względu na wydajność przy tysiącach płytek).
 
 ### 8.3 Zdjęcie płytki
@@ -193,7 +202,7 @@ Dopisek: kupuj całość z jednej partii produkcyjnej.
 
 ```
 ┌──────────────────────────────┬──────────────────────────────────┐
-│ 1. Pomieszczenie             │  [ 3D ] [ Rzuty ]                │
+│ 1. Pomieszczenie             │  [3D] [Ściana] [Podłoga] [Lista] │
 │    kształt: (•)□ ( )L ( )T   │                                  │
 │    schemat ścian A, B, C…    │        widok 3D / rzut ściany    │
 │    wysokość 250 cm           │                                  │

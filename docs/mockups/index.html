@@ -188,7 +188,7 @@
     display: grid; grid-template-columns: 1fr 1fr; gap: 0;
     border-top: 1px solid var(--grout); background: var(--tile);
   }
-  .res { display: grid; grid-template-columns: auto 1fr; gap: 16px; padding: 16px 20px; align-items: center; container-type: inline-size; }
+  .res { display: grid; grid-template-columns: auto 1fr; gap: 16px; padding: 16px 20px; align-items: start; align-content: start; container-type: inline-size; }
   .res + .res { border-left: 1px solid var(--grout); }
 
   /* the one bold element: result rendered as a glazed cobalt tile */
@@ -213,7 +213,7 @@
   .big .pk { font-size: 15px; font-weight: 600; }
   .res.floor .big { background: var(--ink); }
 
-  .facts { display: grid; grid-template-columns: auto auto; gap: 4px 16px; font-size: 13px; align-content: center; margin: 0; }
+  .facts { display: grid; grid-template-columns: auto auto; gap: 4px 16px; font-size: 13px; align-content: start; margin: 0; }
   .facts dt { color: var(--pencil); white-space: nowrap; }
   .facts dd { white-space: nowrap; }
   .facts dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }

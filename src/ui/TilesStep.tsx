@@ -91,6 +91,10 @@ export function TilesStep({ project, issues, layout, dispatch }: Props) {
         <label className="f">Start
           <span className="in"><select value={t.start} onChange={e => setTiles({ start: e.target.value as "center" | "corner" })}>
             <option value="center">od środka</option><option value="corner">od lewego narożnika</option></select></span></label>
+        {surface === "wall" && <label className="f">Start w pionie
+          <span className="in"><select value={t.startV ?? "floor"} disabled={t.pattern !== "straight"}
+            onChange={e => setTiles({ startV: e.target.value as "floor" | "top" })}>
+            <option value="floor">od podłogi</option><option value="top">od góry</option></select></span></label>}
         <label className="f">Obrót
           <span className="in"><select value={t.rotation} onChange={e => setTiles({ rotation: Number(e.target.value) as 0 | 90 })}>
             <option value={0}>pionowo</option><option value={90}>poziomo</option></select></span></label>
@@ -98,6 +102,7 @@ export function TilesStep({ project, issues, layout, dispatch }: Props) {
           <NumberField value={t.perPack} unit="szt" min={1} allowEmpty invalid={bad("perPack")}
             onChange={v => setTiles({ perPack: v === null ? null : Math.round(v) })} /></label>
       </div>
+      {surface === "wall" && t.pattern !== "straight" && <p className="hint">Dotyczy układu Prosto</p>}
       {t.pattern === "straight" && project.layoutRules[surface === "wall" ? "wall" : "floor"].some(r => r.on) &&
         <p className="hint">Gdy żadna z opcji układania poniżej nie wyznacza startu, płytki układamy {t.start === "center" ? "od środka" : "od lewego narożnika"}.</p>}
       <LayoutOptions surface={surface} rules={project.layoutRules[surface === "wall" ? "wall" : "floor"]}

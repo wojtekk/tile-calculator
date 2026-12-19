@@ -77,6 +77,7 @@ export function HelpArticle({ section, onClose }: { section: HelpSection; onClos
             </figure>
           ))}
           <p><b>Start.</b> Gdy żadna opcja nie wyznacza startu, płytki układamy od środka albo od lewego narożnika, zgodnie z polem Start.</p>
+          <p><b>Start w pionie.</b> Dotyczy ścian. „Od podłogi” (domyślnie): pierwszy rząd jest cały, docinek wypada u góry. „Od góry”: pełne płytki są u góry ściany, gdzie je widać, a docinek na dole, przy podłodze. „Górą” jest górna krawędź płytek na danej ścianie, nie sufit. Tylko w układzie Prosto.</p>
         </section>
       </div>
     </div>

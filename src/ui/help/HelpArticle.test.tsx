@@ -33,6 +33,7 @@ describe("HelpArticle", () => {
     expect(document.querySelectorAll('svg[role="img"]').length).toBe(7);
     expect(text).toContain("resztka");
     expect(text).toContain("zapas na cięcie");
+    expect(text).toContain("Start w pionie");
     expect(text).not.toContain("zużywa");
     expect(document.querySelector('[role="dialog"]')!.getAttribute("aria-modal")).toBe("true");
   });

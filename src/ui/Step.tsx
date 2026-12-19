@@ -28,7 +28,6 @@ export function Step({ n, title, summary, open = true, onToggle, children }: Pro
         <button type="button" className="step-toggle" aria-expanded={open} onClick={onToggle}>
           <span className="n">{n}</span>{title}
           {!open && summary && <span className="sum">{summary}</span>}
-          <span className="chev" aria-hidden="true">{open ? "▴" : "▾"}</span>
         </button>
       </h2>
       {(open || mounted) && (

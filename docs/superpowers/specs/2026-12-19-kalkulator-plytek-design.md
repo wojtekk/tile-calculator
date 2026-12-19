@@ -57,21 +57,23 @@ Lokalne narzędzie w przeglądarce do policzenia, ile płytek kupić na remont j
 ### 5.1 Kształt i wymiary
 Użytkownik wybiera kształt i wpisuje jego wymiary przy schematycznym rysunku z oznaczonymi literami wymiarami. Program sam wyznacza obrys podłogi i listę ścian — dzięki temu ściany i podłoga zawsze do siebie pasują (obrys zawsze się „zamyka”). *(Moja decyzja — wpisywanie każdej ściany osobno pozwalałoby na obrys, który się nie domyka.)*
 
-- **Prostokąt:** szerokość `A`, głębokość `B` → 4 ściany.
-- **L:** obrys zewnętrzny `A × B`, wycięcie w jednym narożniku `C × D` (`C < A`, `D < B`) → 6 ścian. Wycięcie w prawym górnym narożniku (położenie zmienia się obrotem, patrz niżej).
-- **T:** belka `A × B` (szerokość × głębokość), trzon `C × D` (szerokość × długość) wychodzący od belki, przesunięcie trzonu `E` od lewej krawędzi belki (domyślnie wyśrodkowany) → 8 ścian.
-- **Wysokość pomieszczenia** `H` — wspólna; potrzebna do 3D i jako górny limit wysokości płytek.
+**Jedno nazewnictwo:** ściany nazywane są literami `A`, `B`, `C`, … zgodnie z ruchem wskazówek zegara od lewego górnego narożnika kształtu w położeniu 0°. Pole wymiaru nosi literę ściany, której długość ustawia; długości pozostałych ścian program wylicza. Na schemacie wszystkie ściany mają litery: wpisywane — pogrubione kobaltem, wyliczane — szare. *(Decyzja użytkownika: te same litery wszędzie, zamiast osobnych liter wymiarów i numerów Ś1, Ś2, …)*
 
-- **Obrót:** mała ikonka ⟳ w rogu schematu obraca kształt o 90° zgodnie z ruchem wskazówek zegara (0°/90°/180°/270°), dla każdego kształtu, także prostokąta. Obrót zastępuje wybór narożnika wycięcia; ma pomóc użytkownikowi zobaczyć plan tak, jak wygląda jego mieszkanie. Litery wymiarów obracają się razem z kształtem. Lustrzane L to obrót z zamienionymi `A` i `B`, więc osobny przycisk odbicia nie jest potrzebny *(moja decyzja)*.
+- **Prostokąt** (4 ściany `A`–`D`): wpisujemy `A` szerokość i `B` głębokość; `C = A`, `D = B`.
+- **L** (6 ścian `A`–`F`, wycięcie w prawym dolnym narożniku w położeniu 0°): wpisujemy `A` szerokość, `F` głębokość, `C` szerokość wycięcia, `D` głębokość wycięcia (`C < A`, `D < F`); wyliczane `B = F − D`, `E = A − C`.
+- **T** (8 ścian `A`–`H`, trzon w dół): wpisujemy `A` szerokość belki, `B` głębokość belki, `E` szerokość trzonu, `D` długość trzonu, `G` odsunięcie trzonu od lewej (domyślnie wyśrodkowany); wyliczane `H = B`, `F = D`, `C = A − G − E`.
+- **Wysokość pomieszczenia** (bez litery, żeby nie myliła się ze ścianą `H` w T) — wspólna; potrzebna do 3D i jako górny limit wysokości płytek.
 
-Ściany są numerowane zgodnie z ruchem wskazówek zegara od lewego górnego narożnika kształtu w położeniu 0° (Ś1, Ś2, …), z długością podaną przy nazwie. **Obrót nie zmienia numeracji:** ściana zachowuje swój numer, ustawienia i otwory, zmienia się tylko jej miejsce na rysunku *(moja decyzja — inaczej obrót „przenosiłby” drzwi na inną ścianę)*. Zmiana kształtu (np. L → T) resetuje listę ścian.
+- **Obrót:** mała ikonka ⟳ w rogu schematu obraca kształt o 90° zgodnie z ruchem wskazówek zegara (0°/90°/180°/270°), dla każdego kształtu, także prostokąta. Obrót zastępuje wybór narożnika wycięcia; ma pomóc użytkownikowi zobaczyć plan tak, jak wygląda jego mieszkanie. Litery ścian obracają się razem z kształtem. Lustrzane L to obrót z zamienionymi szerokością i głębokością, więc osobny przycisk odbicia nie jest potrzebny *(moja decyzja)*.
+
+Przy nazwie ściany w formularzu podana jest jej długość („Ściana E · 320 cm”). **Obrót nie zmienia nazw:** ściana zachowuje swoją literę, ustawienia i otwory, zmienia się tylko jej miejsce na rysunku *(moja decyzja — inaczej obrót „przenosiłby” drzwi na inną ścianę)*. Zmiana kształtu (np. L → T) resetuje listę ścian.
 
 Walidacja: wszystkie wymiary > 0, wycięcie/trzon mniejsze od obrysu; przy błędzie pole jest oznaczone, a wynik nie jest liczony.
 
 ### 5.2 Ściana
 - `kładziemy płytki` (tak/nie, domyślnie tak),
-- `płytki do wysokości` (cm, od podłogi; domyślnie = `H`, max `H`) — tak brzmi etykieta pola,
-- **podpowiedź pod polem:** program liczy, ile zostaje na górny rząd przy wysokości rzędu `wysokość płytki + fuga`. Gdy górny rząd jest docinany, pokazuje np. „Górny rząd to pas 29 cm. Bez docinania w pionie: [180 cm] [241 cm]” — przyciski ustawiają najbliższą wysokość w dół i w górę z samych całych rzędów (wariant w górę tylko gdy ≤ `H`). Gdy zostaje mniej niż 1 cm — „Same całe rzędy (n)”. Podpowiedź uwzględnia orientację płytki na ścianach (dla jodełki i karo — pomijana) *(moja decyzja)*,
+- `płytki do wysokości` (cm, od podłogi; domyślnie = wysokość pomieszczenia, max wysokość pomieszczenia) — tak brzmi etykieta pola,
+- **podpowiedź pod polem:** program liczy, ile zostaje na górny rząd przy wysokości rzędu `wysokość płytki + fuga`. Gdy górny rząd jest docinany, pokazuje np. „Górny rząd to pas 29 cm. Bez docinania w pionie: [180 cm] [241 cm]” — przyciski ustawiają najbliższą wysokość w dół i w górę z samych całych rzędów (wariant w górę tylko gdy nie przekracza wysokości pomieszczenia). Gdy zostaje mniej niż 1 cm — „Same całe rzędy (n)”. Podpowiedź uwzględnia orientację płytki na ścianach (dla jodełki i karo — pomijana) *(moja decyzja)*,
 - lista otworów.
 
 ### 5.3 Otwór
@@ -82,7 +84,7 @@ Walidacja: wszystkie wymiary > 0, wycięcie/trzon mniejsze od obrysu; przy błę
 - głębokość ościeża (cm, domyślnie 0),
 - `ościeże w płytkach` (tak/nie, domyślnie tak, gdy głębokość > 0).
 
-Walidacja: otwór musi mieścić się w ścianie (w poziomie i do `H`), otwory na jednej ścianie nie mogą na siebie nachodzić. Błąd → ostrzeżenie przy otworze i na karcie wyniku; wynik ścian nie jest liczony, dopóki błąd nie zostanie poprawiony.
+Walidacja: otwór musi mieścić się w ścianie (w poziomie i do wysokości pomieszczenia), otwory na jednej ścianie nie mogą na siebie nachodzić. Błąd → ostrzeżenie przy otworze i na karcie wyniku; wynik ścian nie jest liczony, dopóki błąd nie zostanie poprawiony.
 
 ## 6. Płytki i układ
 
@@ -166,7 +168,7 @@ Dopisek: kupuj całość z jednej partii produkcyjnej.
 
 ### 8.1 Rzuty (SVG)
 - Rzut każdej ściany od środka pomieszczenia: płytki z fugą, otwory, wysokość płytek, niepokryta część ściany w kolorze ściany, wymiary. Docinki zaznaczone innym odcieniem/kreskowaniem, wąskie paski — czerwonym obrysem.
-- Rzut podłogi z góry z układem płytek i numerami ścian.
+- Rzut podłogi z góry z układem płytek i literami ścian.
 - Rzuty używają dokładnie tych samych wielokątów co metoda z ułożenia — rysunek i liczba sztuk zawsze się zgadzają.
 
 ### 8.2 Widok 3D (Three.js)
@@ -193,10 +195,10 @@ Dopisek: kupuj całość z jednej partii produkcyjnej.
 ┌──────────────────────────────┬──────────────────────────────────┐
 │ 1. Pomieszczenie             │  [ 3D ] [ Rzuty ]                │
 │    kształt: (•)□ ( )L ( )T   │                                  │
-│    schemat z wymiarami A..E  │        widok 3D / rzut ściany    │
-│    H = 250 cm                │                                  │
+│    schemat ścian A, B, C…    │        widok 3D / rzut ściany    │
+│    wysokość 250 cm           │                                  │
 │ 2. Ściany: mały plan, klik   │                                  │
-│    → Ś5 · płytki do 210 cm   ├──────────────────────────────────┤
+│    → E · płytki do 210 cm    ├──────────────────────────────────┤
 │    otwory: + drzwi + okno    │  ŚCIANY            PODŁOGA       │
 │ 3. Płytki: ściany | podłoga  │  18,4 m² netto     6,2 m² netto  │
 │    30×60, fuga 2 mm, prosto  │  128 szt. (+5%)    42 szt. (+5%) │

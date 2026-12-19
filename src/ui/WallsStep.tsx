@@ -11,12 +11,6 @@ import { OpeningCard } from "./OpeningCard";
 
 interface Props { project: Project; issues: Issue[]; wallId: WallId; dispatch(a: Action): void }
 
-/** Collapsed header line: the selected wall and its length. */
-export function wallSummary(project: Project, wallId: WallId): string {
-  const seg = wallSegments(project.shape).find(s => s.id === wallId);
-  return seg ? `Ściana, ${formatNumber(seg.length)} cm` : "";
-}
-
 const TYPES: { type: Opening["type"]; label: string; note: string; Icon: () => ReactElement }[] = [
   { type: "door", label: "Drzwi", note: "bez płytek", Icon: DoorIcon },
   { type: "window", label: "Okno", note: "płytki wokół", Icon: WindowIcon },
@@ -24,7 +18,7 @@ const TYPES: { type: Opening["type"]; label: string; note: string; Icon: () => R
 ];
 const typeOf = (o: Opening) => TYPES.find(t => t.type === o.type)!;
 
-/** One wall: header (length × room height), a "Płytki do [h]" line with a reset to the default height, then its openings as tags that unfold into cards. */
+/** One wall: a "Płytki do [h]" line with a reset to the default height, then its openings as tags that unfold into cards. */
 export function WallBlock({ project, issues, wallId, dispatch }: Props) {
   const [picking, setPicking] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -56,10 +50,6 @@ export function WallBlock({ project, issues, wallId, dispatch }: Props) {
   const Edit = open && typeOf(open);
   return (
     <>
-      <div className="wall-line">
-        <b>Ściana</b>
-        <span className="dims">{formatNumber(seg.length)} × {formatNumber(roomHeight)} cm</span>
-      </div>
       <div className="tile-line">
         <label className="toggle" title="Kładziemy płytki na tej ścianie">
           <input type="checkbox" checked={wall.tiled} aria-label="Kładziemy płytki na tej ścianie"

@@ -33,12 +33,9 @@ const entryBox = () => [...document.querySelectorAll<HTMLInputElement>(".opening
 const resetBtn = () => q<HTMLButtonElement>(".tile-line .reset")!;
 
 describe("WallBlock: nagłówek i wysokość płytek", () => {
-  it("nagłówek: Ściana oraz długość × wysokość pokoju (szare)", () => {
+  it("bez własnego nagłówka: wymiary ściany są w tytule sekcji", () => {
     mount("A");
-    const head = q(".wall-line")!;
-    expect(head.querySelector("b")!.textContent).toBe("Ściana");
-    expect(head.querySelector(".dims")!.textContent).toBe("178 × 269 cm");
-    expect(head.querySelector("input")).toBeNull();
+    expect(q(".wall-line")).toBeNull();
   });
 
   it("wiersz „Płytki do”: checkbox, pole wysokości, bez starej notki", () => {

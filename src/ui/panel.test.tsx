@@ -7,7 +7,7 @@ import { App } from "../App";
 import { defaultProject } from "../engine/defaults";
 import { roomSummary } from "./RoomStep";
 import { Step } from "./Step";
-import { wallSummary } from "./WallsStep";
+import { surfaceTitle } from "./SurfaceStep";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -31,7 +31,24 @@ describe("podsumowania zwiniętych sekcji", () => {
   it("pomieszczenie: kształt, dwa wymiary i wysokość", () => {
     expect(roomSummary(p)).toBe("Litera L, 178×283, h 269");
   });
-  it("ściana: długość, bez litery", () => expect(wallSummary(p, "A")).toMatch(/^Ściana, .+ cm$/));
+});
+
+describe("tytuł sekcji Powierzchnia", () => {
+  const p = defaultProject();
+  it("ściana: wymiar (długość × wysokość pokoju) i powierzchnia płytek netto", () => {
+    expect(surfaceTitle(p, "B")).toBe("Ściana 156 × 269 cm · 3,62 m²");
+    // Ściana A ma okno 83×71: powierzchnia jest netto.
+    expect(surfaceTitle(p, "A")).toMatch(/^Ściana 178 × 269 cm · \d,\d\d m²$/);
+    expect(surfaceTitle(p, "A")).not.toContain("4,13");
+  });
+  it("ściana bez płytek: sam wymiar", () => {
+    const q = defaultProject();
+    q.walls.B = { ...q.walls.B!, tiled: false };
+    expect(surfaceTitle(q, "B")).toBe("Ściana 156 × 269 cm");
+  });
+  it("podłoga: obrys jak ściana i powierzchnia", () => {
+    expect(surfaceTitle(p, "floor")).toBe("Podłoga 178 × 283 cm · 4,66 m²");
+  });
 });
 
 describe("panel w App", () => {
@@ -50,14 +67,15 @@ describe("panel w App", () => {
     expect(host.querySelector(".op-row")).not.toBeNull();
     act(() => toggles()[0].click());
     expect(toggles().map(b => b.getAttribute("aria-expanded"))).toEqual(["true", "false"]);
-    // A folded section shows its summary in the header.
-    expect(toggles()[1].textContent).toContain("Ściana, ");
+    // The header names the picked wall, with its size and tiled area.
+    expect(toggles()[1].textContent).toContain("Ściana 156 × 269 cm · 3,62 m²");
     // The floor is clickable too and swaps the section's content.
     click(host.querySelector('.wallplan [aria-label="Podłoga"]')!);
     expect(toggles().map(b => b.getAttribute("aria-expanded"))).toEqual(["false", "true"]);
     expect(host.querySelector('.wallplan [aria-label="Podłoga"]')!.getAttribute("aria-pressed")).toBe("true");
     expect(host.querySelector(".op-row")).toBeNull();
-    expect(host.querySelector(".wall-line")!.textContent).toContain("Podłoga");
+    expect(toggles()[1].textContent).toContain("Podłoga 178 × 283 cm · 4,66 m²");
+    expect(host.querySelector(".wall-line")).toBeNull();
     act(() => root.unmount());
     host.remove();
   });

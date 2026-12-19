@@ -333,9 +333,6 @@ select.from { font: inherit; font-weight: 700; color: var(--cobalt); border: 0; 
 .help-close:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
 
 /* ---------- surface step: one-line wall, openings row, shared-tiles fold ---------- */
-.wall-line { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
-.wall-line b { font-size: 15px; }
-.wall-line .dims { font-size: 13px; color: var(--pencil); }
 .tile-line { display: flex; align-items: center; gap: 8px; min-height: 36px; }
 .tile-line .toggle { margin: 0; gap: 8px; }
 .tile-line .h-field { width: 92px; }

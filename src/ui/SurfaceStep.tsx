@@ -1,4 +1,5 @@
-import { floorArea } from "../engine/shape";
+import { surfaceReport } from "../engine/areas";
+import { m2 } from "../engine/format";
 import type { Layout } from "../engine/results";
 import type { Project, WallId } from "../engine/types";
 import type { Issue } from "../engine/validate";
@@ -6,27 +7,30 @@ import type { Action } from "../state/reducer";
 import { formatNumber } from "./NumberField";
 import { Step, type StepFold } from "./Step";
 import { TilesFields } from "./TilesStep";
-import { WallBlock, wallSummary } from "./WallsStep";
+import { WallBlock } from "./WallsStep";
 
 /** What the room sketch has selected: one wall, or the floor. */
 export type Picked = WallId | "floor";
 
 interface Props extends StepFold { project: Project; issues: Issue[]; layout: Layout; picked: Picked; dispatch(a: Action): void }
 
-/** Collapsed header line: the picked surface. */
-export function surfaceSummary(project: Project, picked: Picked): string {
-  return picked === "floor" ? "Podłoga" : wallSummary(project, picked);
+/** Section title: the picked surface, its size (a wall: length × room height; the floor: outline) and tiled area. */
+export function surfaceTitle(project: Project, picked: Picked): string {
+  const r = surfaceReport(project);
+  const dims = (w: number, h: number) => `${formatNumber(w)} × ${formatNumber(h)} cm`;
+  if (picked === "floor") return `Podłoga ${dims(r.floorBox.w, r.floorBox.h)} · ${m2(r.floor)} m²`;
+  const wall = r.walls.find(w => w.id === picked);
+  if (!wall) return "Powierzchnia";
+  const head = `Ściana ${dims(wall.length, project.shape.roomHeight)}`;
+  return wall.tiled ? `${head} · ${m2(wall.net)} m²` : head;
 }
 
 /** Step 2: everything about the surface picked on the sketch; walls share one tile set, always shown below the wall. */
 export function SurfaceStep({ project, issues, layout, picked, dispatch, open, onToggle }: Props) {
-  const area = floorArea(project.shape) / 10000;
   return (
-    <Step n={2} title="Powierzchnia" summary={surfaceSummary(project, picked)} open={open} onToggle={onToggle}>
+    <Step n={2} title={surfaceTitle(project, picked)} open={open} onToggle={onToggle}>
       {picked === "floor" ? (
         <>
-          <div className="wall-line"><b>Podłoga</b>
-            {Number.isFinite(area) && <span className="dims">{formatNumber(Math.round(area * 100) / 100)} m²</span>}</div>
           <TilesFields project={project} issues={issues} layout={layout} surface="floor" dispatch={dispatch} />
         </>
       ) : (

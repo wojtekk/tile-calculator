@@ -24,7 +24,7 @@ Lokalne narzędzie w przeglądarce do policzenia, ile płytek kupić na remont j
 **Nie-cele (świadomie poza zakresem)**
 - Więcej niż jedna płytka na ścianach (pasy dekoracyjne, inna płytka na jednej ścianie). Jedna płytka ścienna + jedna podłogowa.
 - Inne układy niż trzy wymienione (mijanka/cegiełka, jodełka francuska, chevron, wzory mieszane).
-- Listwy, cokoły, profile — ilości i ceny. Ceny kleju i fugi (ich ilości są w zakresie, patrz 7.6).
+- Listwy, cokoły, profile — ilości i ceny.
 - Skosy, nierówne/nieprostopadłe ściany, łuki.
 - Przeszkody na podłodze (wanna, brodzik, zabudowa) i ściany zakryte meblami.
 - Płytki na suficie.
@@ -103,7 +103,7 @@ Osobne ustawienia dla **ścian** i dla **podłogi**:
 - **cena za m²** (zł/m², domyślnie 120 — *moja decyzja, wartość przykładowa*; 0 lub puste = bez kosztu). Pod ceną podpowiedź „Koszt liczymy od pełnych paczek, bo tak kupisz płytki w sklepie”. Ściany i podłoga mają osobne ceny (przełącznik Ściany / Podłoga w kroku 3),
 - zapas na stłuczki dla metody z ułożenia (domyślnie 5 %, edytowalny),
 - sztuk w paczce (opcjonalnie) — wtedy wynik podaje też liczbę paczek; program pokazuje przy tym m² w paczce,
-- klej i fuga (opcja „Licz klej i fugę”, osobno dla ścian i podłogi): grubość płytki, zużycie kleju, wielkość worka kleju i opakowania fugi — szczegóły w 7.6,
+- klej i fuga (opcja „Licz klej i fugę”, osobno dla ścian i podłogi): grubość płytki, zużycie kleju, wielkość i cena worka kleju oraz opakowania fugi — szczegóły w 7.6,
 - zdjęcie płytki ściennej i podłogowej (opcjonalne), kolor płytki ścian (gdy brak zdjęcia; domyślnie `#DDDDDD` — średni kolor zdjęcia płytki ściennej użytkownika), kolor płytki podłogi (domyślnie `#BAB5B4` — średni kolor zdjęcia płytki podłogowej użytkownika), kolor fugi, kolor ściany bez płytek (domyślnie biały `#FFFFFF`) — decyzja użytkownika. Gdy użytkownik wskaże zdjęcie, program może zaproponować kolor płytki jako średni kolor środka zdjęcia *(moja propozycja)*.
 
 Kolor niepokrytej ściany — jedno ustawienie globalne.
@@ -167,11 +167,11 @@ Dwie karty, **Ściany** i **Podłoga**:
 - sztuki z metody z powierzchni,
 - różnica między metodami (szt. i %),
 - paczki (gdy podano sztuk w paczce), z polską odmianą liczebnika (1 paczka, 22 paczki, 7 paczek, 12 paczek),
-- klej: liczba worków i kg, fuga: liczba opakowań i kg (gdy włączona opcja z 7.6),
-- **koszt** = paczki × sztuk w paczce × powierzchnia płytki × cena za m². Liczony od pełnych paczek, bo tak się kupuje w sklepie; gdy ceny nie podano, w tym miejscu jest „podaj cenę”. Kwota w złotych, bez groszy,
+- klej: liczba worków, kg i koszt (worki × cena worka), fuga: liczba opakowań, kg i koszt (opakowania × cena opakowania) — gdy włączona opcja z 7.6; koszt znika, gdy cena wynosi 0 lub jest pusta,
+- **koszt płytek** = paczki × sztuk w paczce × powierzchnia płytki × cena za m². Liczony od pełnych paczek, bo tak się kupuje w sklepie; gdy ceny nie podano, w tym miejscu jest „podaj cenę”. Kwota w złotych, bez groszy,
 - ostrzeżenia (błędy walidacji, wąskie paski).
 
-Pod obiema kartami pasek „Płytki razem (ściany … zł + podłoga … zł)” z sumą kosztu; znika, gdy żadna cena nie jest podana. Bez dopisku o partii produkcyjnej *(decyzja użytkownika)*.
+Pod obiema kartami pasek „Razem (płytki … zł + klej … zł + fuga … zł)” z sumą kosztu dla ścian i podłogi łącznie; pokazuje tylko składniki z podaną ceną i znika, gdy żadnej ceny nie podano *(decyzja użytkownika: ceny kleju i fugi; podział sumy wg materiału — moja decyzja)*. Bez dopisku o partii produkcyjnej *(decyzja użytkownika)*.
 
 ### 7.5 Lista powierzchni
 Osobny widok „Lista” (obok 3D, Ściana, Podłoga) — tabela do sprawdzenia, skąd biorą się metry:
@@ -187,7 +187,7 @@ Opcja `Licz klej i fugę` w kroku 3 (domyślnie włączona; po wyłączeniu pola
 - **klej** [kg] = m² netto × zużycie [kg/m²] × 1,1; worki = zaokrąglenie w górę (kg / worek);
 - **fuga** [kg] = m² netto × (A + B) / (A × B) × C × D × 1,6 × 1,1, gdzie A, B to boki płytki, C grubość płytki, D szerokość spoiny (wszystko w mm), a 1,6 kg/dm³ to gęstość fugi cementowej (wzór podawany przez producentów fug); opakowania = zaokrąglenie w górę.
 
-Pola (osobno dla ścian i podłogi): grubość płytki (mm, domyślnie 9), zużycie kleju (kg/m², domyślnie 5 na ścianach i 6,5 na podłodze), worek kleju (kg, domyślnie 25), opakowanie fugi (kg, domyślnie 2). Pod polami podpowiedź zależna od dłuższego boku płytki: do 20 cm paca 6 mm i 2,5–3 kg/m², do 40 cm 8 mm i 3,5–4, do 60 cm 10–12 mm i 5–6, powyżej 12 mm i 7–8; duży format na podłodze metodą kombinowaną (klej na podłoże i na płytkę) zwiększa zużycie o około 1,5 kg/m². Wartości orientacyjne: użytkownik wpisuje zużycie z worka konkretnego kleju *(moja decyzja)*. Ceny kleju i fugi poza zakresem.
+Pola (osobno dla ścian i podłogi): grubość płytki (mm, domyślnie 7 — *decyzja użytkownika*), zużycie kleju (kg/m², domyślnie 5 na ścianach i 6,5 na podłodze), worek kleju (kg, domyślnie 25), opakowanie fugi (kg, domyślnie 2), cena worka kleju (zł, domyślnie 70) i cena opakowania fugi (zł, domyślnie 35) — ceny przykładowe, *moja decyzja*. Pod polami podpowiedź zależna od dłuższego boku płytki: do 20 cm paca 6 mm i 2,5–3 kg/m², do 40 cm 8 mm i 3,5–4, do 60 cm 10–12 mm i 5–6, powyżej 12 mm i 7–8; duży format na podłodze metodą kombinowaną (klej na podłoże i na płytkę) zwiększa zużycie o około 1,5 kg/m². Wartości orientacyjne: użytkownik wpisuje zużycie z worka konkretnego kleju *(moja decyzja)*.
 ## 8. Wizualizacja (cel dodatkowy)
 
 ### 8.1 Rzuty (SVG)
@@ -252,7 +252,8 @@ Testy silnika na przypadkach, które da się policzyć ręcznie, m.in.:
 - karo i jodełka na prostokącie → suma pól kawałków = pole powierzchni (± tolerancja), liczba sztuk ≥ z metody z powierzchni bez zapasu;
 - metoda z powierzchni → zgodna ze wzorem;
 - walidacja: otwór poza ścianą, nachodzące otwory.
-- klej i fuga: ściany 19,89 m² netto, klej 5 kg/m² → 109,4 kg (z 10 % zapasu), 5 worków po 25 kg; fuga dla płytki 59,8 × 59,8 × 0,9 cm, spoina 2 mm → 0,096 kg/m², 2,1 kg z zapasem;
+- klej i fuga: ściany 19,89 m² netto, klej 5 kg/m² → 109,4 kg (z 10 % zapasu), 5 worków po 25 kg = 350 zł przy 70 zł/worek; fuga dla płytki 59,8 × 59,8 × 0,7 cm, spoina 2 mm → 0,075 kg/m², 1,6 kg z zapasem, 1 opakowanie 2 kg;
+- zgodność z zewnętrznym kalkulatorem: 24,78 m², płytka 60 × 60 × 0,8 cm, spoina 2 mm → fuga 2,1 kg (ten sam wzór, bez zapasu); klej 3,5 kg/m² → 87 kg (bez zapasu); 4 szt. w paczce 1,43 m², 73 szt. → 19 paczek;
 
 ## 13. Zostawione builderowi
 - Dokładna konstrukcja geometrii jodełki i karo (byle była zgodna z opisem i testami).

@@ -385,10 +385,12 @@
       <div class="chem">
         <label class="toggle"><input type="checkbox" id="chem-on" checked> Licz klej i fugę</label>
         <div class="grid2" id="chem-fields">
-          <label class="f">Grubość płytki<span class="in"><input id="thick" value="9" inputmode="decimal"><span class="u">mm</span></span></label>
+          <label class="f">Grubość płytki<span class="in"><input id="thick" value="7" inputmode="decimal"><span class="u">mm</span></span></label>
           <label class="f">Zużycie kleju<span class="in"><input id="glue" value="5" inputmode="decimal"><span class="u">kg/m²</span></span></label>
           <label class="f">Worek kleju<span class="in"><input id="glue-bag" value="25" inputmode="decimal"><span class="u">kg</span></span></label>
+          <label class="f">Cena worka<span class="in"><input id="glue-price" value="70" inputmode="decimal"><span class="u">zł</span></span></label>
           <label class="f">Opakowanie fugi<span class="in"><input id="grout-pack" value="2" inputmode="decimal"><span class="u">kg</span></span></label>
+          <label class="f">Cena opakowania<span class="in"><input id="grout-price" value="35" inputmode="decimal"><span class="u">zł</span></span></label>
         </div>
         <p class="hint" id="chem-hint"></p>
       </div>
@@ -447,7 +449,7 @@
         </div>
         <dl class="facts">
           <dt>Do kupienia</dt><dd data-r="m2"></dd>
-          <dt class="cost">Koszt</dt><dd class="cost" data-r="cost"></dd>
+          <dt class="cost">Koszt płytek</dt><dd class="cost" data-r="cost"></dd>
           <dt data-chem>Klej</dt><dd data-chem data-r="glue"></dd>
           <dt data-chem>Fuga</dt><dd data-chem data-r="grout"></dd>
           <dt>Powierzchnia netto</dt><dd>26,84 m²</dd>
@@ -467,7 +469,7 @@
         </div>
         <dl class="facts">
           <dt>Do kupienia</dt><dd data-r="m2"></dd>
-          <dt class="cost">Koszt</dt><dd class="cost" data-r="cost"></dd>
+          <dt class="cost">Koszt płytek</dt><dd class="cost" data-r="cost"></dd>
           <dt data-chem>Klej</dt><dd data-chem data-r="glue"></dd>
           <dt data-chem>Fuga</dt><dd data-chem data-r="grout"></dd>
           <dt>Powierzchnia netto</dt><dd>7,00 m²</dd>
@@ -891,8 +893,8 @@ function render() {
 /* Purchase and cost. Piece counts are still mock values; packages, m² and cost follow from them.
    You buy whole packages, so cost = packages × pieces per package × tile area × price per m². */
 const BUY = {
-  wall:  { pcs: 172, perPack: 8, price: 120, thick: 9, glue: 5,   bag: 25, pack: 2 },
-  floor: { pcs: 49,  perPack: 8, price: 120, thick: 9, glue: 6.5, bag: 25, pack: 2 },
+  wall:  { pcs: 172, perPack: 8, price: 120, thick: 7, glue: 5,   bag: 25, pack: 2, bagPrice: 70, packPrice: 35 },
+  floor: { pcs: 49,  perPack: 8, price: 120, thick: 7, glue: 6.5, bag: 25, pack: 2, bagPrice: 70, packPrice: 35 },
 };
 let surf = "wall", chemOn = true;
 /* Adhesive and grout use the real net areas (same as the Lista view), plus 10 % margin.
@@ -906,9 +908,12 @@ function chem(k, b, netCm2) {
   const glueKg = net * b.glue * CHEM_MARGIN;
   const groutKg = net * (A + B) / (A * B) * b.thick * D * GROUT_DENSITY * CHEM_MARGIN;
   const bags = Math.ceil(glueKg / b.bag), packs = Math.ceil(groutKg / b.pack);
+  const glueCost = bags * b.bagPrice, groutCost = packs * b.packPrice;
+  const withCost = cost => cost > 0 ? `, ${zl(cost)}` : "";
   return {
-    glue: `${bags} ${plN(bags, "worek", "worki", "worków")} (${kgFmt(glueKg)})`,
-    grout: `${packs} ${plN(packs, "opakowanie", "opakowania", "opakowań")} (${kgFmt(groutKg)})`,
+    glue: `${bags} ${plN(bags, "worek", "worki", "worków")} (${kgFmt(glueKg)})${withCost(glueCost)}`,
+    grout: `${packs} ${plN(packs, "opakowanie", "opakowania", "opakowań")} (${kgFmt(groutKg)})${withCost(groutCost)}`,
+    glueCost, groutCost,
   };
 }
 /* Suggested adhesive consumption by the tile's longer side: bigger tiles need a deeper notched trowel. */
@@ -922,8 +927,8 @@ const zl = v => v.toLocaleString("pl-PL", { maximumFractionDigits: 0 }) + " zł"
 const m2fmt = v => v.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " m²";
 const num = v => parseFloat(String(v).replace(",", "."));
 function renderCost() {
-  let total = 0;
-  const parts = [];
+  /* Totals by material: tiles, adhesive, grout (each summed over walls and floor). */
+  const sum = { tiles: 0, glue: 0, grout: 0 };
   const { wallsSum, floor } = surfaceRows();
   const netOf = { wall: wallsSum, floor };
   for (const [k, b] of Object.entries(BUY)) {
@@ -933,6 +938,7 @@ function renderCost() {
       const c = chem(k, b, netOf[k]);
       card.querySelector('[data-r="glue"]').textContent = c.glue;
       card.querySelector('[data-r="grout"]').textContent = c.grout;
+      sum.glue += c.glueCost; sum.grout += c.groutCost;
     }
     const packs = Math.ceil(b.pcs / b.perPack);
     const m2 = packs * b.perPack * S.tile.w * S.tile.h / 1e4;
@@ -940,11 +946,14 @@ function renderCost() {
     card.querySelector('[data-r="pk"]').textContent = `${packs} ${plN(packs, "paczka", "paczki", "paczek")}`;
     card.querySelector('[data-r="m2"]').textContent = m2fmt(m2);
     card.querySelector('[data-r="cost"]').textContent = b.price > 0 ? zl(cost) : "podaj cenę";
-    if (b.price > 0) { total += cost; parts.push(`${k === "wall" ? "ściany" : "podłoga"} ${zl(cost)}`); }
+    if (b.price > 0) sum.tiles += cost;
   }
-  $("total").innerHTML = total > 0 ? `<span>Płytki razem (${parts.join(" + ")})</span><b>${zl(total)}</b>` : "";
+  const label = { tiles: "płytki", glue: "klej", grout: "fuga" };
+  const parts = Object.entries(sum).filter(([, v]) => v > 0).map(([key, v]) => `${label[key]} ${zl(v)}`);
+  const total = sum.tiles + sum.glue + sum.grout;
+  $("total").innerHTML = total > 0 ? `<span>Razem (${parts.join(" + ")})</span><b>${zl(total)}</b>` : "";
 }
-const CHEM_INPUTS = { thick: "thick", glue: "glue", bag: "glue-bag", pack: "grout-pack" };
+const CHEM_INPUTS = { thick: "thick", glue: "glue", bag: "glue-bag", pack: "grout-pack", bagPrice: "glue-price", packPrice: "grout-price" };
 const plStr = v => String(v).replace(".", ",");
 function fillBuyForm() {
   const b = BUY[surf];
@@ -953,7 +962,8 @@ function fillBuyForm() {
   $("chem-hint").textContent = glueHint();
 }
 for (const [key, id] of Object.entries(CHEM_INPUTS)) $(id).addEventListener("input", e => {
-  const v = num(e.target.value); if (v > 0) { BUY[surf][key] = v; renderCost(); }
+  const v = num(e.target.value), isPrice = key.endsWith("Price");
+  if (v > 0 || (isPrice && !(v < 0))) { BUY[surf][key] = v > 0 ? v : 0; renderCost(); }
 });
 $("chem-on").addEventListener("change", e => {
   chemOn = e.target.checked;

@@ -20,7 +20,7 @@ export function planOrigins(box: Box, t: TileSettings, surface: Surface, ctx: Pl
   const wall = surface === "wall";
   const o = {
     x: axisOrigin(box.minX, box.w, w, g, t.start),
-    y: wall ? box.minY : axisOrigin(box.minY, box.h, h, g, t.start),
+    y: wall ? (t.startV === "top" ? box.maxY - h : box.minY) : axisOrigin(box.minY, box.h, h, g, t.start),
   };
   const claimed = { x: false, y: wall };
   const applied: RuleId[] = [];

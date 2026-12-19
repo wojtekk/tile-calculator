@@ -206,6 +206,26 @@ describe("schema cutMargin", () => {
   });
 });
 
+describe("schema startV", () => {
+  const load = (mut: (p: any) => void) => {
+    const doc = JSON.parse(exportJson(start()));
+    mut(doc.project);
+    return parseProject(doc.project);
+  };
+  it("brak pola → wczytane, bez wartości", () => {
+    const p = load(p => { delete p.wallTiles.startV; });
+    expect(p).not.toBeNull();
+    expect(p?.wallTiles.startV).toBeUndefined();
+  });
+  it("zachowuje top i floor", () => {
+    expect(load(p => { p.wallTiles.startV = "top"; })?.wallTiles.startV).toBe("top");
+    expect(load(p => { p.wallTiles.startV = "floor"; })?.wallTiles.startV).toBe("floor");
+  });
+  it("odrzuca wartość spoza listy", () => {
+    expect(load(p => { p.wallTiles.startV = "bottom"; })).toBeNull();
+  });
+});
+
 describe("schema photo", () => {
   const withPhoto = (photo: unknown) => {
     const doc = JSON.parse(exportJson(start()));

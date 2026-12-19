@@ -16,7 +16,7 @@ export type Surface = "wall" | "floor";
 export interface Chem { on: boolean; thickness: number; gluePerM2: number; bagKg: number; packKg: number;
   bagPrice: number | null; packPrice: number | null }
 export interface Look { tileColor: string; groutColor: string; photo: string | null }
-export interface TileSettings { a: number; b: number; grout: number; pattern: Pattern; start: "center" | "corner";
+export interface TileSettings { a: number; b: number; grout: number; pattern: Pattern; start: "center" | "corner"; startV?: "floor" | "top";
   rotation: 0 | 90; wastePct: number; breakagePct: number; cutMargin: number; pricePerM2: number | null; perPack: number | null;
   chem: Chem; look: Look }
 export type RuleId = "doorWall" | "noNarrow" | "viewAxis" | "wallsMatchFloor";

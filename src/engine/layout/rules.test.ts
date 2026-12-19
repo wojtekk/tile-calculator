@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Box } from "../geom";
-import type { RuleState, TileSettings } from "../types";
+import type { MultiPoly, RuleState, TileSettings } from "../types";
 import { defaultTiles } from "../defaults";
-import { tileDims } from "./index";
+import { layoutPlan, tileDims } from "./index";
 import { NO_RULES, planOrigins, type EntryDoor, type FloorGrid, type PlanCtx, type WallLink } from "./rules";
 import { axisOrigin, narrowestPiece } from "./start";
 
@@ -274,5 +274,41 @@ describe("wallsMatchFloor", () => {
       const both = planOrigins(b, t, "wall", wctx(f, l, rules("noNarrow", "wallsMatchFloor")));
       if (nn.applied.includes("noNarrow")) expect(both).toEqual(nn);
     }
+  });
+});
+
+describe("startV top", () => {
+  const b = box(0, 0, 250, 310);
+  it("wall: grid starts so the top edge sits on maxY, x and rules untouched", () => {
+    const t = tile({ startV: "top" }), { h } = tileDims(t);
+    const base = planOrigins(b, tile(), "wall", NO_RULES);
+    const p = planOrigins(b, t, "wall", NO_RULES);
+    expect(p.y0).toBeCloseTo(310 - h, 9);
+    expect(p.x0).toBe(base.x0);
+    expect(p.applied).toEqual([]);
+  });
+  it("wall: floor value and missing field both start at minY", () => {
+    expect(planOrigins(b, tile({ startV: "floor" }), "wall", NO_RULES).y0).toBe(0);
+    expect(planOrigins(b, tile(), "wall", NO_RULES).y0).toBe(0);
+  });
+  it("wall with its own height: top is that wall's maxY", () => {
+    const t = tile({ startV: "top" }), { h } = tileDims(t);
+    expect(planOrigins(box(0, 40, 250, 150), t, "wall", NO_RULES).y0).toBeCloseTo(190 - h, 9);
+  });
+  it("wall lower than one tile: negative y0, no throw", () => {
+    const t = tile({ startV: "top" }), { h } = tileDims(t);
+    expect(planOrigins(box(0, 0, 250, 20), t, "wall", NO_RULES).y0).toBeCloseTo(20 - h, 9);
+  });
+  it("floor ignores startV", () => {
+    expect(planOrigins(b, tile({ startV: "top" }), "floor", NO_RULES)).toEqual(planOrigins(b, tile(), "floor", NO_RULES));
+  });
+  it("layoutPlan: top row whole at maxY, bottom row cut", () => {
+    const region = [[[[0, 0], [250, 0], [250, 310], [0, 310], [0, 0]]]] as MultiPoly;
+    const ys = (tt: TileSettings) => layoutPlan(region, tt, "wall").tiles.flatMap(p => p[0].map(pt => pt[1]));
+    const top = ys(tile({ startV: "top" })), floor = ys(tile());
+    expect(Math.max(...top)).toBeCloseTo(310, 9);
+    expect(Math.min(...top)).toBeLessThan(0);
+    expect(Math.min(...floor)).toBeCloseTo(0, 9);
+    expect(Math.max(...floor)).toBeGreaterThan(310);
   });
 });

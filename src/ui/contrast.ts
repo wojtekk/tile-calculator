@@ -29,7 +29,8 @@ function ratio(a: number, b: number): number {
 
 /** Styl paska w kolorze płytek: tekst biały albo czarny, zależnie od wyższego kontrastu WCAG. */
 export function bandStyle(tileColor: string): BandStyle {
-  if (!HEX.test(tileColor)) return { background: tileColor, color: "#111" };
+  // Zapis spoza #rrggbb (np. ręcznie edytowany plik) nie trafia do CSS: jasne tło zastępcze gwarantuje czytelny tekst.
+  if (!HEX.test(tileColor)) return { background: "#fff", color: "#111" };
   const l = luminance(tileColor);
   const white = ratio(l, 1);
   const ink = ratio(l, INK_LUMINANCE);

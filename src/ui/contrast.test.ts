@@ -22,9 +22,10 @@ describe("bandStyle", () => {
     expect(s.textShadow).toBeDefined();
   });
 
-  it.each(["", "red", "#12"])("niepoprawny zapis %j nie rzuca i daje czarny tekst", (input) => {
+  it.each(["", "red", "#12", "#000", "black", "rgb(20,20,20)", "url(https://example.com/x.png)"])(
+    "zapis spoza #rrggbb %j nie rzuca i daje czarny tekst na jasnym tle zastępczym", (input) => {
     const s = bandStyle(input);
-    expect(s.background).toBe(input);
+    expect(s.background).toBe("#fff");
     expect(s.color).toBe("#111");
     expect(s.textShadow).toBeUndefined();
   });

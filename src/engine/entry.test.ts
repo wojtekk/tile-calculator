@@ -29,6 +29,30 @@ describe("entryDoor", () => {
       expect(inside(p, ...pt(-s))).toBe(false);
     }
   });
+  // Door 50 wide, 30 cm from the nearest wall edge: centre is 55 cm from that edge, so mirroring is detectable.
+  // Expected values are worked out by hand from the outline (y flipped to floor coordinates, y up).
+  type Case = [ShapeKind, Rotation, string, "x" | "y", number, boolean, number, number];
+  const cases: Case[] = [
+    // kind, rotation, wall, axis, line, interiorPositive, centre from left wall, centre from right wall
+    ["rect", 0, "A", "y", 260, false, 55, 265],
+    ["rect", 0, "B", "x", 320, false, 205, 55],
+    ["rect", 90, "A", "x", 260, false, 265, 55],
+    ["rect", 90, "B", "y", 0, true, 205, 55],
+    ["L", 0, "B", "x", 178, false, 228, 182],
+    ["L", 0, "D", "x", 148, false, 72, 55],
+  ];
+  it.each(cases)("centre and line, door from the left or right wall (%s %i wall %s)", (kind, rotation, wall, axis, line, ip, fromLeft, fromRight) => {
+    const [left, right] = neighbours(project(kind, rotation).shape, wall);
+    for (const [from, centre] of [[left, fromLeft], [right, fromRight]] as const) {
+      const p = project(kind, rotation);
+      p.walls[wall].openings.push({ ...newOpening("door", from), width: 50, offset: 30 });
+      const e = entryDoor(p)!;
+      expect(e.axis).toBe(axis);
+      expect(e.interiorPositive).toBe(ip);
+      expect(e.line).toBeCloseTo(line, 9);
+      expect(e.centre).toBeCloseTo(centre, 9);
+    }
+  });
   it("works for the default L project", () => {
     const e = entryDoor(defaultProject())!;
     expect(e).not.toBeNull();

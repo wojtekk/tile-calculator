@@ -36,6 +36,14 @@ export function planOrigins(box: Box, t: TileSettings, surface: Surface, ctx: Pl
       o[e.axis] = e.interiorPositive ? e.line : e.line - size[e.axis];
       claimed[e.axis] = true;
       applied.push("doorWall");
+    } else if (r.id === "viewAxis") {
+      const e = ctx.entry;
+      if (wall || !e) continue;
+      const a = e.axis === "x" ? "y" : "x";
+      if (claimed[a]) continue;
+      o[a] = e.centre - size[a] / 2;
+      claimed[a] = true;
+      applied.push("viewAxis");
     } else if (r.id === "noNarrow") {
       let changed = false;
       for (const a of ["x", "y"] as const) {

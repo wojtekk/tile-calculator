@@ -138,3 +138,53 @@ describe("rule order", () => {
     expect(nFirst.applied).not.toContain("doorWall");
   });
 });
+
+describe("viewAxis", () => {
+  const b = box(10, 20, 250, 310);
+  const t = tile({ a: 59.8, b: 30 });
+  const { w, h } = tileDims(t);
+  it("centres a tile on the door centre along the other axis", () => {
+    const base = planOrigins(b, t, "floor", NO_RULES);
+    const ex: EntryDoor = { axis: "x", line: 77.3, interiorPositive: true, centre: 141.7 };
+    const px = planOrigins(b, t, "floor", ctx(rules("viewAxis"), ex));
+    expect(px.y0 + h / 2).toBeCloseTo(141.7, 9);
+    expect(px.x0).toBe(base.x0);
+    expect(px.applied).toEqual(["viewAxis"]);
+    const ey: EntryDoor = { axis: "y", line: 123.4, interiorPositive: false, centre: 99.2 };
+    const py = planOrigins(b, t, "floor", ctx(rules("viewAxis"), ey));
+    expect(py.x0 + w / 2).toBeCloseTo(99.2, 9);
+    expect(py.y0).toBe(base.y0);
+    expect(py.applied).toEqual(["viewAxis"]);
+  });
+  it("with doorWall decides both axes", () => {
+    const e: EntryDoor = { axis: "x", line: 77.3, interiorPositive: true, centre: 141.7 };
+    const p = planOrigins(b, t, "floor", ctx(rules("doorWall", "viewAxis"), e));
+    expect(p.x0).toBeCloseTo(77.3, 9);
+    expect(p.y0 + h / 2).toBeCloseTo(141.7, 9);
+    expect(p.applied).toEqual(["doorWall", "viewAxis"]);
+  });
+  it("is reported even when the value equals the baseline", () => {
+    const base = planOrigins(b, t, "floor", NO_RULES);
+    const e: EntryDoor = { axis: "x", line: 0, interiorPositive: true, centre: base.y0 + h / 2 };
+    const p = planOrigins(b, t, "floor", ctx(rules("viewAxis"), e));
+    expect(p.y0).toBeCloseTo(base.y0, 9);
+    expect(p.applied).toEqual(["viewAxis"]);
+  });
+  it("claims its axis: a later noNarrow leaves it alone even when narrow", () => {
+    const tt = tile({ start: "corner" });
+    const { w: tw, h: th, g } = tileDims(tt);
+    // x is whole tiles (noNarrow has nothing to do there); the centre leaves a sliver on y.
+    const bb = box(0, 0, 4 * (tw + g) - g, 310);
+    const centre = [...Array(400).keys()].map(i => 50 + i * 0.5)
+      .find(c => narrowestPiece(0, 310, th, g, c - th / 2) < th / 3 - 1e-9)!;
+    const e: EntryDoor = { axis: "x", line: 0, interiorPositive: true, centre };
+    const p = planOrigins(bb, tt, "floor", ctx(rules("viewAxis", "noNarrow"), e));
+    expect(p.y0 + th / 2).toBeCloseTo(centre, 9);
+    expect(p.applied).toEqual(["viewAxis"]);
+  });
+  it("without entry, or on a wall, changes nothing", () => {
+    expect(planOrigins(b, t, "floor", ctx(rules("viewAxis")))).toEqual(planOrigins(b, t, "floor", NO_RULES));
+    const e: EntryDoor = { axis: "x", line: 77.3, interiorPositive: true, centre: 141.7 };
+    expect(planOrigins(b, t, "wall", ctx(rules("viewAxis"), e))).toEqual(planOrigins(b, t, "wall", NO_RULES));
+  });
+});

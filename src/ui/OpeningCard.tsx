@@ -44,7 +44,7 @@ export function OpeningCard({ opening: o, neighbours, issues, onChange, onRemove
           <label className="f">Od podłogi
             <NumberField value={o.sill} unit="cm" onChange={num("sill")} /></label>
         )}
-        <label className="f" title="Głębokość ościeża">Ościeże
+        <label className="f" title="Głębokość wnęki (ościeża): o ile okno, drzwi lub strefa są cofnięte względem ściany">Głębokość
           <NumberField value={o.revealDepth} unit="cm" onChange={num("revealDepth")} /></label>
       </div>
       {!door && <p className="suggest">Górna krawędź{zone ? "" : " okna"}: {formatNumber(round1(o.sill + o.height))} cm.</p>}

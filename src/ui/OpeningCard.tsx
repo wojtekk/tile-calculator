@@ -49,7 +49,7 @@ export function OpeningCard({ opening: o, neighbours, issues, onChange, onRemove
       </div>
       {!door && <p className="suggest">Górna krawędź{zone ? "" : " okna"}: {formatNumber(round1(o.sill + o.height))} cm.</p>}
       <label className="toggle" style={{ margin: "8px 0 0" }}>
-        <input type="checkbox" checked={o.tiledReveal} disabled={zoneTiled || !(o.revealDepth > 0)}
+        <input type="checkbox" checked={zoneTiled || o.tiledReveal} disabled={zoneTiled || !(o.revealDepth > 0)}
           onChange={e => onChange({ tiledReveal: e.target.checked })} /> Płytki na ościeżu
       </label>
       {issues.map(i => <p key={i.message} className="warn">{i.message}</p>)}

@@ -30,6 +30,7 @@ describe("strefa w interfejsie", () => {
   it("strefa z płytkami: przełącznik ościeża nieaktywny nawet przy głębokości > 0", () => {
     const html = card({ ...newOpening("zone", "A"), revealDepth: 10 });
     expect(html).toMatch(/<input type="checkbox"[^>]*disabled=""[^>]*\/> Płytki na ościeżu/);
+    expect(html).toMatch(/<input type="checkbox"[^>]*checked=""[^>]*\/> Płytki na ościeżu/);
   });
 
   it("strefa bez płytek z głębokością > 0: przełącznik ościeża aktywny", () => {

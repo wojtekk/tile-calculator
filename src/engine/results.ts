@@ -38,7 +38,7 @@ export function computeLayout(p: Project): Layout {
   const walls: Record<WallId, SurfaceLayout> = {};
   if (blocking(issues, "wall").length === 0) {
     for (const w of report.walls) {
-      if (w.tiled && w.tileHeight > 0 && w.length > 0) walls[w.id] = surfaceLayout(wallRegion(w), p.wallTiles, "wall");
+      if (w.hasTiles && w.length > 0 && (w.tileHeight > 0 || !w.tiled)) walls[w.id] = surfaceLayout(wallRegion(w), p.wallTiles, "wall");
     }
   }
   const floor = blocking(issues, "floor").length === 0 ? surfaceLayout(floorRegion(p.shape), p.floorTiles, "floor") : null;
@@ -66,7 +66,7 @@ export function computeResults(p: Project, layout: Layout): Results {
   const floorIssues = blocking(layout.issues, "floor");
   let walls: SurfaceResult = { ok: false, issues: wallIssues };
   if (wallIssues.length === 0) {
-    const tiled = layout.report.walls.filter(w => w.tiled);
+    const tiled = layout.report.walls.filter(w => w.hasTiles);
     const reveal = tiled.reduce((s, w) => s + revealTiles(w.strips, p.wallTiles.a, p.wallTiles.b, p.wallTiles.grout), 0);
     walls = surfaceResult(layout.report.wallsNet, Object.values(layout.walls), reveal, p.wallTiles);
   }

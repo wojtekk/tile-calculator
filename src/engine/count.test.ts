@@ -12,7 +12,7 @@ const door = (x: number, width: number, height: number): OpeningCut =>
   ({ openingId: "d", type: "door", x, sill: 0, width, height, area: width * height });
 
 const wall = (length: number, tileHeight: number, cuts: OpeningCut[] = []): WallSurface =>
-  ({ id: "A", length, tiled: true, tileHeight, gross: length * tileHeight, cuts, strips: [], revealArea: 0, net: 0 });
+  ({ id: "A", length, tiled: true, tileHeight, gross: length * tileHeight, cuts, zones: [], hasTiles: true, strips: [], revealArea: 0, net: 0 });
 
 const t = (a: number, b: number, grout: number, start: "center" | "corner" = "corner"): TileSettings =>
   ({ ...defaultTiles("wall"), a, b, grout, start });

@@ -31,8 +31,10 @@ export function area(g: Poly | MultiPoly): number {
 
 export const intersect = (a: MultiPoly | Poly, b: Poly): MultiPoly => polygonClipping.intersection(a, b);
 
-export const subtract = (a: Poly, holes: Poly[]): MultiPoly =>
-  holes.length ? polygonClipping.difference(a, ...holes) : [a];
+export const union = (a: MultiPoly, b: MultiPoly): MultiPoly => polygonClipping.union(a, b);
+
+export const subtract = (a: Poly | MultiPoly, holes: Poly[]): MultiPoly =>
+  holes.length ? polygonClipping.difference(a, ...holes) : toMulti(a);
 
 export function bbox(g: Poly | MultiPoly): Box {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;

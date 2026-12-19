@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { areaMethod } from "./areaMethod";
 import { defaultProject } from "./defaults";
+import { newOpening } from "./openings";
 import { computeLayout, computeResults } from "./results";
 
 describe("computeResults", () => {
@@ -113,5 +114,31 @@ describe("computeResults", () => {
     const ms = performance.now() - t0;
     expect(res.walls.ok && res.floor.ok).toBe(true);
     expect(ms).toBeLessThan(1500);
+  });
+
+  test("ściana bez płytek ze strefą z płytkami ma layout i wchodzi do wyników", () => {
+    const q = defaultProject();
+    for (const w of Object.values(q.walls)) { w.tiled = false; w.openings = []; }
+    const z = newOpening("zone", "A");
+    q.walls.A.openings = [z];
+    const lay = computeLayout(q);
+    expect(lay.walls.A).toBeDefined();
+    expect(lay.walls.B).toBeUndefined();
+    const res = computeResults(q, lay);
+    if (!res.walls.ok) throw new Error("walls not ok");
+    expect(res.walls.netCm2).toBe(90 * 200);
+    expect(res.walls.layoutTotal).toBeGreaterThan(0);
+  });
+
+  test("strefa z głębokością dodaje płytki ościeża", () => {
+    const q = defaultProject();
+    for (const w of Object.values(q.walls)) { w.tiled = false; w.openings = []; }
+    q.walls.A.openings = [newOpening("zone", "A")];
+    const base = computeResults(q, computeLayout(q));
+    q.walls.A.openings[0].revealDepth = 10;
+    const deep = computeResults(q, computeLayout(q));
+    if (!base.walls.ok || !deep.walls.ok) throw new Error("walls not ok");
+    expect(base.walls.revealTiles).toBe(0);
+    expect(deep.walls.revealTiles).toBeGreaterThan(0);
   });
 });

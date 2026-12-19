@@ -2,7 +2,8 @@ import { memo } from "react";
 import type { WallSurface } from "../engine/areas";
 import type { SurfaceLayout } from "../engine/results";
 import type { Look } from "../engine/types";
-import { CUT, COBALT, INK, NARROW, OPENING_FILL, PENCIL, VIEW_H, VIEW_W, cm, fitFrame, polyPath } from "./svg";
+import { PieceLayers } from "./PieceLayers";
+import { COBALT, INK, OPENING_FILL, PENCIL, VIEW_H, VIEW_W, cm, fitFrame } from "./svg";
 
 interface Props { wall: WallSurface; layout: SurfaceLayout | undefined; roomHeight: number; look: Look; wallColor: string }
 
@@ -34,24 +35,13 @@ export const WallElevation = memo(function WallElevation({ wall, layout, roomHei
     );
   }
 
-  const narrow = new Set(layout.narrow.map(p => p.poly));
   return (
     <>
       {caption}
       <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} role="img" aria-label={`Ściana ${wall.id}`}>
         {backdrop}
         <rect x={X(0)} y={Y(tH)} width={wall.length * sc} height={tH * sc} fill={look.groutColor} />
-        <g>
-          {layout.pieces.map((p, i) => (
-            <path key={i} data-piece={p.whole ? "whole" : "cut"} d={polyPath(f, p.poly)} fillRule="evenodd"
-              fill={p.whole ? look.tileColor : CUT} />
-          ))}
-        </g>
-        <g fill="none" stroke={NARROW} strokeWidth={2}>
-          {layout.pieces.filter(p => narrow.has(p.poly)).map((p, i) => (
-            <path key={i} data-narrow d={polyPath(f, p.poly)} fillRule="evenodd" />
-          ))}
-        </g>
+        <PieceLayers layout={layout} frame={f} tileColor={look.tileColor} />
         {wall.cuts.map(c => (
           <g key={c.openingId}>
             <rect x={X(c.x)} y={Y(c.sill + c.height)} width={c.width * sc} height={c.height * sc} fill={OPENING_FILL} stroke={INK} strokeWidth={1.5} />

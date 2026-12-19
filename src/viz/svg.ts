@@ -39,3 +39,16 @@ export const cm = (v: number): string => String(round1(v)).replace(".", ",");
 export function edgeLabel(a: Pt, b: Pt, out: Pt, gap: number): Pt {
   return [(a[0] + b[0]) / 2 + out[0] * gap, (a[1] + b[1]) / 2 + out[1] * gap];
 }
+
+export interface MergedPieces { d: string; count: number }
+
+/** One path string per class: all whole pieces together and all cut pieces together (pieces do not overlap, so evenodd is safe). */
+export function mergePieces(f: Frame, pieces: { poly: Poly; whole: boolean }[]): { whole: MergedPieces; cut: MergedPieces } {
+  const out = { whole: { d: "", count: 0 }, cut: { d: "", count: 0 } };
+  for (const p of pieces) {
+    const m = p.whole ? out.whole : out.cut;
+    m.d += polyPath(f, p.poly);
+    m.count++;
+  }
+  return out;
+}

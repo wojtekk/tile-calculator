@@ -2,7 +2,8 @@ import { memo } from "react";
 import { bboxOf, outline, wallSegments } from "../engine/shape";
 import type { SurfaceLayout } from "../engine/results";
 import type { Look, Shape } from "../engine/types";
-import { CUT, INK, NARROW, PENCIL, VIEW_H, VIEW_W, edgeLabel, fitFrame, polyPath } from "./svg";
+import { PieceLayers } from "./PieceLayers";
+import { INK, PENCIL, VIEW_H, VIEW_W, edgeLabel, fitFrame } from "./svg";
 
 interface Props { shape: Shape; layout: SurfaceLayout | null; look: Look }
 
@@ -15,7 +16,6 @@ export const FloorPlan = memo(function FloorPlan({ shape, layout, look }: Props)
   const f = fitFrame(box.w, box.h, { l: 70, r: 70, t: 40, b: 70 });
   const P = ([x, y]: [number, number]): [number, number] => [f.X(x), f.Y(box.h - y)];
   const pts = ring.map(q => P(q).join(",")).join(" ");
-  const narrow = new Set(layout?.narrow.map(p => p.poly));
   return (
     <>
       <div className="caption"><b>Podłoga</b> · rzut z góry</div>
@@ -23,17 +23,7 @@ export const FloorPlan = memo(function FloorPlan({ shape, layout, look }: Props)
         {layout ? (
           <>
             <polygon points={pts} fill={look.groutColor} />
-            <g>
-              {layout.pieces.map((p, i) => (
-                <path key={i} data-piece={p.whole ? "whole" : "cut"} d={polyPath(f, p.poly)} fillRule="evenodd"
-                  fill={p.whole ? look.tileColor : CUT} />
-              ))}
-            </g>
-            <g fill="none" stroke={NARROW} strokeWidth={2}>
-              {layout.pieces.filter(p => narrow.has(p.poly)).map((p, i) => (
-                <path key={i} data-narrow d={polyPath(f, p.poly)} fillRule="evenodd" />
-              ))}
-            </g>
+            <PieceLayers layout={layout} frame={f} tileColor={look.tileColor} />
           </>
         ) : (
           <>

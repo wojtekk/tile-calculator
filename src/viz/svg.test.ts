@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cm, edgeLabel, fitFrame, polyPath } from "./svg";
+import { cm, edgeLabel, fitFrame, mergePieces, polyPath } from "./svg";
 
 const pad = { l: 10, r: 10, t: 10, b: 10 };
 
@@ -38,5 +38,19 @@ describe("labels", () => {
   });
   it("offsets the label outward from the edge midpoint", () => {
     expect(edgeLabel([0, 0], [100, 0], [0, -1], 16)).toEqual([50, -16]);
+  });
+});
+
+describe("mergePieces", () => {
+  const f = fitFrame(10, 10, { l: 0, r: 0, t: 0, b: 0 }, 10, 10);
+  const sq = (x: number): [number, number][][] => [[[x, 0], [x + 2, 0], [x + 2, 2], [x, 2]]];
+  it("concatenates paths per class and counts pieces", () => {
+    const r = mergePieces(f, [{ poly: sq(0), whole: true }, { poly: sq(4), whole: true }, { poly: sq(8), whole: false }]);
+    expect(r.whole.count).toBe(2);
+    expect(r.whole.d).toBe(polyPath(f, sq(0)) + polyPath(f, sq(4)));
+    expect(r.cut).toEqual({ d: polyPath(f, sq(8)), count: 1 });
+  });
+  it("returns empty paths for no pieces", () => {
+    expect(mergePieces(f, [])).toEqual({ whole: { d: "", count: 0 }, cut: { d: "", count: 0 } });
   });
 });

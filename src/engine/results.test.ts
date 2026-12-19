@@ -200,6 +200,7 @@ describe("layout rules in computeLayout", () => {
     const a = defaultProject(), b = defaultProject();
     a.entryDoorId = "nope";
     expect(key(a)).toBe(key(b));
+    expect(computeLayout(a).floor!.applied).toContain("doorWall");
     const q = defaultProject();
     q.walls.E.openings = [];
     expect(computeLayout(q).floor!.applied).not.toContain("doorWall");

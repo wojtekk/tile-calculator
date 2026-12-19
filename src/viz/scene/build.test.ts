@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { defaultProject, offRules } from "../../engine/defaults";
+import { tileDims } from "../../engine/layout";
 import { axisOrigin } from "../../engine/layout/start";
 import { newOpening } from "../../engine/openings";
 import { computeLayout } from "../../engine/results";
@@ -112,12 +113,26 @@ describe("reveal grid origin", () => {
     expect(wallA(p).total).toBeGreaterThan(0);
   });
 
-  it("a shifted wall origin changes the reveal tiles", () => {
+  it("reveal tile joints sit on the wall grid lines of the layout origin", () => {
     const p = tiles(project(true, [win]));
     p.layoutRules = offRules();
-    const q = tiles(project(true, [win]));
-    q.layoutRules = { ...offRules(), wall: offRules().wall.map(r => ({ ...r, on: r.id === "noNarrow" })) };
-    const o = (x: Project) => computeLayout(x).walls.A.origin![0];
-    expect(wallA(q).total === wallA(p).total && o(q) !== o(p)).toBe(false);
+    const { w, g } = tileDims(p.wallTiles), pitch = w + g;
+    const origin = computeLayout(p).walls.A.origin![0];
+    const mod = (v: number) => ((v % pitch) + pitch) % pitch;
+    const near = (a: number, b: number) => Math.min(Math.abs(a - b), pitch - Math.abs(a - b)) < 1e-3;
+    // precondition: the grid is shifted away from the old fallback origin 0, so the test cannot pass vacuously
+    for (const base of [0, w]) for (const own of [origin, origin + w]) expect(near(mod(own), mod(base))).toBe(false);
+
+    const room = buildRoom(p, computeLayout(p), null, 0.65);
+    const node = (room.userData.room as RoomData).nodes.find(n => n.id === "A")!;
+    const mesh = node.tiled.children.find((c): c is THREE.Mesh =>
+      c instanceof THREE.Mesh && (c.material as THREE.MeshBasicMaterial).vertexColors === true)!;
+    const pos = mesh.geometry.getAttribute("position");
+    const [ax, az] = node.seg.a, dx = node.seg.b[0] - ax, dz = node.seg.b[1] - az, len = Math.hypot(dx, dz);
+    const us = Array.from({ length: pos.count }, (_, i) => ((pos.getX(i) - ax) * dx + (pos.getZ(i) - az) * dz) / len);
+    const lo = Math.min(...us), hi = Math.max(...us);
+    const inner = us.filter(u => u > lo + 0.5 && u < hi - 0.5);
+    expect(inner.length).toBeGreaterThan(0);
+    for (const u of inner) expect(near(mod(u), mod(origin)) || near(mod(u), mod(origin + w))).toBe(true);
   });
 });

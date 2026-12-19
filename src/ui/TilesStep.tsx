@@ -11,8 +11,9 @@ import { LookFields } from "./LookFields";
 import { NumberField } from "./NumberField";
 import { glueHint, packNote, wasteHint } from "./resultText";
 
-/** Wall tile pitch across the wall differs from the floor pitch on either floor axis. */
+/** The wallsMatchFloor rule is on, the floor is Prosto, and the wall pitch differs from the floor pitch on either axis. */
 function pitchDiffers(p: Project): boolean {
+  if (!p.layoutRules.wall.some(r => r.id === "wallsMatchFloor" && r.on) || p.floorTiles.pattern !== "straight") return false;
   const wl = tileDims(p.wallTiles), fl = tileDims(p.floorTiles);
   const wp = wl.w + wl.g;
   return Math.abs(wp - (fl.w + fl.g)) > 1e-9 || Math.abs(wp - (fl.h + fl.g)) > 1e-9;

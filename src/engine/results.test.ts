@@ -249,7 +249,7 @@ describe("wallsMatchFloor in computeLayout", () => {
     for (const v of lo) expect(offGrid(v - l.floor!.origin![k.axis === "x" ? 0 : 1], f.w + f.g)).toBeLessThan(1e-6);
   });
 
-  test("every wall of the rect room at rotations 0 and 90", () => {
+  test("the rect room walls whose floor axis size equals the wall tile width, at rotations 0 and 90", () => {
     for (const rotation of [0, 90] as const) {
       const q = withRule();
       q.shape = { ...q.shape, kind: "rect", dims: { A: 320, B: 260 }, rotation };

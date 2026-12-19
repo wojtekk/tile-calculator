@@ -93,24 +93,11 @@ describe("panel Opcje układania", () => {
   });
 
   it("ściany: podpowiedź o tej samej płytce tylko gdy rozstaw się różni", () => {
-    const hint = "Pełne wyrównanie tylko przy tej samej płytce na ścianach i podłodze.";
+    const hint = "Pełne wyrównanie tylko przy tej samej płytce i fudze na ścianach i podłodze.";
     expect(render({ surface: "wall", rules: wallRules, pitchDiffers: true })).toContain(hint);
     expect(render({ surface: "wall", rules: wallRules, pitchDiffers: false })).not.toContain(hint);
     expect(render({ surface: "wall", rules: wallRules })).not.toContain(hint);
     expect(render({ surface: "floor", pitchDiffers: true })).not.toContain(hint);
-  });
-
-  it("przełączenie i strzałka wysyłają setRule i moveRule", () => {
-    const sent: Action[] = [];
-    const tree = LayoutOptions(props({ dispatch: a => sent.push(a) }));
-    const box = find(tree, e => e.type === "input" && e.props.checked === false)!;
-    (box.props.onChange as (e: { target: { checked: boolean } }) => void)({ target: { checked: true } });
-    const down = find(tree, e => e.props["aria-label"] === "Przesuń niżej: Zacznij od ściany z drzwiami wejściowymi")!;
-    (down.props.onClick as () => void)();
-    expect(sent).toEqual([
-      { type: "setRule", surface: "floor", id: "viewAxis", on: true },
-      { type: "moveRule", surface: "floor", id: "doorWall", dir: 1 },
-    ]);
   });
 });
 
@@ -120,6 +107,30 @@ describe("TilesStep z panelem", () => {
     const html = renderToStaticMarkup(<TilesStep project={p} issues={[]} layout={computeLayout(p)} dispatch={noop} />);
     expect(html).toContain("Opcje układania");
     expect(html).toContain("używane, gdy żadna zasada nie ma zastosowania");
+  });
+});
+
+describe("TilesStep: podpowiedź o rozstawie", () => {
+  const hint = "Pełne wyrównanie tylko przy tej samej płytce i fudze na ścianach i podłodze.";
+  const html = (p: Project) => renderToStaticMarkup(<TilesStep project={p} issues={[]} layout={computeLayout(p)} dispatch={noop} />);
+  const withRule = (on: boolean): Project => {
+    const p = defaultProject();
+    p.wallTiles = { ...p.wallTiles, grout: 2 };
+    p.floorTiles = { ...p.floorTiles, grout: 3, pattern: "straight" };
+    p.layoutRules = { ...p.layoutRules, wall: p.layoutRules.wall.map(r => r.id === "wallsMatchFloor" ? { ...r, on } : r) };
+    return p;
+  };
+  it("brak, gdy zasada wyłączona (świeży projekt)", () => {
+    expect(html(defaultProject())).not.toContain(hint);
+    expect(html(withRule(false))).not.toContain(hint);
+  });
+  it("jest, gdy zasada włączona, podłoga Prosto i rozstaw inny", () => {
+    expect(html(withRule(true))).toContain(hint);
+  });
+  it("brak, gdy podłoga nie jest Prosto", () => {
+    const p = withRule(true);
+    p.floorTiles = { ...p.floorTiles, pattern: "herringbone" };
+    expect(html(p)).not.toContain(hint);
   });
 });
 

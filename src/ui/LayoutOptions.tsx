@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import type { RuleId, RuleState, Surface } from "../engine/types";
 import type { Action } from "../state/reducer";
 
@@ -30,8 +31,20 @@ interface Props {
 /** Ordered, tickable layout rules for one surface; the order is the priority. */
 export function LayoutOptions({ surface, rules, straight, hasDoor, pitchDiffers, applied, dispatch }: Props) {
   const inEffect = rules.filter(r => applied.includes(r.id));
+  const root = useRef<HTMLDetailsElement>(null);
+  const lastMove = useRef<{ id: RuleId; dir: -1 | 1 } | null>(null);
+  // A moved row is re-keyed and an edge arrow becomes disabled; both drop keyboard focus, so put it back.
+  useLayoutEffect(() => {
+    const m = lastMove.current;
+    if (!m || !root.current) return;
+    lastMove.current = null;
+    const pick = (dir: number) => root.current!.querySelector<HTMLButtonElement>(`button[data-rule="${m.id}"][data-dir="${dir}"]`);
+    const same = pick(m.dir);
+    (same && !same.disabled ? same : pick(-m.dir))?.focus();
+  }, [rules]);
+  const move = (id: RuleId, dir: -1 | 1) => { lastMove.current = { id, dir }; dispatch({ type: "moveRule", surface, id, dir }); };
   return (
-    <details className="layout-options" open>
+    <details className="layout-options" open ref={root}>
       <summary>Opcje układania</summary>
       {!straight && <p className="hint">Dotyczy układu Prosto</p>}
       <ul className="rules">
@@ -39,9 +52,9 @@ export function LayoutOptions({ surface, rules, straight, hasDoor, pitchDiffers,
           <li key={r.id}>
             <span className="arrows">
               <button type="button" disabled={!straight || i === 0} aria-label={`Przesuń wyżej: ${RULE_LABELS[r.id]}`}
-                onClick={() => dispatch({ type: "moveRule", surface, id: r.id, dir: -1 })}>▲</button>
+                data-rule={r.id} data-dir={-1} onClick={() => move(r.id, -1)}>▲</button>
               <button type="button" disabled={!straight || i === rules.length - 1} aria-label={`Przesuń niżej: ${RULE_LABELS[r.id]}`}
-                onClick={() => dispatch({ type: "moveRule", surface, id: r.id, dir: 1 })}>▼</button>
+                data-rule={r.id} data-dir={1} onClick={() => move(r.id, 1)}>▼</button>
             </span>
             <label className="toggle"><input type="checkbox" checked={r.on} disabled={!straight}
               onChange={e => dispatch({ type: "setRule", surface, id: r.id, on: e.target.checked })} /> {RULE_LABELS[r.id]}</label>
@@ -50,7 +63,7 @@ export function LayoutOptions({ surface, rules, straight, hasDoor, pitchDiffers,
       </ul>
       {inEffect.length > 0 && <p className="hint">Zastosowano: {inEffect.map(r => APPLIED_TEXT[r.id]).join(", ")}</p>}
       {surface === "floor" && !hasDoor && <p className="hint">Brak drzwi — zasady o drzwiach pominięte.</p>}
-      {surface === "wall" && pitchDiffers && <p className="hint">Pełne wyrównanie tylko przy tej samej płytce na ścianach i podłodze.</p>}
+      {surface === "wall" && pitchDiffers && <p className="hint">Pełne wyrównanie tylko przy tej samej płytce i fudze na ścianach i podłodze.</p>}
       {surface === "floor" && <p className="hint">Jeśli w korytarzu jest ta sama płytka, ustaw start tak, by fugi przechodziły przez próg.</p>}
     </details>
   );

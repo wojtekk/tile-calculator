@@ -305,4 +305,5 @@ select.from { font: inherit; font-weight: 700; color: var(--cobalt); border: 0; 
 .layout-options .arrows button { font: inherit; font-size: 8px; line-height: 1; padding: 1px 5px; border: 1px solid var(--grout); background: var(--tile); color: var(--pencil); cursor: pointer; }
 .layout-options .arrows button:first-child { border-radius: var(--radius-s) var(--radius-s) 0 0; }
 .layout-options .arrows button:last-child { border-radius: 0 0 var(--radius-s) var(--radius-s); border-top: 0; }
+.layout-options .arrows button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 1px; position: relative; z-index: 1; }
 .layout-options .arrows button:disabled { opacity: 0.35; cursor: default; }

@@ -70,9 +70,9 @@ Położenie drzwi wzdłuż ściany wynika z `offset` i `fromWall`. Nie koliduje 
 ją, więc zasady niżej (np. `noNarrow`) jej nie ruszą.
 
 ### `wallsMatchFloor`
-Pierwsza pionowa fuga ściany pada na najbliższą fugę podłogi przy tej ścianie (po obliczeniu początku podłogi). Pełne
+Fuga ściany najbliższa bazowemu początkowi (środek lub narożnik wg „Start”) pada na fugę podłogi przy tej ścianie (po obliczeniu początku podłogi). Pełne
 wyrównanie wzdłuż całej ściany zachodzi tylko, gdy podziałka płytek ścian i podłogi jest ta sama. Przy innej podziałce
-wyrównana jest tylko pierwsza fuga, a panel mówi to w podpowiedzi pod polem. To najbardziej ryzykowna zasada w wersji 1;
+wyrównana jest tylko ta fuga, a panel mówi to w podpowiedzi pod polem. To najbardziej ryzykowna zasada w wersji 1;
 w planie ma osobne zadanie na końcu, żeby dało się ją odciąć.
 
 ### Podpowiedź (nie zasada)

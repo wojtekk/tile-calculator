@@ -92,9 +92,6 @@ export function TilesFields({ project, issues, layout, surface, dispatch }: Prop
         <label className="f">Obrót
           <span className="in"><select value={t.rotation} onChange={e => setTiles({ rotation: Number(e.target.value) as 0 | 90 })}>
             <option value={0}>pionowo</option><option value={90}>poziomo</option></select></span></label>
-        <label className="f">Szt. w paczce
-          <NumberField value={t.perPack} unit="szt" min={1} allowEmpty invalid={bad("perPack")}
-            onChange={v => setTiles({ perPack: v === null ? null : Math.round(v) })} /></label>
       </div>
       {surface === "wall" && t.pattern !== "straight" && <p className="hint">Dotyczy układu Prosto</p>}
       {t.pattern === "straight" && project.layoutRules[surface === "wall" ? "wall" : "floor"].some(r => r.on) &&
@@ -111,6 +108,9 @@ export function TilesFields({ project, issues, layout, surface, dispatch }: Prop
           <NumberField value={t.breakagePct} unit="%" min={0} invalid={bad("breakagePct")} onChange={num("breakagePct")} /></label>
         {t.pattern === "straight" && <label className="f">Zapas na cięcie (z ułożenia)
           <NumberField value={t.cutMargin} unit="cm" min={0} invalid={bad("cutMargin")} onChange={num("cutMargin")} /></label>}
+        <label className="f">Szt. w paczce
+          <NumberField value={t.perPack} unit="szt" min={1} allowEmpty invalid={bad("perPack")}
+            onChange={v => setTiles({ perPack: v === null ? null : Math.round(v) })} /></label>
       </div>
       <p className="hint">{wasteHint(t.pattern)}</p>
       {t.pattern === "straight" && <p className="hint">Szerokość cięcia i zapas na nierówną krawędź. Gdy resztka płytki jest większa niż inny docinek plus ten zapas, liczymy ją ponownie.</p>}

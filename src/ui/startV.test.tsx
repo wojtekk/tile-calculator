@@ -58,3 +58,14 @@ describe("TilesFields: Start w pionie", () => {
     expect(actions).toEqual([{ type: "setTiles", surface: "wall", patch: { startV: "top" } }]);
   });
 });
+
+describe("TilesFields: Szt. w paczce", () => {
+  it("stoi w siatce z zapasami, nie z rozmiarem płytki", () => {
+    const host = mount(defaultProject());
+    const gridOf = (text: string) => [...host.querySelectorAll(".grid3, .grid2")]
+      .find(g => [...g.querySelectorAll("label.f")].some(l => l.textContent?.startsWith(text)));
+    expect(gridOf("Szt. w paczce")).toBeDefined();
+    expect(gridOf("Szt. w paczce")).toBe(gridOf("Zapas (z powierzchni)"));
+    expect(gridOf("Szt. w paczce")).not.toBe(gridOf("Szerokość"));
+  });
+});

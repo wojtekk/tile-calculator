@@ -2,6 +2,10 @@ import { useState, type ReactNode } from "react";
 import type { Pattern, Project, Surface, TileSettings } from "../engine/types";
 import type { Issue } from "../engine/validate";
 import type { Action } from "../state/reducer";
+import type { Layout } from "../engine/results";
+import { appliedRules } from "../engine/results";
+import { pickEntryDoor } from "../engine/entry";
+import { LayoutOptions } from "./LayoutOptions";
 import { LookFields } from "./LookFields";
 import { NumberField } from "./NumberField";
 import { glueHint, packNote, wasteHint } from "./resultText";
@@ -34,10 +38,10 @@ const PATTERNS: { id: Pattern; label: string; swatch: ReactNode }[] = [
   { id: "herringbone", label: "Jodełka", swatch: <HerringboneSwatch /> },
 ];
 
-interface Props { project: Project; issues: Issue[]; dispatch(a: Action): void }
+interface Props { project: Project; issues: Issue[]; layout: Layout; dispatch(a: Action): void }
 
 /** Step 3: tile size, layout, waste, price, glue and grout, and the look; all for the selected surface. */
-export function TilesStep({ project, issues, dispatch }: Props) {
+export function TilesStep({ project, issues, layout, dispatch }: Props) {
   const [surface, setSurface] = useState<Surface>("wall");
   const t: TileSettings = surface === "wall" ? project.wallTiles : project.floorTiles;
   const mine = issues.filter(i => i.scope === "tiles" && i.surface === surface);
@@ -77,7 +81,8 @@ export function TilesStep({ project, issues, dispatch }: Props) {
           <NumberField value={t.grout} unit="mm" min={0} invalid={bad("grout")} onChange={num("grout")} /></label>
         <label className="f">Start
           <span className="in"><select value={t.start} onChange={e => setTiles({ start: e.target.value as "center" | "corner" })}>
-            <option value="center">od środka</option><option value="corner">od lewego narożnika</option></select></span></label>
+            <option value="center">od środka</option><option value="corner">od lewego narożnika</option></select></span>
+          <span className="hint">używane, gdy żadna zasada nie ma zastosowania</span></label>
         <label className="f">Obrót
           <span className="in"><select value={t.rotation} onChange={e => setTiles({ rotation: Number(e.target.value) as 0 | 90 })}>
             <option value={0}>pionowo</option><option value={90}>poziomo</option></select></span></label>
@@ -85,6 +90,9 @@ export function TilesStep({ project, issues, dispatch }: Props) {
           <NumberField value={t.perPack} unit="szt" min={1} allowEmpty invalid={bad("perPack")}
             onChange={v => setTiles({ perPack: v === null ? null : Math.round(v) })} /></label>
       </div>
+      <LayoutOptions surface={surface} rules={project.layoutRules[surface === "wall" ? "wall" : "floor"]}
+        straight={t.pattern === "straight"} hasDoor={pickEntryDoor(project) !== null}
+        applied={appliedRules(layout, surface)} dispatch={dispatch} />
       <p className="hint">Podaj wymiar z opakowania lub karty technicznej</p>
       {note && <p className="hint">{note}</p>}
       <div className="grid2" style={{ marginTop: 8 }}>

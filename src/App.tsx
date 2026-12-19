@@ -57,7 +57,7 @@ export function App() {
           onNew={() => { if (window.confirm(NEW_PROJECT_PROMPT)) { setImportError(null); dispatch({ type: "reset" }); } }} />
         <RoomStep project={project} issues={issues} dispatch={dispatch} />
         <WallsStep project={project} issues={issues} wallId={wallId} onSelect={setPickedWall} dispatch={dispatch} />
-        <TilesStep project={project} issues={issues} dispatch={dispatch} />
+        <TilesStep project={project} issues={issues} layout={layout} dispatch={dispatch} />
       </aside>
       <main className="stage">
         <Stage view={view} onView={setView}>

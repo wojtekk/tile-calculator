@@ -295,3 +295,14 @@ select.from { font: inherit; font-weight: 700; color: var(--cobalt); border: 0; 
 .crop-box { position: absolute; border: 2px solid var(--cobalt); background: rgba(30, 58, 158, 0.15); pointer-events: none; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 .btn:disabled { opacity: 0.45; cursor: default; }
+
+.layout-options { border: 1px solid var(--grout); border-radius: var(--radius-m); padding: 8px 10px; margin: 12px 0 4px; }
+.layout-options summary { font-size: 13px; font-weight: 600; cursor: pointer; }
+.layout-options .rules { list-style: none; margin: 8px 0 0; padding: 0; }
+.layout-options .rules li { display: flex; align-items: center; gap: 8px; }
+.layout-options .rules .toggle { margin-bottom: 4px; }
+.layout-options .arrows { display: flex; flex-direction: column; margin-bottom: 4px; }
+.layout-options .arrows button { font: inherit; font-size: 8px; line-height: 1; padding: 1px 5px; border: 1px solid var(--grout); background: var(--tile); color: var(--pencil); cursor: pointer; }
+.layout-options .arrows button:first-child { border-radius: var(--radius-s) var(--radius-s) 0 0; }
+.layout-options .arrows button:last-child { border-radius: 0 0 var(--radius-s) var(--radius-s); border-top: 0; }
+.layout-options .arrows button:disabled { opacity: 0.35; cursor: default; }

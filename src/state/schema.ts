@@ -27,8 +27,9 @@ function validTiles(t: unknown): boolean {
 }
 
 function validOpening(o: unknown): boolean {
-  return isObj(o) && str(o.id) && (o.type === "door" || o.type === "window") && pos(o.width) && pos(o.height)
-    && str(o.fromWall) && num(o.offset) && nonNeg(o.sill) && nonNeg(o.revealDepth) && typeof o.tiledReveal === "boolean";
+  return isObj(o) && str(o.id) && (o.type === "door" || o.type === "window" || o.type === "zone") && pos(o.width) && pos(o.height)
+    && str(o.fromWall) && num(o.offset) && nonNeg(o.sill) && nonNeg(o.revealDepth) && typeof o.tiledReveal === "boolean"
+    && (o.type !== "zone" || typeof o.tiled === "boolean");
 }
 
 /** Structural check of a persisted project. Returns it typed, or null when it cannot be trusted. */

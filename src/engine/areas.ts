@@ -1,10 +1,10 @@
-import type { Project, WallId } from "./types";
+import type { Opening, Project, WallId } from "./types";
 import { bboxOf, floorArea, neighbours, outline, wallSegments } from "./shape";
 import { openingX } from "./openings";
 import { m2, round1 } from "./format";
 
 export interface RevealStrip { openingId: string; kind: "side" | "top" | "sill"; length: number; depth: number }
-export interface OpeningCut { openingId: string; type: "door" | "window"; x: number; sill: number; width: number; height: number; area: number }
+export interface OpeningCut { openingId: string; type: Opening["type"]; x: number; sill: number; width: number; height: number; area: number }
 export interface WallSurface { id: WallId; length: number; tiled: boolean; tileHeight: number; gross: number;
   cuts: OpeningCut[]; strips: RevealStrip[]; revealArea: number; net: number }
 export interface SurfaceReport { walls: WallSurface[]; wallsNet: number; floor: number; floorBox: { w: number; h: number } }

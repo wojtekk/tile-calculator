@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultProject, WASTE_BY_PATTERN } from "../engine/defaults";
+import { newOpening } from "../engine/openings";
 import { reducer } from "./reducer";
 import { exportJson, importJson, loadProject, saveProject } from "./storage";
 
@@ -56,6 +57,14 @@ describe("reducer", () => {
     expect(p.walls.A.openings.at(-1)).toMatchObject({ type: "window", tiledReveal: true });
   });
 
+  it("addOpening zone is tiled; updateOpening changes zone sill", () => {
+    let p = reducer(start(), { type: "addOpening", wallId: "A", openingType: "zone" });
+    const z = p.walls.A.openings.at(-1)!;
+    expect(z).toMatchObject({ type: "zone", tiled: true });
+    p = reducer(p, { type: "updateOpening", wallId: "A", openingId: z.id, patch: { sill: 40 } });
+    expect(p.walls.A.openings.at(-1)!.sill).toBe(40);
+  });
+
   it("updateOpening forces sill 0 for doors; removeOpening removes", () => {
     let p = reducer(start(), { type: "updateOpening", wallId: "E", openingId: "door-1", patch: { sill: 50 } });
     expect(p.walls.E.openings[0].sill).toBe(0);
@@ -91,6 +100,20 @@ describe("storage", () => {
     const r = importJson(exportJson(start()));
     expect(r).toEqual({ ok: true, project: start() });
     expect(JSON.parse(exportJson(start())).app).toBe("planner-plytek");
+  });
+
+  it("accepts zones with boolean tiled, rejects zones without it", () => {
+    const withZone = (tiled?: unknown) => {
+      const f = JSON.parse(exportJson(start()));
+      const z = { ...newOpening("zone", "F") } as Record<string, unknown>;
+      if (tiled === undefined) delete z.tiled; else z.tiled = tiled;
+      f.project.walls.A.openings.push(z);
+      return JSON.stringify(f);
+    };
+    expect(importJson(withZone(false)).ok).toBe(true);
+    expect(importJson(withZone()).ok).toBe(false);
+    expect(importJson(withZone("yes")).ok).toBe(false);
+    expect(importJson(exportJson(start())).ok).toBe(true);
   });
 
   it("rejects foreign, broken and newer files", () => {

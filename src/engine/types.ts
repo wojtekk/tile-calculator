@@ -6,8 +6,10 @@ export type Ring = Pt[];
 export type Poly = Ring[]; // [outline, ...holes] — polygon-clipping format
 export type MultiPoly = Poly[];
 export interface Shape { kind: ShapeKind; dims: Record<string, number>; rotation: Rotation; roomHeight: number }
-export interface Opening { id: string; type: "door" | "window"; width: number; height: number;
-  fromWall: WallId; offset: number; sill: number; revealDepth: number; tiledReveal: boolean }
+export interface Opening { id: string; type: "door" | "window" | "zone"; width: number; height: number;
+  fromWall: WallId; offset: number; sill: number; revealDepth: number; tiledReveal: boolean;
+  /** Only for `zone`: whether the zone is tiled (true) or a cut-out (false). */
+  tiled?: boolean }
 export interface WallSettings { tiled: boolean; tileHeight: number; customHeight: boolean; openings: Opening[] }
 export type Pattern = "straight" | "diamond" | "herringbone";
 export type Surface = "wall" | "floor";

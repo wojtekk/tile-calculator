@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultProject } from "./defaults";
-import { newOpening, openingX } from "./openings";
+import { isCutting, newOpening, openingX } from "./openings";
 import { validate } from "./validate";
 import type { Opening, Project } from "./types";
 
@@ -29,6 +29,16 @@ describe("newOpening", () => {
     const w = newOpening("window", "B");
     expect(w).toMatchObject({ type: "window", width: 90, height: 120, sill: 90, tiledReveal: true });
     expect(w.id).not.toBe(d.id);
+  });
+
+  it("creates zone defaults", () => {
+    expect(newOpening("zone", "B")).toMatchObject({ type: "zone", width: 90, height: 200, sill: 0, tiled: true,
+      revealDepth: 0, tiledReveal: true, offset: 0, fromWall: "B" });
+  });
+
+  it("isCutting: doors, windows and untiled zones cut; tiled zones do not", () => {
+    expect([newOpening("door", "F"), newOpening("window", "F"), newOpening("zone", "F"),
+      { ...newOpening("zone", "F"), tiled: false }].map(isCutting)).toEqual([true, true, false, true]);
   });
 });
 

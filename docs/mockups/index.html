@@ -232,7 +232,7 @@
   .suggest .chip { font: inherit; font-size: 12px; cursor: pointer; border: 1px solid var(--cobalt); color: var(--cobalt); background: var(--tile); border-radius: 999px; padding: 2px 9px; }
   .suggest .chip:hover { background: #E6EAF6; }
   .suggest.ok { color: #2F6B3A; }
-  .canvas.iso svg { cursor: grab; touch-action: none; }
+  .canvas.iso svg { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
   select.from { font: inherit; font-weight: 700; color: var(--cobalt); border: 0; background: none; padding: 0; cursor: pointer; }
   .canvas.is-list { place-items: start stretch; overflow: auto; }
   .canvas.is-list svg { display: none; }
@@ -825,7 +825,7 @@ document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => setView(
 
 // drag to orbit
 let drag = null;
-view.addEventListener("pointerdown", e => { if (S.view !== "iso") return; drag = e.clientX; view.setPointerCapture(e.pointerId); });
+view.addEventListener("pointerdown", e => { if (S.view !== "iso") return; e.preventDefault(); drag = e.clientX; view.setPointerCapture(e.pointerId); });
 view.addEventListener("pointermove", e => { if (drag === null) return; S.az += (e.clientX - drag) * 0.01; drag = e.clientX; drawIso(); });
 view.addEventListener("pointerup", () => drag = null);
 

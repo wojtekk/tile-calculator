@@ -100,7 +100,7 @@ Osobne ustawienia dla **ścian** i dla **podłogi**:
 - zapas dla metody z powierzchni (domyślnie wg układu, edytowalny),
 - zapas na stłuczki dla metody z ułożenia (domyślnie 5 %, edytowalny),
 - sztuk w paczce (opcjonalnie) — wtedy wynik podaje też liczbę paczek; program pokazuje przy tym m² w paczce,
-- zdjęcie płytki (opcjonalne), kolor płytki (gdy brak zdjęcia), kolor fugi.
+- zdjęcie płytki (opcjonalne), kolor płytki (gdy brak zdjęcia; domyślnie `#DDDDDD` — średni kolor zdjęcia płytki użytkownika), kolor fugi, kolor ściany bez płytek (domyślnie biały `#FFFFFF`) — decyzja użytkownika. Gdy użytkownik wskaże zdjęcie, program może zaproponować kolor płytki jako średni kolor środka zdjęcia *(moja propozycja)*.
 
 Kolor niepokrytej ściany — jedno ustawienie globalne.
 

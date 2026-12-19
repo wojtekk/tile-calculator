@@ -373,9 +373,9 @@
     <section class="step">
       <h2><span class="n">4</span>Wygląd</h2>
       <div class="colors">
-        <label class="color"><input type="color" value="#ffffff"> Płytka</label>
+        <label class="color"><input type="color" value="#dddddd"> Płytka</label>
         <label class="color"><input type="color" value="#cdd2d1"> Fuga</label>
-        <label class="color"><input type="color" value="#e8e1d6"> Ściana</label>
+        <label class="color"><input type="color" value="#ffffff"> Ściana</label>
       </div>
     </section>
   </aside>
@@ -395,7 +395,7 @@
         <span><i style="background:#fff"></i>Cała płytka</span>
         <span><i style="background:#DCE2F2"></i>Docinka</span>
         <span><i style="background:#fff;border:2px solid #C2841A"></i>Wąski pasek</span>
-        <span><i style="background:#e8e1d6"></i>Ściana bez płytek</span>
+        <span><i style="background:#ffffff"></i>Ściana bez płytek</span>
       </div>
     </div>
 
@@ -445,7 +445,11 @@
 
 <script>
 const NS = "http://www.w3.org/2000/svg";
-const WALL_COLOR = "#e8e1d6", GROUT = "#CDD2D1", CUT = "#DCE2F2", OCHRE = "#C2841A", COBALT = "#1E3A9E", INK = "#22272B", PENCIL = "#69737A";
+// TILE_COLOR = average colour of the user's tile photo (centre crop, averaged to one pixel); bare wall = white
+const TILE_COLOR = "#DDDDDD", WALL_COLOR = "#FFFFFF";
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const tint = (h, k) => `rgb(${hexRgb(h).map(v => Math.round(v * k)).join(",")})`; // darken a colour for a face turned away from the light
+const GROUT = "#CDD2D1", CUT = "#DCE2F2", OCHRE = "#C2841A", COBALT = "#1E3A9E", INK = "#22272B", PENCIL = "#69737A";
 const el = (n, a = {}, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
 const $ = id => document.getElementById(id);
 
@@ -681,7 +685,7 @@ function drawIso() {
   const gf = el("g", { "clip-path": "url(#isofloor)" }, view);
   el("polygon", { points: fp, fill: GROUT }, gf);
   for (let x = 0; x < mx; x += tw) for (let y = 0; y < my; y += th)
-    el("polygon", { points: pts([[x + .7, y + .7, 0], [x + tw - .7, y + .7, 0], [x + tw - .7, y + th - .7, 0], [x + .7, y + th - .7, 0]]), fill: "#F7F8F8" }, gf);
+    el("polygon", { points: pts([[x + .7, y + .7, 0], [x + tw - .7, y + .7, 0], [x + tw - .7, y + th - .7, 0], [x + .7, y + th - .7, 0]]), fill: TILE_COLOR }, gf);
   el("polygon", { points: fp, fill: "none", stroke: INK }, view);
   // walls: keep the ones whose outward normal points away from the camera (+v is toward camera)
   // A wall is "in front" when it faces the camera OR stands in the near half of the room.
@@ -694,12 +698,12 @@ function drawIso() {
     const dir = [(w.b[0] - w.a[0]) / w.len, (w.b[1] - w.a[1]) / w.len]; // u measured from the wall's left end seen from inside (= a)
     const at = (u, z) => [w.a[0] + dir[0] * u, w.a[1] + dir[1] * u, z];
     const tH = tileTo(w.i), shade = Math.round(255 - 14 * Math.abs(w.out[0] * ca - w.out[1] * sa));
-    el("polygon", { points: pts([at(0, 0), at(w.len, 0), at(w.len, H), at(0, H)]), fill: WALL_COLOR }, view);
+    el("polygon", { points: pts([at(0, 0), at(w.len, 0), at(w.len, H), at(0, H)]), fill: tint(WALL_COLOR, shade / 255) }, view);
     if (!S.off.has(w.i)) {
       el("polygon", { points: pts([at(0, 0), at(w.len, 0), at(w.len, tH), at(0, tH)]), fill: GROUT }, view);
       for (let u = 0; u < w.len; u += tw) for (let z = 0; z < tH; z += th) {
         const u2 = Math.min(w.len, u + tw) - .6, z2 = Math.min(tH, z + th) - .6;
-        el("polygon", { points: pts([at(u + .6, z + .6), at(u2, z + .6), at(u2, z2), at(u + .6, z2)]), fill: `rgb(${shade},${shade + 0},${shade})` }, view);
+        el("polygon", { points: pts([at(u + .6, z + .6), at(u2, z + .6), at(u2, z2), at(u + .6, z2)]), fill: tint(TILE_COLOR, shade / 255) }, view);
       }
     }
     openingsOf(w.i).forEach((o, k) => drawReveal(w, o, `rv${w.i}-${k}`, at, pts, ca, sa, ce, se));
@@ -746,15 +750,14 @@ function drawReveal(w, o, id, at, pts, ca, sa, ce, se) {
       { n: [0, 0, -1], f: flat(z1), s0: x0, s1: x1, step: tw, tileTo: z1 <= tH ? x1 : x0, shade: 0.8 },           // lintel
     ];
     if (o.type === "window") faces.push({ n: [0, 0, 1], f: flat(z0), s0: x0, s1: x1, step: tw, tileTo: z0 < tH ? x1 : x0, shade: 1 }); // sill
-    const rgb = (base, k) => `rgb(${base.map(v => Math.round(v * k)).join(",")})`;
     const quad = (f, a, b, t0, t1) => pts([f(a, t0), f(b, t0), f(b, t1), f(a, t1)]);
     faces.filter(fc => vis(fc.n)).forEach(fc => {
-      el("polygon", { points: quad(fc.f, fc.s0, fc.s1, 0, o.d), fill: rgb([232, 225, 214], fc.shade) }, g); // plaster
+      el("polygon", { points: quad(fc.f, fc.s0, fc.s1, 0, o.d), fill: tint(WALL_COLOR, fc.shade) }, g); // bare wall
       if (!o.tiled || fc.tileTo <= fc.s0) return;
       el("polygon", { points: quad(fc.f, fc.s0, fc.tileTo, 0, o.d), fill: GROUT }, g);
       for (let s = Math.floor(fc.s0 / fc.step) * fc.step; s < fc.tileTo; s += fc.step) {
         const a = Math.max(s, fc.s0) + .6, b = Math.min(s + fc.step, fc.tileTo) - .6;
-        if (b > a) el("polygon", { points: quad(fc.f, a, b, .6, o.d - .6), fill: rgb([255, 255, 255], fc.shade) }, g);
+        if (b > a) el("polygon", { points: quad(fc.f, a, b, .6, o.d - .6), fill: tint(TILE_COLOR, fc.shade) }, g);
       }
     });
     el("polygon", { points: pts([deep(x0, z0), deep(x1, z0), deep(x1, z1), deep(x0, z1)]), fill: "none", stroke: INK, "stroke-opacity": .5 }, g);

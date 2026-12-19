@@ -94,7 +94,7 @@ export function NoNarrowDiagram() {
       <rect x="120" y="10" width="20" height="60" style={{ fill: "var(--hatch)" }} opacity=".55" />
       <rect x="180" y="10" width="30" height="60" style={{ fill: "var(--hatch)" }} opacity=".55" />
       {[140, 180].map(x => <line key={x} x1={x} x2={x} y1="10" y2="70" stroke={FUGA} strokeWidth="1.5" />)}
-      {note(55, 90, "przed: wąski pasek")}{note(165, 90, "po: bez wąskich pasków")}
+      {note(55, 90, "przed: wąski pasek")}{note(165, 90, "po: szersze paski")}
     </Svg>
   );
 }

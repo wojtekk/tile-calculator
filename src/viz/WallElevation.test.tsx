@@ -33,8 +33,8 @@ describe("WallElevation zones", () => {
     expect(render(project(false, 120, []))).toContain("Na tej ścianie nie kładziesz płytek");
   });
   it("untiled zone draws a grey opening labelled 'strefa'", () => {
-    const html = render(project(true, 120, [zone({ tiled: false, width: 100, height: 200 })]));
-    expect(html).toContain("strefa 100 × 200");
+    const html = render(project(true, 120, [zone({ tiled: false, width: 100, height: 100 })]));
+    expect(html).toContain("strefa 100 × 100");
     expect(html).toContain("płytki do 120 cm");
   });
 });

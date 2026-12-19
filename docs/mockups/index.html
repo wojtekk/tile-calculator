@@ -348,7 +348,7 @@
         </button>
       </div>
       <div class="grid3">
-        <label class="f">Szerokość<span class="in"><input value="30"><span class="u">cm</span></span></label>
+        <label class="f">Szerokość<span class="in"><input value="60"><span class="u">cm</span></span></label>
         <label class="f">Wysokość<span class="in"><input value="60"><span class="u">cm</span></span></label>
         <label class="f">Fuga<span class="in"><input value="2"><span class="u">mm</span></span></label>
         <label class="f">Start<span class="in"><select><option>od środka</option><option>od lewego narożnika</option></select></span></label>
@@ -456,7 +456,7 @@ const S = {
   dimsBy: { rect: { A: 320, B: 260 }, L: { A: 178, F: 283, C: 30, D: 127 }, T: { A: 320, B: 260, E: 120, D: 110, G: 100 } },
   H: 269, current: null, view: "wall",
   off: new Set(), tileTo: {},
-  tile: { w: 30, h: 60, g: 0.2 },
+  tile: { w: 60, h: 60, g: 0.2 },
   az: 0.65,
 };
 // walls are named A, B, C… clockwise from the top-left corner; each field sets the length of that wall
@@ -680,8 +680,8 @@ function drawIso() {
   const cp = el("clipPath", { id: "isofloor" }, view); el("polygon", { points: fp }, cp);
   const gf = el("g", { "clip-path": "url(#isofloor)" }, view);
   el("polygon", { points: fp, fill: GROUT }, gf);
-  for (let x = 0; x < mx; x += 60) for (let y = 0; y < my; y += 30)
-    el("polygon", { points: pts([[x + .7, y + .7, 0], [x + 59.3, y + .7, 0], [x + 59.3, y + 29.3, 0], [x + .7, y + 29.3, 0]]), fill: "#F7F8F8" }, gf);
+  for (let x = 0; x < mx; x += tw) for (let y = 0; y < my; y += th)
+    el("polygon", { points: pts([[x + .7, y + .7, 0], [x + tw - .7, y + .7, 0], [x + tw - .7, y + th - .7, 0], [x + .7, y + th - .7, 0]]), fill: "#F7F8F8" }, gf);
   el("polygon", { points: fp, fill: "none", stroke: INK }, view);
   // walls: keep the ones whose outward normal points away from the camera (+v is toward camera)
   // A wall is "in front" when it faces the camera OR stands in the near half of the room.

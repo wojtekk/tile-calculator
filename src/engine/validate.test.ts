@@ -204,6 +204,10 @@ describe("tile settings validation (chem, waste, pack)", () => {
     expect(fields(p => { p.wallTiles.perPack = 0; })).toEqual(["perPack"]);
     expect(fields(p => { p.wallTiles.perPack = null; })).toEqual([]);
   });
+  it("flags a negative cut margin, accepts zero", () => {
+    expect(fields(p => { p.wallTiles.cutMargin = -1; })).toEqual(["cutMargin"]);
+    expect(fields(p => { p.wallTiles.cutMargin = 0; })).toEqual([]);
+  });
   it("flags infinite tile size", () => {
     expect(fields(p => { p.wallTiles.a = Infinity; })).toEqual(["a"]);
   });

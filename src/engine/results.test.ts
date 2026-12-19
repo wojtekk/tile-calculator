@@ -18,7 +18,7 @@ describe("computeResults", () => {
     if (!r.walls.ok) throw new Error("walls not ok");
     expect(r.walls.netCm2).toBe(198929);
     expect(r.walls.revealTiles).toBe(3);
-    expect(r.walls.layoutSum).toBe(r.walls.whole + r.walls.cut + 3);
+    expect(r.walls.layoutSum).toBe(r.walls.whole + r.walls.cutTiles + 3);
     expect(r.walls.layoutTotal).toBe(Math.ceil(r.walls.layoutSum * 1.05));
     expect(r.walls.layoutTotal).toBeGreaterThanOrEqual(areaMethod(198929, { ...p.wallTiles, wastePct: 0 }));
     expect(r.walls.areaPcs).toBe(areaMethod(198929, p.wallTiles));
@@ -29,7 +29,8 @@ describe("computeResults", () => {
     if (!r.floor.ok) throw new Error("floor not ok");
     expect(r.floor.netCm2).toBe(46564);
     expect(r.floor.revealTiles).toBe(0);
-    expect(r.floor.layoutSum).toBe(r.floor.whole + r.floor.cut);
+    expect(r.floor.layoutSum).toBe(r.floor.whole + r.floor.cutTiles);
+    expect(r.floor.fromOffcuts).toBe(r.floor.cut - r.floor.cutTiles);
   });
 
   test("okno poza ścianą blokuje ściany, nie podłogę", () => {
@@ -146,6 +147,43 @@ describe("computeResults", () => {
     if (!base.walls.ok || !deep.walls.ok) throw new Error("walls not ok");
     expect(base.walls.revealTiles).toBe(0);
     expect(deep.walls.revealTiles).toBeGreaterThan(0);
+  });
+});
+
+describe("docinki z resztek", () => {
+  const room = (cutMargin = 1) => {
+    const q = defaultProject();
+    q.shape = { ...q.shape, kind: "rect", dims: { A: 250, B: 250 } };
+    q.walls = Object.fromEntries(wallIds("rect").map(id => [id, { tiled: true, tileHeight: 232, customHeight: false, openings: [] }]));
+    q.entryDoorId = null;
+    q.layoutRules = offRules();
+    q.floorTiles = { ...q.floorTiles, a: 60, b: 60, grout: 0, start: "corner", pattern: "straight", cutMargin };
+    return q;
+  };
+  const floor = (q: Project) => {
+    const f = computeResults(q, computeLayout(q)).floor;
+    if (!f.ok) throw new Error("floor not ok");
+    return f;
+  };
+
+  test("prosto: docinki z resztek", () => {
+    const f = floor(room());
+    expect(f.cut).toBeGreaterThan(0);
+    expect(f.cutTiles).toBeLessThan(f.cut);
+    expect(f.fromOffcuts).toBe(f.cut - f.cutTiles);
+    expect(f.layoutSum).toBe(f.whole + f.cutTiles);
+  });
+  test("margines 100: bez resztek", () => {
+    const f = floor(room(100));
+    expect(f.cutTiles).toBe(f.cut);
+    expect(f.fromOffcuts).toBe(0);
+  });
+  test("jodełka: cutTiles === cut", () => {
+    const q = defaultProject();
+    q.floorTiles = { ...q.floorTiles, a: 60, b: 20, pattern: "herringbone" };
+    const f = floor(q);
+    expect(f.cut).toBeGreaterThan(0);
+    expect(f.cutTiles).toBe(f.cut);
   });
 });
 

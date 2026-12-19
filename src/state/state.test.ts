@@ -184,6 +184,28 @@ describe("schema dims", () => {
   });
 });
 
+describe("schema cutMargin", () => {
+  const load = (mut: (p: any) => void) => {
+    const doc = JSON.parse(exportJson(start()));
+    mut(doc.project);
+    return parseProject(doc.project);
+  };
+  it("brak cutMargin → 1 na obu powierzchniach", () => {
+    const p = load(p => { delete p.wallTiles.cutMargin; delete p.floorTiles.cutMargin; });
+    expect(p?.wallTiles.cutMargin).toBe(1);
+    expect(p?.floorTiles.cutMargin).toBe(1);
+  });
+  it("odrzuca ujemny, zachowuje podany", () => {
+    expect(load(p => { p.wallTiles.cutMargin = -1; })).toBeNull();
+    expect(load(p => { p.floorTiles.cutMargin = 2.5; })?.floorTiles.cutMargin).toBe(2.5);
+  });
+  it("domyślnie 1", () => {
+    const p = defaultProject();
+    expect(p.wallTiles.cutMargin).toBe(1);
+    expect(p.floorTiles.cutMargin).toBe(1);
+  });
+});
+
 describe("schema photo", () => {
   const withPhoto = (photo: unknown) => {
     const doc = JSON.parse(exportJson(start()));

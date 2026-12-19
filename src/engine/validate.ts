@@ -90,6 +90,7 @@ function tileIssues(surface: Surface, t: TileSettings): Issue[] {
   if (!Number.isFinite(t.grout)) bad("grout", POSITIVE);
   if (!(t.wastePct >= 0) || !Number.isFinite(t.wastePct)) bad("wastePct", NON_NEGATIVE);
   if (!(t.breakagePct >= 0) || !Number.isFinite(t.breakagePct)) bad("breakagePct", NON_NEGATIVE);
+  if (!(t.cutMargin >= 0) || !Number.isFinite(t.cutMargin)) bad("cutMargin", NON_NEGATIVE);
   if (t.perPack !== null && !(t.perPack > 0 && Number.isFinite(t.perPack))) bad("perPack", POSITIVE);
   if (t.chem.on) {
     const c = t.chem;

@@ -30,7 +30,7 @@ export function defaultTiles(s: Surface): TileSettings {
   const wall = s === "wall";
   return {
     a: 59.8, b: 59.8, grout: wall ? 2 : 3, pattern: "straight", start: "center", rotation: 0,
-    wastePct: WASTE_BY_PATTERN.straight, breakagePct: 5, pricePerM2: 120,
+    wastePct: WASTE_BY_PATTERN.straight, breakagePct: 5, cutMargin: 1, pricePerM2: 120,
     perPack: 4, // typical pack of 59.8 x 59.8 tiles = 1.43 m2
     chem: { on: true, thickness: 7, gluePerM2: wall ? 5 : 6.5, bagKg: 25, packKg: 2, bagPrice: 70, packPrice: 35 },
     look: { tileColor: wall ? "#DDDDDD" : "#BAB5B4", groutColor: "#CDD2D1", photo: null },

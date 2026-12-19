@@ -21,7 +21,7 @@ function validTiles(t: unknown): boolean {
   if (!isObj(t) || !isObj(t.look)) return false;
   return pos(t.a) && pos(t.b) && nonNeg(t.grout) && ["straight", "diamond", "herringbone"].includes(t.pattern as string)
     && (t.start === "center" || t.start === "corner") && (t.rotation === 0 || t.rotation === 90)
-    && nonNeg(t.wastePct) && nonNeg(t.breakagePct) && optPrice(t.pricePerM2)
+    && nonNeg(t.wastePct) && nonNeg(t.breakagePct) && (t.cutMargin === undefined || nonNeg(t.cutMargin)) && optPrice(t.pricePerM2)
     && (t.perPack === null || pos(t.perPack)) && validChem(t.chem)
     && str(t.look.tileColor) && str(t.look.groutColor) && (t.look.photo === null || (str(t.look.photo) && PHOTO_RE.test(t.look.photo)));
 }
@@ -73,5 +73,7 @@ export function parseProject(x: unknown): Project | null {
     if (!floor || !wall) return null;
     layoutRules = { floor, wall };
   }
-  return { ...(x as unknown as Project), layoutRules, entryDoorId: (x.entryDoorId as string | null | undefined) ?? null };
+  const project = x as unknown as Project;
+  const withMargin = (t: Project["wallTiles"]) => ({ ...t, cutMargin: t.cutMargin ?? 1 });
+  return { ...project, wallTiles: withMargin(project.wallTiles), floorTiles: withMargin(project.floorTiles), layoutRules, entryDoorId: (x.entryDoorId as string | null | undefined) ?? null };
 }

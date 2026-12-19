@@ -6,6 +6,8 @@ import { layoutPlan, tileDims } from "./layout";
 import type { FloorGrid, PlanCtx } from "./layout/rules";
 import { floorRegion, wallRegion } from "./regions";
 import { revealTiles } from "./reveals";
+import { bbox } from "./geom";
+import { tilesForCuts, type Rect } from "./offcuts";
 import { surfaceReport, type SurfaceReport } from "./areas";
 import { validate, type Issue } from "./validate";
 import type { MultiPoly, Poly, Project, Pt, RuleId, Surface, TileSettings, WallId } from "./types";
@@ -13,7 +15,7 @@ import type { MultiPoly, Poly, Project, Pt, RuleId, Surface, TileSettings, WallI
 export interface SurfaceLayout { region: MultiPoly; pieces: Piece[]; narrow: Piece[]; tiles: Poly[]; origin: Pt | null; applied: RuleId[] }
 export interface Layout { walls: Record<WallId, SurfaceLayout>; floor: SurfaceLayout | null; report: SurfaceReport; issues: Issue[] }
 export type SurfaceResult =
-  | { ok: true; netCm2: number; whole: number; cut: number; revealTiles: number; layoutSum: number; layoutTotal: number;
+  | { ok: true; netCm2: number; whole: number; cut: number; cutTiles: number; fromOffcuts: number; revealTiles: number; layoutSum: number; layoutTotal: number;
       areaPcs: number; diffPcs: number; diffPct: number; buy: ReturnType<typeof buy>;
       chem: ReturnType<typeof chem> | null; narrow: number; warnings: string[] }
   | { ok: false; issues: Issue[] };
@@ -59,16 +61,24 @@ export function appliedRules(layout: Layout, surface: Surface): RuleId[] {
   return [...new Set(ls.flatMap(l => l.applied))];
 }
 
+function cutRects(pieces: Piece[]): Rect[] {
+  return pieces.filter(x => !x.whole).map(x => {
+    const b = bbox(x.poly);
+    return { w: b.maxX - b.minX, h: b.maxY - b.minY };
+  });
+}
+
 function surfaceResult(netCm2: number, layouts: SurfaceLayout[], reveal: number, t: TileSettings): SurfaceResult {
   const pieces = layouts.flatMap(l => l.pieces);
   const whole = pieces.filter(x => x.whole).length;
   const cut = pieces.length - whole;
-  const layoutSum = pieces.length + reveal;
+  const cutTiles = t.pattern === "straight" ? tilesForCuts(cutRects(pieces), tileDims(t), t.cutMargin) : cut;
+  const layoutSum = whole + cutTiles + reveal;
   const layoutTotal = Math.ceil(layoutSum * (1 + t.breakagePct / 100));
   const areaPcs = areaMethod(netCm2, t);
   const narrow = layouts.reduce((s, l) => s + l.narrow.length, 0);
   return {
-    ok: true, netCm2, whole, cut, revealTiles: reveal, layoutSum, layoutTotal, areaPcs,
+    ok: true, netCm2, whole, cut, cutTiles, fromOffcuts: cut - cutTiles, revealTiles: reveal, layoutSum, layoutTotal, areaPcs,
     diffPcs: layoutTotal - areaPcs, diffPct: areaPcs > 0 ? ((layoutTotal - areaPcs) / areaPcs) * 100 : 0,
     buy: buy(layoutTotal, t), chem: t.chem.on ? chem(netCm2, t) : null, narrow,
     warnings: narrow > 0 ? [`Wąskie paski przy krawędzi (${narrow}). Spróbuj zmienić punkt startowy.`] : [],

@@ -59,7 +59,7 @@ describe("buy", () => {
 });
 
 function surf(t: typeof W, pcs: number, net: number): SurfaceResult {
-  return { ok: true, netCm2: net, whole: pcs, cut: 0, revealTiles: 0, layoutSum: pcs, layoutTotal: pcs, areaPcs: pcs,
+  return { ok: true, netCm2: net, whole: pcs, cut: 0, cutTiles: 0, fromOffcuts: 0, revealTiles: 0, layoutSum: pcs, layoutTotal: pcs, areaPcs: pcs,
     diffPcs: 0, diffPct: 0, buy: buy(pcs, t), chem: t.chem.on ? chem(net, t) : null, narrow: 0, warnings: [] };
 }
 

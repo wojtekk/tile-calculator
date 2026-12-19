@@ -1,16 +1,16 @@
 import { memo } from "react";
 import type { WallSurface } from "../engine/areas";
 import type { SurfaceLayout } from "../engine/results";
-import type { Look } from "../engine/types";
+import type { TileSettings } from "../engine/types";
 import { PieceLayers } from "./PieceLayers";
 import { COBALT, INK, OPENING_FILL, PENCIL, VIEW_H, VIEW_W, cm, fitFrame } from "./svg";
 
-interface Props { wall: WallSurface; layout: SurfaceLayout | undefined; roomHeight: number; look: Look; wallColor: string }
+interface Props { wall: WallSurface; layout: SurfaceLayout | undefined; roomHeight: number; tiles: TileSettings; wallColor: string }
 
 const FONT = "Archivo, sans-serif";
 
 /** Wall seen from inside the room: x from the left end, y up from the floor. Draws the polygons computed by computeLayout. */
-export const WallElevation = memo(function WallElevation({ wall, layout, roomHeight, look, wallColor }: Props) {
+export const WallElevation = memo(function WallElevation({ wall, layout, roomHeight, tiles, wallColor }: Props) {
   const caption = (
     <div className="caption"><b>Ściana {wall.id}</b> · rzut od środka pomieszczenia · {cm(wall.length)} × {cm(roomHeight)} cm</div>
   );
@@ -40,8 +40,8 @@ export const WallElevation = memo(function WallElevation({ wall, layout, roomHei
       {caption}
       <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} role="img" aria-label={`Ściana ${wall.id}`}>
         {backdrop}
-        <rect x={X(0)} y={Y(tH)} width={wall.length * sc} height={tH * sc} fill={look.groutColor} />
-        <PieceLayers layout={layout} frame={f} tileColor={look.tileColor} />
+        <rect x={X(0)} y={Y(tH)} width={wall.length * sc} height={tH * sc} fill={tiles.look.groutColor} />
+        <PieceLayers layout={layout} frame={f} tiles={tiles} />
         {wall.cuts.map(c => (
           <g key={c.openingId}>
             <rect x={X(c.x)} y={Y(c.sill + c.height)} width={c.width * sc} height={c.height * sc} fill={OPENING_FILL} stroke={INK} strokeWidth={1.5} />

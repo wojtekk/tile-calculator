@@ -106,6 +106,7 @@ function createView(host: HTMLElement) {
       refresh();
     },
     setSelected(id: WallId) { st.selected = id; refresh(); },
+    redraw,
     get azimuth() { return st.az; },
     destroy() {
       ro.disconnect();
@@ -142,7 +143,7 @@ export const Scene3D = memo(function Scene3D({ project, layout, selected }: Prop
   current.current = selected;
   useEffect(() => {
     const v = view.current!;
-    v.setRoom(buildRoom(project, layout, current.current, v.azimuth));
+    v.setRoom(buildRoom(project, layout, current.current, v.azimuth, v.redraw));
   }, [project, layout]);
 
   useEffect(() => { view.current!.setSelected(selected); }, [selected]);

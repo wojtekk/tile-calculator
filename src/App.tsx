@@ -63,9 +63,9 @@ export function App() {
             : view === "cost" ? <CostView project={project} results={results} />
             : view === "wall" ? (wallSurface
               ? <WallElevation wall={wallSurface} layout={layout.walls[wallId]} roomHeight={project.shape.roomHeight}
-                  look={project.wallTiles.look} wallColor={project.wallColor} />
+                  tiles={project.wallTiles} wallColor={project.wallColor} />
               : <div className="caption">Popraw wymiary pomieszczenia, żeby zobaczyć ścianę.</div>)
-            : view === "floor" ? <FloorPlan shape={project.shape} layout={layout.floor} look={project.floorTiles.look} />
+            : view === "floor" ? <FloorPlan shape={project.shape} layout={layout.floor} tiles={project.floorTiles} />
             : <Scene3D project={project} layout={layout} selected={wallId} />}
         </Stage>
         <ResultCards project={project} results={results} />

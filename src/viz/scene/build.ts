@@ -5,7 +5,8 @@ import { axisOrigin } from "../../engine/layout/start";
 import { openingX } from "../../engine/openings";
 import type { Layout, SurfaceLayout } from "../../engine/results";
 import { bboxOf, neighbours, outline, wallSegments } from "../../engine/shape";
-import type { Opening, Poly, Project, Pt, Segment, WallId } from "../../engine/types";
+import type { Opening, Poly, Project, Pt, Segment, TileSettings, WallId } from "../../engine/types";
+import { tileFlip, tileUv } from "../photo";
 import { isFrontWall } from "./front";
 
 type V3 = [number, number, number];
@@ -17,20 +18,25 @@ const RIBBON = 2;   // width of the selected-wall outline (cm)
 
 const add = (p: V3, v: V3, k = 1): V3 => [p[0] + v[0] * k, p[1] + v[1] * k, p[2] + v[2] * k];
 
-/** Accumulates triangles (optionally with per-vertex colours) into one BufferGeometry. */
+/** Photo coordinates of a plan point (see `tileUv`). */
+type UvOf = (p: Pt) => Pt;
+
+/** Accumulates triangles (optionally with per-vertex colours or photo coordinates) into one BufferGeometry. */
 class Mesher {
   private pos: number[] = [];
   private col: number[] | null;
-  constructor(colored = false) { this.col = colored ? [] : null; }
+  private uv: number[] | null;
+  constructor(colored = false, textured = false) { this.col = colored ? [] : null; this.uv = textured ? [] : null; }
 
-  tri(a: V3, b: V3, c: V3, color?: THREE.Color) {
+  tri(a: V3, b: V3, c: V3, color?: THREE.Color, uv?: [Pt, Pt, Pt]) {
     this.pos.push(...a, ...b, ...c);
     if (this.col && color) for (let i = 0; i < 3; i++) this.col.push(color.r, color.g, color.b);
+    if (this.uv) { if (uv) this.uv.push(...uv[0], ...uv[1], ...uv[2]); else this.uv.push(0, 0, 0, 0, 0, 0); }
   }
   quad(a: V3, b: V3, c: V3, d: V3, color?: THREE.Color) { this.tri(a, b, c, color); this.tri(a, c, d, color); }
 
   /** Polygon with holes; `map` lifts a 2D point into 3D. Rect pieces take the fast path, the rest is ear-clipped. */
-  poly(poly: Poly, map: (p: Pt) => V3, color?: THREE.Color) {
+  poly(poly: Poly, map: (p: Pt) => V3, color?: THREE.Color, uvOf?: UvOf) {
     const rings = poly.map(r => {
       const last = r[r.length - 1];
       return r.length > 1 && last[0] === r[0][0] && last[1] === r[0][1] ? r.slice(0, -1) : r;
@@ -38,20 +44,25 @@ class Mesher {
     const [outer] = rings;
     if (!outer || outer.length < 3) return;
     if (rings.length === 1 && outer.length <= 4) {
-      const v = outer.map(map);
-      if (v.length === 3) this.tri(v[0], v[1], v[2], color); else this.quad(v[0], v[1], v[2], v[3], color);
+      const v = outer.map(map), t = uvOf && outer.map(uvOf);
+      this.tri(v[0], v[1], v[2], color, t && [t[0], t[1], t[2]]);
+      if (v.length === 4) this.tri(v[0], v[2], v[3], color, t && [t[0], t[2], t[3]]);
       return;
     }
     const vec = (r: Pt[]) => r.map(([x, y]) => new THREE.Vector2(x, y));
     const faces = THREE.ShapeUtils.triangulateShape(vec(outer), rings.slice(1).map(vec));
     const verts = rings.flat();
-    for (const f of faces) this.tri(map(verts[f[0]]), map(verts[f[1]]), map(verts[f[2]]), color);
+    for (const f of faces) {
+      this.tri(map(verts[f[0]]), map(verts[f[1]]), map(verts[f[2]]), color,
+        uvOf && [uvOf(verts[f[0]]), uvOf(verts[f[1]]), uvOf(verts[f[2]])]);
+    }
   }
 
   geometry(): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(this.pos), 3));
     if (this.col) g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(this.col), 3));
+    if (this.uv) g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(this.uv), 2));
     return g;
   }
   get empty() { return this.pos.length === 0; }
@@ -95,7 +106,7 @@ function cells(s0: number, s1: number, size: number, pitch: number, origin: numb
   return out;
 }
 
-interface Ctx { p: Project; layout: Layout; shaded: Shaded[]; H: number }
+interface Ctx { p: Project; layout: Layout; shaded: Shaded[]; H: number; onTexture?: () => void }
 
 function flatMesh(ctx: Ctx, m: Mesher, color: string, order = 0): THREE.Mesh {
   const mat = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
@@ -103,6 +114,39 @@ function flatMesh(ctx: Ctx, m: Mesher, color: string, order = 0): THREE.Mesh {
   const mesh = new THREE.Mesh(m.geometry(), mat);
   mesh.renderOrder = order;
   return mesh;
+}
+
+/** Decoded photo shared by the rebuilds that use the same data URL, so a rebuild does not decode it again. */
+let decoded: { src: string; img: HTMLImageElement } | null = null;
+
+/** Texture of a tile photo. It is disposed with the room; `onLoad` runs when a photo that was still decoding is ready. */
+function photoTexture(src: string, onLoad?: () => void): THREE.Texture {
+  if (decoded?.src !== src) decoded = { src, img: Object.assign(new Image(), { src }) };
+  const { img } = decoded;
+  const tex = new THREE.Texture(img);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  if (img.complete && img.naturalWidth > 0) tex.needsUpdate = true;
+  else img.addEventListener("load", () => { tex.needsUpdate = true; onLoad?.(); }, { once: true });
+  return tex;
+}
+
+/**
+ * Tile pieces of a surface as one mesh. With a photo every piece gets UVs from its position inside its own tile
+ * (turned with the tile for karo and jodełka, and by `tileFlip`), so a cut piece shows the matching part of the photo.
+ */
+function tileMesh(ctx: Ctx, sl: SurfaceLayout, t: TileSettings, lift: (p: Pt) => V3): THREE.Mesh {
+  const photo = t.look.photo;
+  const m = new Mesher(false, photo !== null);
+  const { w } = tileDims(t);
+  for (const piece of sl.pieces) {
+    const ring = sl.tiles[piece.tile]?.[0];
+    m.poly(piece.poly, lift, undefined, photo && ring ? tileUv(ring, w, tileFlip(piece.tile)) : undefined);
+  }
+  if (!photo) return flatMesh(ctx, m, t.look.tileColor);
+  const mat = new THREE.MeshBasicMaterial({ color: "#FFFFFF", map: photoTexture(photo, ctx.onTexture), side: THREE.DoubleSide });
+  ctx.shaded.push({ mat, base: new THREE.Color("#FFFFFF") });
+  return new THREE.Mesh(m.geometry(), mat);
 }
 
 /**
@@ -166,10 +210,9 @@ function wallNode(ctx: Ctx, seg: Segment, wl: SurfaceLayout | undefined): WallNo
     paint.poly(poly, lift(0));
   node.tiled.add(flatMesh(ctx, paint, p.wallColor));
   if (wl && tiledHere) {
-    const groutM = new Mesher(), tileM = new Mesher();
+    const groutM = new Mesher();
     for (const poly of wl.region) groutM.poly(poly, lift(LAYER));
-    for (const piece of wl.pieces) tileM.poly(piece.poly, lift(LAYER * 2));
-    node.tiled.add(flatMesh(ctx, groutM, p.wallTiles.look.groutColor), flatMesh(ctx, tileM, p.wallTiles.look.tileColor));
+    node.tiled.add(flatMesh(ctx, groutM, p.wallTiles.look.groutColor), tileMesh(ctx, wl, p.wallTiles, lift(LAYER * 2)));
   }
   const reveal = new Mesher(true);
   const frame = { at, out, dir };
@@ -226,10 +269,9 @@ function floorMeshes(ctx: Ctx, group: THREE.Group, ring: Pt[], boxH: number, fl:
     bare.poly([ring], flat);
     group.add(flatMesh(ctx, bare, FLOOR_BARE));
   } else {
-    const groutM = new Mesher(), tileM = new Mesher();
+    const groutM = new Mesher();
     for (const poly of fl.region) groutM.poly(poly, m(0));
-    for (const piece of fl.pieces) tileM.poly(piece.poly, m(LAYER));
-    group.add(flatMesh(ctx, groutM, p.floorTiles.look.groutColor), flatMesh(ctx, tileM, p.floorTiles.look.tileColor));
+    group.add(flatMesh(ctx, groutM, p.floorTiles.look.groutColor), tileMesh(ctx, fl, p.floorTiles, m(LAYER)));
   }
   group.add(line([...ring, ring[0]].map(([x, y]): V3 => [x, 0.2, y]), new THREE.LineBasicMaterial({ color: INK })));
 }
@@ -263,10 +305,10 @@ export function disposeRoom(root: THREE.Object3D) {
  * Whole room as one group. The heavy part (merged tile geometry per surface) depends only on `p` and `layout`;
  * `updateRoom` then switches front/back walls and selection per frame without rebuilding anything.
  */
-export function buildRoom(p: Project, layout: Layout, selected: WallId | null, azimuth: number): THREE.Group {
+export function buildRoom(p: Project, layout: Layout, selected: WallId | null, azimuth: number, onTexture?: () => void): THREE.Group {
   const ring = outline(p.shape), box = bboxOf(ring);
   const group = new THREE.Group();
-  const ctx: Ctx = { p, layout, shaded: [], H: p.shape.roomHeight };
+  const ctx: Ctx = { p, layout, shaded: [], H: p.shape.roomHeight, onTexture };
   floorMeshes({ ...ctx, shaded: [] }, group, ring, box.h, layout.floor);
   const nodes: WallNode[] = [];
   for (const seg of wallSegments(p.shape)) {

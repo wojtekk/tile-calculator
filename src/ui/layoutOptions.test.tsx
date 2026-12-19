@@ -187,7 +187,7 @@ describe("Drzwi wejściowe na karcie drzwi", () => {
   });
 
   const wallsHtml = (p: Project) =>
-    renderToStaticMarkup(<WallsStep project={p} issues={[]} wallId="E" onSelect={noop} dispatch={noop} />);
+    renderToStaticMarkup(<WallsStep project={p} issues={[]} wallId="E" dispatch={noop} />);
   const HINT = "Używane jako wejściowe, dopóki nie wskażesz innych drzwi.";
   it("WallsStep, entryDoorId null: podpowiedź na ścianie E i pole odznaczone", () => {
     const html = wallsHtml(defaultProject());
@@ -207,7 +207,7 @@ describe("Drzwi wejściowe na karcie drzwi", () => {
   });
   it("WallsStep wysyła setEntryDoor z id drzwi, a odznaczenie z null", () => {
     const sent: Action[] = [];
-    const el = WallsStep({ project: defaultProject(), issues: [], wallId: "E", onSelect: noop, dispatch: a => sent.push(a) });
+    const el = WallsStep({ project: defaultProject(), issues: [], wallId: "E", dispatch: a => sent.push(a) });
     const card = find(el, e => e.type === OpeningCard && (e.props.opening as { id: string }).id === "door-1")!;
     (card.props.onEntryChange as (on: boolean) => void)(true);
     (card.props.onEntryChange as (on: boolean) => void)(false);

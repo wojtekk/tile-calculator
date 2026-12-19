@@ -65,6 +65,18 @@ body {
   font-size: 11px; font-weight: 700; border-radius: var(--radius-s);
 }
 
+.step-toggle {
+  all: unset; box-sizing: border-box; display: flex; gap: 10px; align-items: baseline;
+  width: 100%; cursor: pointer; font: inherit;
+}
+.step-toggle:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; border-radius: var(--radius-s); }
+.step-toggle .sum { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--pencil); font-size: 11px; font-weight: 400; }
+.step-toggle .chev { color: var(--pencil); font-size: 11px; }
+.step-toggle > .chev:last-child { margin-left: auto; }
+.step-toggle .sum ~ .chev { margin-left: 0; }
+.step.collapsed { padding: 12px 0; }
+.step.collapsed h2 { margin: 0; }
+
 .shapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
 .shape {
   border: 1px solid var(--grout); background: var(--tile);
@@ -78,8 +90,6 @@ body {
 .shape[aria-pressed="true"] { border-color: var(--cobalt); color: var(--cobalt); box-shadow: inset 0 0 0 1px var(--cobalt); }
 .shape[aria-pressed="true"] svg path { stroke: var(--cobalt); fill: #E6EAF6; }
 
-.dims { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: start; }
-.dims .schema { background: var(--glaze); border-radius: var(--radius-m); padding: 6px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 10px; }
 
@@ -128,7 +138,8 @@ label.f { display: grid; gap: 3px; font-size: 12px; color: var(--pencil); }
 .warn { color: #8A5A0C; font-size: 12px; margin-top: 6px; display: flex; gap: 6px; }
 .warn::before { content: "!"; display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--ochre); color: #fff; font-weight: 800; font-size: 10px; flex: none; margin-top: 1px; }
 
-.add { display: flex; gap: 8px; margin-top: 10px; }
+.add { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.add .btn.icon { justify-content: center; }
 .btn {
   font: inherit; font-size: 13px; cursor: pointer;
   border: 1px solid var(--grout); background: var(--tile); color: var(--ink);

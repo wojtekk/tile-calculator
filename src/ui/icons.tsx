@@ -10,26 +10,28 @@ export const TrashIcon = () => (
   </svg>
 );
 
+/** Wall-panel icons: one colour (ink), outline only, so they read the same on any button state. */
+const INK = "#22272B";
+
 export const DoorIcon = () => (
-  <svg viewBox="0 0 22 22" aria-hidden="true">
-    <path d="M4 20.5h14" stroke="#22272B" strokeWidth="1.4" strokeLinecap="round" />
-    <rect x="6" y="2.5" width="10" height="18" rx="1" fill="#DCE3F7" stroke="#1E3A9E" strokeWidth="1.4" />
-    <circle cx="13.3" cy="12" r="1.1" fill="#C2841A" />
+  <svg viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke={INK} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 20.5h14" />
+    <rect x="6" y="2.5" width="10" height="18" rx="1" />
+    <circle cx="13.3" cy="12" r="0.6" />
   </svg>
 );
 
 export const WindowIcon = () => (
-  <svg viewBox="0 0 22 22" aria-hidden="true">
-    <rect x="3" y="4" width="16" height="13" rx="1" fill="#DCE3F7" stroke="#1E3A9E" strokeWidth="1.4" />
-    <path d="M11 4v13M3 10.5h16" stroke="#1E3A9E" strokeWidth="1.4" />
-    <path d="M2 19h18" stroke="#C2841A" strokeWidth="1.8" strokeLinecap="round" />
+  <svg viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke={INK} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="4" width="16" height="13" rx="1" />
+    <path d="M11 4v13M3 10.5h16M2 19.5h18" />
   </svg>
 );
 
 export const ZoneIcon = () => (
-  <svg viewBox="0 0 22 22" aria-hidden="true">
-    <rect x="3" y="4" width="16" height="14" rx="1" fill="#DCE3F7" stroke="#1E3A9E" strokeWidth="1.4" />
-    <path d="M3 8.7h16M3 13.3h16M8.3 4v14M13.7 4v14" stroke="#1E3A9E" strokeWidth="1" />
+  <svg viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke={INK} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="4" width="16" height="14" rx="1" />
+    <path d="M3 8.7h16M3 13.3h16M8.3 4v14M13.7 4v14" strokeWidth="1" />
   </svg>
 );
 

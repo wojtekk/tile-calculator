@@ -9,6 +9,7 @@ import { tileDims } from "../engine/layout";
 import { LayoutOptions } from "./LayoutOptions";
 import { LookFields } from "./LookFields";
 import { NumberField } from "./NumberField";
+import { Step, type StepFold } from "./Step";
 import { glueHint, packNote, wasteHint } from "./resultText";
 
 /** The wallsMatchFloor rule is on, the floor is Prosto, and the wall pitch differs from the floor pitch on either axis. */
@@ -47,10 +48,15 @@ const PATTERNS: { id: Pattern; label: string; swatch: ReactNode }[] = [
   { id: "herringbone", label: "Jodełka", swatch: <HerringboneSwatch /> },
 ];
 
-interface Props { project: Project; issues: Issue[]; layout: Layout; dispatch(a: Action): void }
+interface Props extends StepFold { project: Project; issues: Issue[]; layout: Layout; dispatch(a: Action): void }
+
+/** Collapsed header line: the wall tile size. */
+export function tilesSummary({ wallTiles }: Project): string {
+  return `${wallTiles.a}×${wallTiles.b} cm`;
+}
 
 /** Step 3: tile size, layout, waste, price, glue and grout, and the look; all for the selected surface. */
-export function TilesStep({ project, issues, layout, dispatch }: Props) {
+export function TilesStep({ project, issues, layout, dispatch, open, onToggle }: Props) {
   const [surface, setSurface] = useState<Surface>("wall");
   const t: TileSettings = surface === "wall" ? project.wallTiles : project.floorTiles;
   const mine = issues.filter(i => i.scope === "tiles" && i.surface === surface);
@@ -63,8 +69,7 @@ export function TilesStep({ project, issues, layout, dispatch }: Props) {
   const chemNum = (key: "thickness" | "gluePerM2" | "bagKg" | "packKg") => (v: number | null) => { if (v !== null) setChem({ [key]: v }); };
   const note = packNote(t);
   return (
-    <section className="step">
-      <h2><span className="n">3</span>Płytki</h2>
+    <Step n={3} title="Płytki" summary={tilesSummary(project)} open={open} onToggle={onToggle}>
       <div className="seg full" role="group" aria-label="Powierzchnia">
         <button type="button" aria-pressed={surface === "wall"} onClick={() => setSurface("wall")}>Ściany</button>
         <button type="button" aria-pressed={surface === "floor"} onClick={() => setSurface("floor")}>Podłoga</button>
@@ -151,6 +156,6 @@ export function TilesStep({ project, issues, layout, dispatch }: Props) {
       </div>
 
       <LookFields surface={surface} project={project} dispatch={dispatch} />
-    </section>
+    </Step>
   );
 }

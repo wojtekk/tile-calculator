@@ -13,10 +13,11 @@ const card = (o: ReturnType<typeof newOpening>) =>
   renderToStaticMarkup(<OpeningCard opening={o} neighbours={["A", "B"]} issues={[]} onChange={noop} onRemove={noop} />);
 
 describe("strefa w interfejsie", () => {
-  it("WallsStep ma przycisk + Strefa", () => {
+  it("WallsStep ma krótkie przyciski Drzwi, Okno, Strefa", () => {
     const p = defaultProject();
-    const html = renderToStaticMarkup(<WallsStep project={p} issues={[]} wallId="A" onSelect={noop} dispatch={noop} />);
-    expect(html).toContain("+ Strefa");
+    const html = renderToStaticMarkup(<WallsStep project={p} issues={[]} wallId="A" dispatch={noop} />);
+    for (const label of ["Drzwi", "Okno", "Strefa"]) expect(html).toContain(`</svg>${label}</button>`);
+    expect(html).not.toMatch(/Dodaj|\+ Strefa/);
   });
 
   it("karta strefy: nagłówek, przełącznik zaznaczony, Od podłogi, górna krawędź", () => {

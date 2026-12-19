@@ -8,11 +8,17 @@ import { HeightSuggest } from "./HeightSuggest";
 import { DoorIcon, WindowIcon, ZoneIcon } from "./icons";
 import { formatNumber, NumberField } from "./NumberField";
 import { OpeningCard } from "./OpeningCard";
-import { WallPicker } from "./WallPicker";
+import { Step, type StepFold } from "./Step";
 
-interface Props { project: Project; issues: Issue[]; wallId: WallId; onSelect(id: WallId): void; dispatch(a: Action): void }
+interface Props extends StepFold { project: Project; issues: Issue[]; wallId: WallId; dispatch(a: Action): void }
 
-export function WallsStep({ project, issues, wallId, onSelect, dispatch }: Props) {
+/** Collapsed header line: the selected wall and its length. */
+export function wallSummary(project: Project, wallId: WallId): string {
+  const seg = wallSegments(project.shape).find(s => s.id === wallId);
+  return seg ? `Ściana ${wallId}, ${formatNumber(seg.length)} cm` : "";
+}
+
+export function WallsStep({ project, issues, wallId, dispatch, open, onToggle }: Props) {
   const seg = wallSegments(project.shape).find(s => s.id === wallId);
   const wall = project.walls[wallId];
   if (!seg || !wall) return null;
@@ -23,9 +29,7 @@ export function WallsStep({ project, issues, wallId, onSelect, dispatch }: Props
   const pickedId = pickEntryDoor(project)?.opening.id;
   const entryPinned = project.entryDoorId !== null && pickedId === project.entryDoorId;
   return (
-    <section className="step">
-      <h2><span className="n">2</span>Ściany</h2>
-      <div className="wallplan"><WallPicker project={project} selected={wallId} onSelect={onSelect} /></div>
+    <Step n={2} title="Ściany" summary={wallSummary(project, wallId)} open={open} onToggle={onToggle}>
       <div className="wall-head"><b>Ściana {wallId}</b><span>{formatNumber(seg.length)} cm</span></div>
       <label className="toggle"><input type="checkbox" checked={wall.tiled}
         onChange={e => dispatch({ type: "setWall", wallId, patch: { tiled: e.target.checked } })} /> Kładziemy płytki na tej ścianie</label>
@@ -58,12 +62,12 @@ export function WallsStep({ project, issues, wallId, onSelect, dispatch }: Props
       ))}
       <div className="add">
         <button type="button" className="btn icon" onClick={() => dispatch({ type: "addOpening", wallId, openingType: "door" })}>
-          <DoorIcon />Dodaj drzwi</button>
+          <DoorIcon />Drzwi</button>
         <button type="button" className="btn icon" onClick={() => dispatch({ type: "addOpening", wallId, openingType: "window" })}>
-          <WindowIcon />Dodaj okno</button>
+          <WindowIcon />Okno</button>
         <button type="button" className="btn icon" onClick={() => dispatch({ type: "addOpening", wallId, openingType: "zone" })}>
-          <ZoneIcon />+ Strefa</button>
+          <ZoneIcon />Strefa</button>
       </div>
-    </section>
+    </Step>
   );
 }

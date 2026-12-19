@@ -6,6 +6,7 @@ import { useProject } from "./state/useProject";
 import { CostView } from "./ui/CostView";
 import { Header } from "./ui/Header";
 import { ListView } from "./ui/ListView";
+import { PlanSketch } from "./ui/PlanSketch";
 import { ResultCards } from "./ui/ResultCards";
 import { RoomStep } from "./ui/RoomStep";
 import { Stage, type StageView } from "./ui/Stage";
@@ -36,6 +37,7 @@ export function App() {
   const { project, dispatch, layout, results, issues, saveError } = useProject();
   const [view, setView] = useState<StageView>("list");
   const [pickedWall, setPickedWall] = useState<WallId>("A");
+  const [openStep, setOpenStep] = useState<"room" | "walls" | "tiles">("room");
   const [importError, setImportError] = useState<string | null>(null);
   const [help, setHelp] = useState<HelpSection | null>(null);
   const ids = wallIds(project.shape.kind);
@@ -59,9 +61,14 @@ export function App() {
           onImport={onImport}
           onExport={() => downloadJson(exportJson(project))}
           onNew={() => { if (window.confirm(NEW_PROJECT_PROMPT)) { setImportError(null); dispatch({ type: "reset" }); } }} />
-        <RoomStep project={project} issues={issues} dispatch={dispatch} />
-        <WallsStep project={project} issues={issues} wallId={wallId} onSelect={setPickedWall} dispatch={dispatch} />
-        <TilesStep project={project} issues={issues} layout={layout} dispatch={dispatch} />
+        <PlanSketch project={project} selected={wallId} dispatch={dispatch}
+          onSelect={id => { setPickedWall(id); setOpenStep("walls"); }} />
+        <RoomStep project={project} issues={issues} dispatch={dispatch}
+          open={openStep === "room"} onToggle={() => setOpenStep("room")} />
+        <WallsStep project={project} issues={issues} wallId={wallId} dispatch={dispatch}
+          open={openStep === "walls"} onToggle={() => setOpenStep("walls")} />
+        <TilesStep project={project} issues={issues} layout={layout} dispatch={dispatch}
+          open={openStep === "tiles"} onToggle={() => setOpenStep("tiles")} />
       </aside>
       <main className="stage">
         <Stage view={view} onView={setView}>

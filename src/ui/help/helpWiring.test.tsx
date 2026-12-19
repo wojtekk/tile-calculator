@@ -33,6 +33,8 @@ describe("help entry points", () => {
 
   it("icon in Opcje układania opens the article without collapsing the panel", () => {
     mountApp();
+    // Opcje układania live in section 3, which starts collapsed.
+    act(() => document.querySelectorAll<HTMLButtonElement>(".step-toggle")[2].click());
     const details = document.querySelector<HTMLDetailsElement>("details.layout-options")!;
     const b = helpBtn("Pomoc: opcje układania")!;
     expect(details.querySelector("summary")!.contains(b)).toBe(true);

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { areaMethod } from "./areaMethod";
 import { defaultProject, offRules } from "./defaults";
-import { entryDoor } from "./entry";
+import { entryDoor, wallLink } from "./entry";
 import { bboxOf, wallIds } from "./shape";
 import { layoutTiles, tileDims } from "./layout";
 import { floorRegion } from "./regions";
@@ -219,5 +219,96 @@ describe("layout rules in computeLayout", () => {
     const a = appliedRules(l, "floor");
     expect(new Set(a).size).toBe(a.length);
     expect(a).toEqual(expect.arrayContaining(l.floor!.applied));
+  });
+});
+
+describe("wallsMatchFloor in computeLayout", () => {
+  const withRule = (floorStart: "center" | "corner" = "center"): Project => {
+    const q = defaultProject();
+    q.layoutRules = { ...offRules(), wall: [{ id: "noNarrow", on: false }, { id: "wallsMatchFloor", on: true }] };
+    q.floorTiles = { ...q.floorTiles, start: floorStart };
+    q.wallTiles = { ...q.wallTiles, a: q.floorTiles.a, b: q.floorTiles.b, grout: q.floorTiles.grout };
+    return q;
+  };
+  const offGrid = (v: number, pitch: number) => { const d = ((v % pitch) + pitch) % pitch; return Math.min(d, pitch - d); };
+  /** Vertical tile edges (lower edge in the floor frame) of a wall, via the wall link. */
+  const edges = (q: Project, id: string) => {
+    const l = computeLayout(q);
+    const k = wallLink(q, id)!;
+    const w = tileDims(q.wallTiles).w;
+    const lo = l.walls[id].tiles.map(t => Math.min(...t.flatMap(r => r.map(([x]) => x))))
+      .map(u => (k.dir > 0 ? k.start + u : k.start - u - w));
+    return { l, k, lo };
+  };
+
+  test.each(["center", "corner"] as const)("wall A joints coincide with floor joints (floor start %s)", start => {
+    const q = withRule(start);
+    const { l, k, lo } = edges(q, "A");
+    const f = tileDims(q.floorTiles);
+    expect(lo.length).toBeGreaterThan(0);
+    for (const v of lo) expect(offGrid(v - l.floor!.origin![k.axis === "x" ? 0 : 1], f.w + f.g)).toBeLessThan(1e-6);
+  });
+
+  test("every wall of the rect room at rotations 0 and 90", () => {
+    for (const rotation of [0, 90] as const) {
+      const q = withRule();
+      q.shape = { ...q.shape, kind: "rect", dims: { A: 320, B: 260 }, rotation };
+      q.walls = Object.fromEntries(wallIds("rect").map(id => [id, { tiled: true, tileHeight: 232, customHeight: false, openings: [] }]));
+      q.floorTiles = { ...q.floorTiles, start: "corner", a: 50, b: 30 };
+      q.wallTiles = { ...q.wallTiles, a: 50, b: 30, grout: q.floorTiles.grout };
+      for (const id of wallIds("rect")) {
+        const { l, k, lo } = edges(q, id);
+        const f = tileDims(q.floorTiles);
+        const pitch = (k.axis === "x" ? f.w : f.h) + f.g;
+        const w = tileDims(q.wallTiles).w;
+        // equal sizes along the wall axis only when the floor size on that axis equals the wall tile width
+        if (Math.abs((k.axis === "x" ? f.w : f.h) - w) > 1e-9) continue;
+        for (const v of lo) expect(offGrid(v - l.floor!.origin![k.axis === "x" ? 0 : 1], pitch)).toBeLessThan(1e-6);
+      }
+    }
+  });
+
+  test("the L room: every wall, including the inner ones, matches", () => {
+    const q = withRule("corner");
+    for (const id of wallIds("L")) {
+      const { l, k, lo } = edges(q, id);
+      if (k.axis === "y") continue; // floor tiles are square, so both axes match; checked below
+      const f = tileDims(q.floorTiles);
+      for (const v of lo) expect(offGrid(v - l.floor!.origin![0], f.w + f.g)).toBeLessThan(1e-6);
+    }
+    for (const id of wallIds("L")) {
+      const { l, k, lo } = edges(q, id);
+      if (k.axis === "x") continue;
+      const f = tileDims(q.floorTiles);
+      for (const v of lo) expect(offGrid(v - l.floor!.origin![1], f.h + f.g)).toBeLessThan(1e-6);
+    }
+  });
+
+  test("the floor is built before the walls: walls follow the floor origin", () => {
+    const a = computeLayout(withRule("center")), b = computeLayout(withRule("corner"));
+    expect(a.floor!.origin).not.toEqual(b.floor!.origin);
+    // walls differ between the two projects only through the floor origin
+    const same = Object.keys(a.walls).every(id => a.walls[id].origin![0] === b.walls[id].origin![0]);
+    expect(same).toBe(false);
+  });
+
+  test("diamond floor: the rule changes nothing and reports nothing", () => {
+    const q = withRule();
+    q.floorTiles = { ...q.floorTiles, pattern: "diamond" };
+    const off = withRule();
+    off.floorTiles = q.floorTiles;
+    off.layoutRules = offRules();
+    const l = computeLayout(q), lo = computeLayout(off);
+    for (const id of Object.keys(l.walls)) {
+      expect(l.walls[id].origin).toEqual(lo.walls[id].origin);
+      expect(l.walls[id].applied).toEqual([]);
+    }
+  });
+
+  test("off by default and the default tile counts are unchanged", () => {
+    const d = defaultProject();
+    expect(d.layoutRules.wall.find(r => r.id === "wallsMatchFloor")!.on).toBe(false);
+    const l = computeLayout(d);
+    for (const w of Object.values(l.walls)) expect(w.applied).not.toContain("wallsMatchFloor");
   });
 });

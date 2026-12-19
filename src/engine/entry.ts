@@ -1,4 +1,4 @@
-import type { EntryDoor } from "./layout/rules";
+import type { EntryDoor, WallLink } from "./layout/rules";
 import { openingX } from "./openings";
 import { bboxOf, neighbours, outline, wallSegments, wallIds } from "./shape";
 import type { Opening, Project, WallId } from "./types";
@@ -26,4 +26,15 @@ export function entryDoor(p: Project): EntryDoor | null {
   return Math.abs(nx) > Math.abs(ny)
     ? { axis: "x", line: cx, interiorPositive: nx < 0, centre: cy }
     : { axis: "y", line: cy, interiorPositive: -ny < 0, centre: cx };
+}
+
+/** How the wall's x axis (from its `a` end) runs along a floor axis, in floor-region coordinates (y up). Null if the wall is unknown or not axis-aligned. */
+export function wallLink(p: Project, id: WallId): WallLink | null {
+  const seg = wallSegments(p.shape).find(s => s.id === id);
+  if (!seg) return null;
+  const dx = seg.b[0] - seg.a[0], dy = seg.b[1] - seg.a[1];
+  const H = bboxOf(outline(p.shape)).h;
+  if (Math.abs(dy) < 1e-9 && Math.abs(dx) > 1e-9) return { axis: "x", start: seg.a[0], dir: dx > 0 ? 1 : -1 };
+  if (Math.abs(dx) < 1e-9 && Math.abs(dy) > 1e-9) return { axis: "y", start: H - seg.a[1], dir: dy > 0 ? -1 : 1 };
+  return null;
 }

@@ -5,10 +5,18 @@ import type { Action } from "../state/reducer";
 import type { Layout } from "../engine/results";
 import { appliedRules } from "../engine/results";
 import { pickEntryDoor } from "../engine/entry";
+import { tileDims } from "../engine/layout";
 import { LayoutOptions } from "./LayoutOptions";
 import { LookFields } from "./LookFields";
 import { NumberField } from "./NumberField";
 import { glueHint, packNote, wasteHint } from "./resultText";
+
+/** Wall tile pitch across the wall differs from the floor pitch on either floor axis. */
+function pitchDiffers(p: Project): boolean {
+  const wl = tileDims(p.wallTiles), fl = tileDims(p.floorTiles);
+  const wp = wl.w + wl.g;
+  return Math.abs(wp - (fl.w + fl.g)) > 1e-9 || Math.abs(wp - (fl.h + fl.g)) > 1e-9;
+}
 
 const NO_RECT = "Jodełka wymaga płytki prostokątnej";
 
@@ -91,7 +99,7 @@ export function TilesStep({ project, issues, layout, dispatch }: Props) {
             onChange={v => setTiles({ perPack: v === null ? null : Math.round(v) })} /></label>
       </div>
       <LayoutOptions surface={surface} rules={project.layoutRules[surface === "wall" ? "wall" : "floor"]}
-        straight={t.pattern === "straight"} hasDoor={pickEntryDoor(project) !== null}
+        straight={t.pattern === "straight"} hasDoor={pickEntryDoor(project) !== null} pitchDiffers={pitchDiffers(project)}
         applied={appliedRules(layout, surface)} dispatch={dispatch} />
       <p className="hint">Podaj wymiar z opakowania lub karty technicznej</p>
       {note && <p className="hint">{note}</p>}

@@ -1,9 +1,9 @@
 import { areaMethod } from "./areaMethod";
 import { buy, chem } from "./chem";
 import { countPieces, narrowPieces, type Piece } from "./count";
-import { entryDoor } from "./entry";
+import { entryDoor, wallLink } from "./entry";
 import { layoutPlan, tileDims } from "./layout";
-import type { PlanCtx } from "./layout/rules";
+import type { FloorGrid, PlanCtx } from "./layout/rules";
 import { floorRegion, wallRegion } from "./regions";
 import { revealTiles } from "./reveals";
 import { surfaceReport, type SurfaceReport } from "./areas";
@@ -42,9 +42,12 @@ export function computeLayout(p: Project): Layout {
     : null;
   const walls: Record<WallId, SurfaceLayout> = {};
   if (blocking(issues, "wall").length === 0) {
-    const ctx: PlanCtx = { rules: p.layoutRules.wall, entry: null, floor: null, wall: null };
+    const grid: FloorGrid | null = floor?.origin && p.floorTiles.pattern === "straight" ? { origin: floor.origin, ...tileDims(p.floorTiles) } : null;
     for (const w of report.walls) {
-      if (w.hasTiles && w.length > 0 && (w.tileHeight > 0 || !w.tiled)) walls[w.id] = surfaceLayout(wallRegion(w), p.wallTiles, "wall", ctx);
+      if (w.hasTiles && w.length > 0 && (w.tileHeight > 0 || !w.tiled)) {
+        const ctx: PlanCtx = { rules: p.layoutRules.wall, entry: null, floor: grid, wall: grid ? wallLink(p, w.id) : null };
+        walls[w.id] = surfaceLayout(wallRegion(w), p.wallTiles, "wall", ctx);
+      }
     }
   }
   return { walls, floor, report, issues };

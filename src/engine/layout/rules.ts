@@ -61,6 +61,19 @@ export function planOrigins(box: Box, t: TileSettings, surface: Surface, ctx: Pl
         changed = true;
       }
       if (changed) applied.push("noNarrow");
+    } else if (r.id === "wallsMatchFloor") {
+      const f = ctx.floor, l = ctx.wall;
+      if (!wall || claimed.x || !f || !l) continue;
+      const pitch = (l.axis === "x" ? f.w : f.h) + f.g;
+      if (!(pitch > 0)) continue;
+      // Wall coordinate u of the tile whose floor-frame lower edge is a floor tile start edge; keep the one nearest the baseline.
+      const edge = l.axis === "x" ? f.origin[0] : f.origin[1];
+      const base = l.dir > 0 ? edge - l.start : l.start - edge - w;
+      const u = base + Math.round((o.x - base) / pitch) * pitch;
+      if (Math.abs(u - o.x) < EPS) continue;
+      o.x = u;
+      claimed.x = true;
+      applied.push("wallsMatchFloor");
     }
   }
   return { x0: o.x, y0: o.y, applied };

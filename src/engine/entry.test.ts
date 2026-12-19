@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_DIMS, defaultProject, defaultWalls } from "./defaults";
-import { entryDoor, pickEntryDoor } from "./entry";
+import { entryDoor, pickEntryDoor, wallLink } from "./entry";
 import { area, intersect, rect } from "./geom";
 import { newOpening } from "./openings";
 import { floorRegion } from "./regions";
-import { neighbours, wallIds, wallSegments } from "./shape";
+import { bboxOf, neighbours, outline, wallIds, wallSegments } from "./shape";
 import type { Project, Rotation, ShapeKind } from "./types";
 
 const inside = (p: Project, x: number, y: number) => area(intersect(floorRegion(p.shape), rect(x - 0.05, y - 0.05, 0.1, 0.1))) > 0.001;
@@ -80,5 +80,31 @@ describe("pickEntryDoor", () => {
   });
   it("returns null without doors", () => {
     expect(pickEntryDoor(project("T", 0))).toBeNull();
+  });
+});
+
+describe("wallLink", () => {
+  it.each(["rect", "L", "T"] as const)("u = 0 and u = length hit the wall corners in floor coordinates (%s)", kind => {
+    for (const rotation of [0, 90, 180, 270] as const) {
+      const p = project(kind, rotation);
+      const H = bboxOf(outline(p.shape)).h;
+      for (const s of wallSegments(p.shape)) {
+        const l = wallLink(p, s.id)!;
+        expect(l).not.toBeNull();
+        const horizontal = Math.abs(s.b[0] - s.a[0]) > Math.abs(s.b[1] - s.a[1]);
+        expect(l.axis).toBe(horizontal ? "x" : "y");
+        const [ca, cb] = horizontal ? [s.a[0], s.b[0]] : [H - s.a[1], H - s.b[1]];
+        expect(l.start + l.dir * 0).toBeCloseTo(ca, 9);
+        expect(l.start + l.dir * s.length).toBeCloseTo(cb, 0);
+      }
+    }
+  });
+  it("is null for an unknown wall", () => {
+    expect(wallLink(project("rect", 0), "Z")).toBeNull();
+  });
+  it("rect at rotation 0: A runs along x from the left, B up the right side", () => {
+    const p = project("rect", 0);
+    expect(wallLink(p, "A")).toEqual({ axis: "x", start: 0, dir: 1 });
+    expect(wallLink(p, "B")).toEqual({ axis: "y", start: 260, dir: -1 });
   });
 });

@@ -16,9 +16,9 @@ const floorRules: RuleState[] = [
   { id: "doorWall", on: true }, { id: "noNarrow", on: true }, { id: "viewAxis", on: false }];
 const wallRules: RuleState[] = [{ id: "noNarrow", on: true }, { id: "wallsMatchFloor", on: false }];
 
-interface Opts { surface?: "floor" | "wall"; rules?: RuleState[]; straight?: boolean; hasDoor?: boolean; applied?: RuleId[]; dispatch?(a: Action): void }
+interface Opts { surface?: "floor" | "wall"; rules?: RuleState[]; straight?: boolean; hasDoor?: boolean; applied?: RuleId[]; pitchDiffers?: boolean; dispatch?(a: Action): void }
 const props = (o: Opts) => ({ surface: o.surface ?? "floor", rules: o.rules ?? floorRules, straight: o.straight ?? true,
-  hasDoor: o.hasDoor ?? true, applied: o.applied ?? [], dispatch: o.dispatch ?? noop });
+  hasDoor: o.hasDoor ?? true, applied: o.applied ?? [], pitchDiffers: o.pitchDiffers, dispatch: o.dispatch ?? noop });
 const render = (o: Opts = {}) => renderToStaticMarkup(<LayoutOptions {...props(o)} />);
 
 /** Finds the first element in a rendered tree (function components are not expanded) matching the predicate. */
@@ -90,6 +90,14 @@ describe("panel Opcje układania", () => {
     expect(html).toContain("Unikaj wąskich pasków (&lt; ⅓ płytki)");
     expect(html).toContain("Pionowe fugi ścian w linii z fugami podłogi");
     expect(html).not.toContain("Zacznij od ściany");
+  });
+
+  it("ściany: podpowiedź o tej samej płytce tylko gdy rozstaw się różni", () => {
+    const hint = "Pełne wyrównanie tylko przy tej samej płytce na ścianach i podłodze.";
+    expect(render({ surface: "wall", rules: wallRules, pitchDiffers: true })).toContain(hint);
+    expect(render({ surface: "wall", rules: wallRules, pitchDiffers: false })).not.toContain(hint);
+    expect(render({ surface: "wall", rules: wallRules })).not.toContain(hint);
+    expect(render({ surface: "floor", pitchDiffers: true })).not.toContain(hint);
   });
 
   it("przełączenie i strzałka wysyłają setRule i moveRule", () => {

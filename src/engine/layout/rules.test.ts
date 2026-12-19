@@ -3,7 +3,7 @@ import type { Box } from "../geom";
 import type { RuleState, TileSettings } from "../types";
 import { defaultTiles } from "../defaults";
 import { tileDims } from "./index";
-import { NO_RULES, planOrigins, type EntryDoor, type PlanCtx } from "./rules";
+import { NO_RULES, planOrigins, type EntryDoor, type FloorGrid, type PlanCtx, type WallLink } from "./rules";
 import { axisOrigin, narrowestPiece } from "./start";
 
 const EPS = 1e-6;
@@ -186,5 +186,93 @@ describe("viewAxis", () => {
     expect(planOrigins(b, t, "floor", ctx(rules("viewAxis")))).toEqual(planOrigins(b, t, "floor", NO_RULES));
     const e: EntryDoor = { axis: "x", line: 77.3, interiorPositive: true, centre: 141.7 };
     expect(planOrigins(b, t, "wall", ctx(rules("viewAxis"), e))).toEqual(planOrigins(b, t, "wall", NO_RULES));
+  });
+});
+
+describe("wallsMatchFloor", () => {
+  const wallBox = box(0, 0, 320, 232);
+  const floorOrigin: [number, number] = [13.7, 41.2];
+  const link = (axis: "x" | "y", dir: 1 | -1, start: number): WallLink => ({ axis, start, dir });
+  const wctx = (f: FloorGrid | null, l: WallLink | null, r = rules("wallsMatchFloor")): PlanCtx =>
+    ({ rules: r, entry: null, floor: f, wall: l });
+  /** Floor-frame lower edge of the wall tile that starts at u. */
+  const floorLo = (l: WallLink, u: number, w: number) => (l.dir > 0 ? l.start + u : l.start - u - w);
+  const cases: { axis: "x" | "y"; dir: 1 | -1; start: number }[] = [];
+  for (const axis of ["x", "y"] as const) for (const dir of [1, -1] as const) for (const start of [0, 137.3, 260])
+    cases.push({ axis, dir, start });
+
+  it.each(cases)("equal pitch: every wall tile edge lands on a floor tile edge %o", ({ axis, dir, start }) => {
+    const t = tile({ start: "corner" });
+    const { w, h, g } = tileDims(t);
+    const f: FloorGrid = { origin: floorOrigin, w, h, g };
+    const l = link(axis, dir, start);
+    const p = planOrigins(wallBox, t, "wall", wctx(f, l));
+    const pitch = (axis === "x" ? w : h) + g;
+    for (let j = -2; j < 8; j++) {
+      const lo = floorLo(l, p.x0 + j * (w + g), w);
+      expect(offGrid(lo - floorOrigin[axis === "x" ? 0 : 1], pitch)).toBeLessThan(EPS);
+    }
+    expect(p.y0).toBe(0);
+    const base = planOrigins(wallBox, t, "wall", NO_RULES);
+    const moved = Math.abs(p.x0 - base.x0) > 1e-9;
+    expect(p.applied).toEqual(moved ? ["wallsMatchFloor"] : []);
+  });
+
+  it.each(cases)("different pitch: the first joint lands on the nearest floor edge %o", ({ axis, dir, start }) => {
+    const t = tile({ a: 30, b: 30, start: "corner" });
+    const ft = tile({ a: 59.8, b: 59.8 });
+    const { w, g } = tileDims(t);
+    const fd = tileDims(ft);
+    const f: FloorGrid = { origin: floorOrigin, w: fd.w, h: fd.h, g: fd.g };
+    const l = link(axis, dir, start);
+    const base = planOrigins(wallBox, t, "wall", NO_RULES);
+    const p = planOrigins(wallBox, t, "wall", wctx(f, l));
+    const pf = fd.w + fd.g;
+    expect(offGrid(floorLo(l, p.x0, w) - floorOrigin[axis === "x" ? 0 : 1], pf)).toBeLessThan(EPS);
+    expect(Math.abs(p.x0 - base.x0)).toBeLessThanOrEqual(pf / 2 + EPS);
+    expect(g).toBeGreaterThan(0);
+  });
+
+  it("flipping the direction changes the result (mutation guard)", () => {
+    const t = tile({ start: "corner" });
+    const { w, h, g } = tileDims(t);
+    const f: FloorGrid = { origin: floorOrigin, w, h, g };
+    const a = planOrigins(wallBox, t, "wall", wctx(f, link("x", 1, 100)));
+    const b = planOrigins(wallBox, t, "wall", wctx(f, link("x", -1, 100)));
+    expect(Math.abs(a.x0 - b.x0)).toBeGreaterThan(1e-6);
+  });
+
+  it("leaves the baseline untouched without floor, without link, on the floor surface, when off or when claimed", () => {
+    const t = tile({ start: "corner" });
+    const { w, h, g } = tileDims(t);
+    const f: FloorGrid = { origin: floorOrigin, w, h, g };
+    const l = link("x", 1, 100);
+    const base = planOrigins(wallBox, t, "wall", NO_RULES);
+    expect(planOrigins(wallBox, t, "wall", wctx(null, l))).toEqual(base);
+    expect(planOrigins(wallBox, t, "wall", wctx(f, null))).toEqual(base);
+    expect(planOrigins(wallBox, t, "wall", wctx(f, l, [{ id: "wallsMatchFloor", on: false }]))).toEqual(base);
+    const fl = planOrigins(box(0, 0, 250, 310), t, "floor", wctx(f, l));
+    expect(fl).toEqual(planOrigins(box(0, 0, 250, 310), t, "floor", NO_RULES));
+  });
+
+  it("does not report when the baseline already matches", () => {
+    const t = tile({ start: "corner" });
+    const { w, h, g } = tileDims(t);
+    const l = link("x", 1, 0);
+    const f: FloorGrid = { origin: [planOrigins(wallBox, t, "wall", NO_RULES).x0, 0], w, h, g };
+    expect(planOrigins(wallBox, t, "wall", wctx(f, l)).applied).toEqual([]);
+  });
+
+  it("noNarrow that claimed x wins over wallsMatchFloor placed after it", () => {
+    const t = tile({ start: "corner" });
+    const { w, h, g } = tileDims(t);
+    const f: FloorGrid = { origin: floorOrigin, w, h, g };
+    const l = link("x", 1, 100);
+    for (let len = 100; len <= 400; len += 7) {
+      const b = box(0, 0, len, 232);
+      const nn = planOrigins(b, t, "wall", wctx(f, l, rules("noNarrow")));
+      const both = planOrigins(b, t, "wall", wctx(f, l, rules("noNarrow", "wallsMatchFloor")));
+      if (nn.applied.includes("noNarrow")) expect(both).toEqual(nn);
+    }
   });
 });

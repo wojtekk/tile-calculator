@@ -21,12 +21,14 @@ interface Props {
   /** The pattern is Prosto; the rules do not apply to other patterns. */
   straight: boolean;
   hasDoor: boolean;
+  /** Wall and floor tile pitch differ, so wall joints can only partly line up with floor joints. */
+  pitchDiffers?: boolean;
   applied: RuleId[];
   dispatch(a: Action): void;
 }
 
 /** Ordered, tickable layout rules for one surface; the order is the priority. */
-export function LayoutOptions({ surface, rules, straight, hasDoor, applied, dispatch }: Props) {
+export function LayoutOptions({ surface, rules, straight, hasDoor, pitchDiffers, applied, dispatch }: Props) {
   const inEffect = rules.filter(r => applied.includes(r.id));
   return (
     <details className="layout-options" open>
@@ -48,6 +50,7 @@ export function LayoutOptions({ surface, rules, straight, hasDoor, applied, disp
       </ul>
       {inEffect.length > 0 && <p className="hint">Zastosowano: {inEffect.map(r => APPLIED_TEXT[r.id]).join(", ")}</p>}
       {surface === "floor" && !hasDoor && <p className="hint">Brak drzwi — zasady o drzwiach pominięte.</p>}
+      {surface === "wall" && pitchDiffers && <p className="hint">Pełne wyrównanie tylko przy tej samej płytce na ścianach i podłodze.</p>}
       {surface === "floor" && <p className="hint">Jeśli w korytarzu jest ta sama płytka, ustaw start tak, by fugi przechodziły przez próg.</p>}
     </details>
   );

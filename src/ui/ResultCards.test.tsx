@@ -26,7 +26,8 @@ describe("ResultCards: pasek w kolorze płytek", () => {
   it("ma plakietki z etykietami i nie ma starego kafla .big", () => {
     const { p, results } = setup();
     const h = html(p, results);
-    for (const l of ["Do kupienia", "Powierzchnia netto", "Z ułożenia", "Różnica metod"]) expect(h).toContain(l);
+    for (const l of ["Do kupienia", "Powierzchnia netto", "Z ułożenia", "Całe / docinane", "Różnica metod"]) expect(h).toContain(l);
+    expect(h).not.toContain("całe / docinane");
     expect(h).not.toMatch(/class="big/);
   });
 
@@ -52,6 +53,6 @@ describe("ResultCards: pasek w kolorze płytek", () => {
     const zero: Results = { ...results,
       walls: results.walls.ok ? { ...results.walls, revealTiles: 0 } : results.walls,
       floor: results.floor.ok ? { ...results.floor, revealTiles: 0 } : results.floor };
-    expect(html(p, zero)).not.toContain("ościeża");
+    expect(html(p, zero)).not.toContain("Ościeża");
   });
 });

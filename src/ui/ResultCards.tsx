@@ -39,8 +39,8 @@ function Card({ surface, title, res, look, wastePct, breakagePct }:
         {chem && <Chip label="Fuga">{groutText(chem.packs, chem.groutKg)}</Chip>}
         <Chip label="Powierzchnia netto">{m2Text(res.netCm2)}</Chip>
         <Chip label="Z ułożenia">{res.layoutSum} szt.</Chip>
-        <Chip label="całe / docinane" muted>{res.whole} / {res.cut}</Chip>
-        {res.revealTiles > 0 && <Chip label="ościeża" muted>{res.revealTiles}</Chip>}
+        <Chip label="Całe / docinane" muted>{res.whole} / {res.cut}</Chip>
+        {res.revealTiles > 0 && <Chip label="Ościeża" muted>{res.revealTiles}</Chip>}
         <Chip label={`Z powierzchni (+${wastePct} %)`}>{res.areaPcs} szt.</Chip>
         <Chip label="Różnica metod">{diffText(res.diffPcs, res.diffPct)}</Chip>
       </ul>

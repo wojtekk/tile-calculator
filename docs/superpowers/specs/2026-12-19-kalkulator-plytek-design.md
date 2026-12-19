@@ -100,6 +100,7 @@ Osobne ustawienia dla **ścian** i dla **podłogi**:
 - punkt startowy: `od środka` (domyślnie) / `od lewego dolnego narożnika`,
 - obrót układu 0°/90° (dla płytek prostokątnych w układzie prostym i dla kierunku jodełki),
 - zapas dla metody z powierzchni (domyślnie wg układu, edytowalny),
+- sztuk w paczce (domyślnie 8) i **cena za m²** (zł/m², domyślnie 120 — *moja decyzja, wartość przykładowa*; 0 lub puste = bez kosztu). Pod ceną podpowiedź „Koszt liczymy od pełnych paczek, bo tak kupisz płytki w sklepie”. Ściany i podłoga mają osobne ceny (przełącznik Ściany / Podłoga w kroku 3),
 - zapas na stłuczki dla metody z ułożenia (domyślnie 5 %, edytowalny),
 - sztuk w paczce (opcjonalnie) — wtedy wynik podaje też liczbę paczek; program pokazuje przy tym m² w paczce,
 - zdjęcie płytki ściennej i podłogowej (opcjonalne), kolor płytki ścian (gdy brak zdjęcia; domyślnie `#DDDDDD` — średni kolor zdjęcia płytki ściennej użytkownika), kolor płytki podłogi (domyślnie `#BAB5B4` — średni kolor zdjęcia płytki podłogowej użytkownika), kolor fugi, kolor ściany bez płytek (domyślnie biały `#FFFFFF`) — decyzja użytkownika. Gdy użytkownik wskaże zdjęcie, program może zaproponować kolor płytki jako średni kolor środka zdjęcia *(moja propozycja)*.
@@ -161,13 +162,14 @@ W aplikacji przy polu zapasu jest podpowiedź z zakresem i dopiskiem, że w mał
 Dwie karty, **Ściany** i **Podłoga**:
 - m² netto,
 - sztuki z ułożenia (w tym: całe / docinane), + zapas na stłuczki → **wynik główny** (wyróżniony),
-- m² do zakupu = wynik główny × powierzchnia płytki,
+- m² do zakupu = pełne paczki × sztuk w paczce × powierzchnia płytki (gdy nie podano sztuk w paczce: wynik główny × powierzchnia płytki),
 - sztuki z metody z powierzchni,
 - różnica między metodami (szt. i %),
-- paczki (gdy podano sztuk w paczce),
+- paczki (gdy podano sztuk w paczce), z polską odmianą liczebnika (1 paczka, 22 paczki, 7 paczek, 12 paczek),
+- **koszt** = paczki × sztuk w paczce × powierzchnia płytki × cena za m². Liczony od pełnych paczek, bo tak się kupuje w sklepie; gdy ceny nie podano, w tym miejscu jest „podaj cenę”. Kwota w złotych, bez groszy,
 - ostrzeżenia (błędy walidacji, wąskie paski).
 
-Dopisek: kupuj całość z jednej partii produkcyjnej.
+Pod obiema kartami pasek „Płytki razem (ściany … zł + podłoga … zł)” z sumą kosztu; znika, gdy żadna cena nie jest podana. Bez dopisku o partii produkcyjnej *(decyzja użytkownika)*.
 
 ### 7.5 Lista powierzchni
 Osobny widok „Lista” (obok 3D, Ściana, Podłoga) — tabela do sprawdzenia, skąd biorą się metry:

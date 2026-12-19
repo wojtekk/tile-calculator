@@ -220,7 +220,9 @@
   .facts .diff { color: var(--pencil); font-weight: 500; }
   .res .warn { grid-column: 1 / -1; margin-top: 0; }
 
-  .batch { grid-column: 1 / -1; font-size: 12px; color: var(--pencil); padding: 0 22px 12px; }
+  .facts .cost { color: var(--ink); font-weight: 700; }
+  .total { grid-column: 1 / -1; margin: 0; padding: 10px 20px 12px; border-top: 1px solid var(--grout); font-size: 13px; color: var(--pencil); display: flex; justify-content: space-between; gap: 12px; }
+  .total b { color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
 
 
   .schema { position: relative; }
@@ -342,8 +344,8 @@
     <section class="step">
       <h2><span class="n">3</span>Płytki</h2>
       <div class="seg full" role="group" aria-label="Powierzchnia">
-        <button aria-pressed="true">Ściany</button>
-        <button aria-pressed="false">Podłoga</button>
+        <button aria-pressed="true" data-surf="wall">Ściany</button>
+        <button aria-pressed="false" data-surf="floor">Podłoga</button>
       </div>
       <div class="patterns" role="group" aria-label="Układ">
         <button class="pattern" aria-pressed="true">
@@ -365,13 +367,17 @@
         <label class="f">Fuga<span class="in"><input value="2"><span class="u">mm</span></span></label>
         <label class="f">Start<span class="in"><select><option>od środka</option><option>od lewego narożnika</option></select></span></label>
         <label class="f">Obrót<span class="in"><select><option>pionowo</option><option>poziomo</option></select></span></label>
-        <label class="f">Szt. w paczce<span class="in"><input value="8"><span class="u">szt</span></span></label>
+        <label class="f">Szt. w paczce<span class="in"><input id="per-pack" value="8" inputmode="numeric"><span class="u">szt</span></span></label>
       </div>
       <div class="grid2" style="margin-top:8px">
         <label class="f">Zapas (z powierzchni)<span class="in"><input value="10"><span class="u">%</span></span></label>
         <label class="f">Na stłuczki (z ułożenia)<span class="in"><input value="5"><span class="u">%</span></span></label>
       </div>
       <p class="hint">Dla układu prostego zwykle 5–10 %. W małych łazienkach bierz górną granicę.</p>
+      <div class="grid2" style="margin-top:8px">
+        <label class="f">Cena<span class="in"><input id="price" value="120" inputmode="decimal"><span class="u">zł/m²</span></span></label>
+      </div>
+      <p class="hint">Koszt liczymy od pełnych paczek, bo tak kupisz płytki w sklepie.</p>
 
       <div class="photo">
         <div class="swatch" aria-hidden="true">+</div>
@@ -419,14 +425,15 @@
     </div>
 
     <section class="results" aria-label="Wynik">
-      <div class="res">
+      <div class="res" data-surf="wall">
         <div class="big">
           <span class="what">Ściany</span>
           <span class="num">172<small>szt.</small></span>
-          <span class="pk">22 paczki</span>
+          <span class="pk" data-r="pk"></span>
         </div>
         <dl class="facts">
-          <dt>Do kupienia</dt><dd>31,0 m²</dd>
+          <dt>Do kupienia</dt><dd data-r="m2"></dd>
+          <dt class="cost">Koszt</dt><dd class="cost" data-r="cost"></dd>
           <dt>Powierzchnia netto</dt><dd>26,84 m²</dd>
           <dt>Z ułożenia</dt><dd>164 szt.</dd>
           <dt class="diff">w tym docinanych</dt><dd class="diff">47</dd>
@@ -436,14 +443,15 @@
         </dl>
         <p class="warn">Ściana D: przy prawej krawędzi pasek 7 cm. Ustaw start „od lewego narożnika”, żeby go uniknąć.</p>
       </div>
-      <div class="res floor">
+      <div class="res floor" data-surf="floor">
         <div class="big">
           <span class="what">Podłoga</span>
           <span class="num">49<small>szt.</small></span>
-          <span class="pk">9 paczek</span>
+          <span class="pk" data-r="pk"></span>
         </div>
         <dl class="facts">
-          <dt>Do kupienia</dt><dd>7,8 m²</dd>
+          <dt>Do kupienia</dt><dd data-r="m2"></dd>
+          <dt class="cost">Koszt</dt><dd class="cost" data-r="cost"></dd>
           <dt>Powierzchnia netto</dt><dd>7,00 m²</dd>
           <dt>Z ułożenia</dt><dd>46 szt.</dd>
           <dt class="diff">w tym docinanych</dt><dd class="diff">18</dd>
@@ -451,7 +459,7 @@
           <dt>Różnica metod</dt><dd>+3 szt. (+7 %)</dd>
         </dl>
       </div>
-      <p class="batch">Kup całość z jednej partii produkcyjnej. Kolejna dostawa może mieć inny odcień.</p>
+      <p class="total" id="total"></p>
     </section>
   </main>
 </div>
@@ -861,8 +869,41 @@ function render() {
   }
 })();
 
+/* Purchase and cost. Piece counts are still mock values; packages, m² and cost follow from them.
+   You buy whole packages, so cost = packages × pieces per package × tile area × price per m². */
+const BUY = { wall: { pcs: 172, perPack: 8, price: 120 }, floor: { pcs: 49, perPack: 8, price: 120 } };
+let surf = "wall";
+const plN = (n, one, few, many) => n === 1 ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? few : many;
+const zl = v => v.toLocaleString("pl-PL", { maximumFractionDigits: 0 }) + " zł";
+const m2fmt = v => v.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " m²";
+const num = v => parseFloat(String(v).replace(",", "."));
+function renderCost() {
+  let total = 0;
+  const parts = [];
+  for (const [k, b] of Object.entries(BUY)) {
+    const card = document.querySelector(`.res[data-surf="${k}"]`);
+    const packs = Math.ceil(b.pcs / b.perPack);
+    const m2 = packs * b.perPack * S.tile.w * S.tile.h / 1e4;
+    const cost = m2 * b.price;
+    card.querySelector('[data-r="pk"]').textContent = `${packs} ${plN(packs, "paczka", "paczki", "paczek")}`;
+    card.querySelector('[data-r="m2"]').textContent = m2fmt(m2);
+    card.querySelector('[data-r="cost"]').textContent = b.price > 0 ? zl(cost) : "podaj cenę";
+    if (b.price > 0) { total += cost; parts.push(`${k === "wall" ? "ściany" : "podłoga"} ${zl(cost)}`); }
+  }
+  $("total").innerHTML = total > 0 ? `<span>Płytki razem (${parts.join(" + ")})</span><b>${zl(total)}</b>` : "";
+}
+function fillBuyForm() { $("price").value = String(BUY[surf].price).replace(".", ","); $("per-pack").value = BUY[surf].perPack; }
+document.querySelectorAll("button[data-surf]").forEach(btn => btn.addEventListener("click", () => {
+  surf = btn.dataset.surf;
+  btn.parentElement.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === btn));
+  fillBuyForm();
+}));
+$("price").addEventListener("input", e => { const v = num(e.target.value); BUY[surf].price = v >= 0 ? v : 0; renderCost(); });
+$("per-pack").addEventListener("input", e => { const v = Math.round(num(e.target.value)); if (v > 0) { BUY[surf].perPack = v; renderCost(); } });
+
 renderDims();
 render();
+renderCost();
 </script>
 </body>
 </html>

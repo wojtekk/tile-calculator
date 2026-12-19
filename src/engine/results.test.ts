@@ -1,0 +1,117 @@
+import { describe, expect, test } from "vitest";
+import { areaMethod } from "./areaMethod";
+import { defaultProject } from "./defaults";
+import { computeLayout, computeResults } from "./results";
+
+describe("computeResults", () => {
+  const p = defaultProject();
+  const r = computeResults(p, computeLayout(p));
+
+  test("domyślny projekt: ściany", () => {
+    if (!r.walls.ok) throw new Error("walls not ok");
+    expect(r.walls.netCm2).toBe(198929);
+    expect(r.walls.revealTiles).toBe(3);
+    expect(r.walls.layoutSum).toBe(r.walls.whole + r.walls.cut + 3);
+    expect(r.walls.layoutTotal).toBe(Math.ceil(r.walls.layoutSum * 1.05));
+    expect(r.walls.layoutTotal).toBeGreaterThanOrEqual(areaMethod(198929, { ...p.wallTiles, wastePct: 0 }));
+    expect(r.walls.areaPcs).toBe(areaMethod(198929, p.wallTiles));
+    expect(r.walls.diffPcs).toBe(r.walls.layoutTotal - r.walls.areaPcs);
+    expect(r.walls.chem).not.toBeNull();
+  });
+  test("domyślny projekt: podłoga", () => {
+    if (!r.floor.ok) throw new Error("floor not ok");
+    expect(r.floor.netCm2).toBe(46564);
+    expect(r.floor.revealTiles).toBe(0);
+    expect(r.floor.layoutSum).toBe(r.floor.whole + r.floor.cut);
+  });
+
+  test("okno poza ścianą blokuje ściany, nie podłogę", () => {
+    const q = defaultProject();
+    q.walls.A.openings[0].width = 5000;
+    const res = computeResults(q, computeLayout(q));
+    expect(res.walls.ok).toBe(false);
+    expect(res.floor.ok).toBe(true);
+  });
+
+  test("błąd kształtu blokuje obie powierzchnie", () => {
+    const q = defaultProject();
+    q.shape.dims.A = 0;
+    const res = computeResults(q, computeLayout(q));
+    expect(res.walls.ok).toBe(false);
+    expect(res.floor.ok).toBe(false);
+  });
+
+  test("błąd płytek ścian nie blokuje podłogi (zero i NaN nie zawieszają)", () => {
+    const q = defaultProject();
+    q.wallTiles = { ...q.wallTiles, a: 0 };
+    q.floorTiles = { ...q.floorTiles, b: NaN };
+    const res = computeResults(q, computeLayout(q));
+    expect(res.walls.ok).toBe(false);
+    expect(res.floor.ok).toBe(false);
+    const q2 = defaultProject();
+    q2.wallTiles = { ...q2.wallTiles, a: 0 };
+    const res2 = computeResults(q2, computeLayout(q2));
+    expect(res2.walls.ok).toBe(false);
+    expect(res2.floor.ok).toBe(true);
+  });
+
+  test("Review Focus 4: jodełka i kwadratowa płytka", () => {
+    const q = defaultProject();
+    q.wallTiles = { ...q.wallTiles, pattern: "herringbone" };
+    const layout = computeLayout(q);
+    expect(layout.walls).toEqual({});
+    const res = computeResults(q, layout);
+    expect(res.walls.ok).toBe(false);
+    if (res.walls.ok) return;
+    expect(res.walls.issues.map(i => i.message)).toContain("Jodełka wymaga płytki prostokątnej.");
+    expect(res.floor.ok).toBe(true);
+  });
+
+  test("jodełka prostokątna liczy się z przyciętych kawałków", () => {
+    const q = defaultProject();
+    q.wallTiles = { ...q.wallTiles, a: 60, b: 20, pattern: "herringbone" };
+    const layout = computeLayout(q);
+    const res = computeResults(q, layout);
+    if (!res.walls.ok) throw new Error("walls not ok");
+    const pieces = Object.values(layout.walls).reduce((s, l) => s + l.pieces.length, 0);
+    expect(res.walls.whole + res.walls.cut).toBe(pieces);
+  });
+
+  test("wąskie paski: ostrzeżenie tylko w układzie prostym", () => {
+    const q = defaultProject();
+    q.floorTiles = { ...q.floorTiles, a: 50, b: 50, start: "corner" };
+    const layout = computeLayout(q);
+    const res = computeResults(q, layout);
+    if (!res.floor.ok) throw new Error("floor not ok");
+    expect(res.floor.narrow).toBe(layout.floor!.narrow.length);
+    if (res.floor.narrow > 0) {
+      expect(res.floor.warnings).toEqual([`Wąskie paski przy krawędzi (${res.floor.narrow}). Spróbuj zmienić punkt startowy.`]);
+    }
+    const d = defaultProject();
+    d.floorTiles = { ...d.floorTiles, pattern: "diamond" };
+    const dr = computeResults(d, computeLayout(d));
+    if (!dr.floor.ok) throw new Error("floor not ok");
+    expect(dr.floor.narrow).toBe(0);
+    expect(dr.floor.warnings).toEqual([]);
+  });
+
+  test("ściany bez płytek: ok, zero sztuk", () => {
+    const q = defaultProject();
+    for (const w of Object.values(q.walls)) w.tiled = false;
+    const res = computeResults(q, computeLayout(q));
+    if (!res.walls.ok) throw new Error("walls not ok");
+    expect(res.walls.layoutTotal).toBe(0);
+    expect(res.walls.diffPct).toBe(0);
+  });
+
+  test("Review Focus 5: mozaika 2 × 2 cm w < 1,5 s", () => {
+    const q = defaultProject();
+    q.wallTiles = { ...q.wallTiles, a: 2, b: 2, grout: 2 };
+    q.floorTiles = { ...q.floorTiles, a: 2, b: 2, grout: 2 };
+    const t0 = performance.now();
+    const res = computeResults(q, computeLayout(q));
+    const ms = performance.now() - t0;
+    expect(res.walls.ok && res.floor.ok).toBe(true);
+    expect(ms).toBeLessThan(1500);
+  });
+});

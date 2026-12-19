@@ -70,7 +70,7 @@ Przy nazwie ściany w formularzu podana jest jej długość („Ściana E · 320
 
 Walidacja: wszystkie wymiary > 0, wycięcie/trzon mniejsze od obrysu; przy błędzie pole jest oznaczone, a wynik nie jest liczony.
 
-**Domyślny projekt** (wartości użytkownika, ładowane przy pierwszym uruchomieniu): kształt L, `A` 178, `F` 283, `C` 30, `D` 127 (wyliczane `B` 156, `E` 148), wysokość pomieszczenia 250, płytki do wysokości 232 na wszystkich ścianach. Drzwi 71 × 206 na ścianie `E`, 0 cm od ściany `F`, ościeże 0. Okno 83 × 71, ościeże 18, na ścianie `A`, 58 cm od ściany `F`, górna krawędź na 232 (od podłogi 161).
+**Domyślny projekt** (wartości użytkownika, ładowane przy pierwszym uruchomieniu): kształt L, `A` 178, `F` 283, `C` 30, `D` 127 (wyliczane `B` 156, `E` 148), wysokość pomieszczenia 269, płytki do wysokości 232 na wszystkich ścianach. Drzwi 71 × 206 na ścianie `E`, 0 cm od ściany `F`, ościeże 0. Okno 83 × 71, ościeże 18, na ścianie `A`, 58 cm od ściany `F`, górna krawędź na 232 (od podłogi 161).
 *Otwarte:* użytkownik zmierzył też `B` 152 i `E` 151, ale te pomiary nie domykają obrysu (`C + E` = 181 ≠ `A` 178, `B + D` = 279 ≠ `F` 283). Przy 4 wpisywanych wymiarach program wylicza `B` 156 i `E` 148.
 
 ### 5.2 Ściana
@@ -187,7 +187,7 @@ Wartości pochodzą z tych samych obliczeń co 7.1, więc suma ścian = m² nett
 - **Ściany z przodu jako przezroczyste kontury** (decyzja użytkownika): ściana jest „z przodu”, gdy jest zwrócona do kamery **albo** jej środek leży bliżej kamery niż środek pomieszczenia. Drugi warunek łapie ściany wcięcia w L/T, które patrzą wnętrzem w stronę kamery, ale zasłaniają resztę pokoju. Takie ściany rysowane są tylko przerywanym konturem na pełną wysokość (z linią wysokości płytek i obrysem otworów), bez wypełnienia — wnętrze zostaje widoczne. Pozostałe ściany są pełne, z płytkami.
 - Wybrana ściana (z planu w kroku 2) ma kobaltowy obrys — pełny albo przerywany, gdy jest z przodu.
 - Ściany z otworami, płytki do zadanej wysokości, powyżej kolor ściany; podłoga z płytkami.
-- **Ościeża widoczne w 3D:** otwór ma głębokość ościeża — przez otwór widać boczne ościeża, nadproże i (w oknie) parapet, a w głębi szybę lub skrzydło drzwi. Ościeże z `płytki na ościeżu` jest w płytkach, bez tej opcji — w kolorze ściany. Na ścianach rysowanych jako kontury ościeże pokazane jest tylko obrysem otworu.
+- **Ościeża widoczne w 3D:** otwór ma głębokość ościeża — przez otwór widać boczne ościeża, nadproże i (w oknie) parapet, a w głębi szybę lub skrzydło drzwi. Ościeże z `płytki na ościeżu` pokazuje siatkę płytek ze spoinami: rzędy i kolumny są przedłużeniem siatki ściany, więc spoiny na ościeżu trafiają w spoiny na ścianie, a w głąb ościeża każda płytka jest jednym dociętym paskiem o szerokości głębokości ościeża. Boki są w płytkach tylko do `płytki do wysokości`, a nadproże tylko gdy górna krawędź otworu jest na tej wysokości lub niżej. Bez tej opcji, a także na ścianie bez płytek, ościeże ma kolor ściany. Na ścianach rysowanych jako kontury ościeże pokazane jest tylko obrysem otworu.
 - Płytki rysowane z tych samych wielokątów co rzuty (instancjonowanie lub scalona geometria — decyzja buildera, ze względu na wydajność przy tysiącach płytek).
 
 ### 8.3 Zdjęcie płytki

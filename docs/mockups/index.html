@@ -454,7 +454,7 @@ const S = {
   shape: "L", rot: 0,
   // dimensions are lengths of the walls with the same letter
   dimsBy: { rect: { A: 320, B: 260 }, L: { A: 178, F: 283, C: 30, D: 127 }, T: { A: 320, B: 260, E: 120, D: 110, G: 100 } },
-  H: 250, current: null, view: "wall",
+  H: 269, current: null, view: "wall",
   off: new Set(), tileTo: {},
   tile: { w: 30, h: 60, g: 0.2 },
   az: 0.65,
@@ -734,16 +734,28 @@ function drawReveal(w, o, id, at, pts, ca, sa, ce, se) {
   el("polygon", { points: pts(front), fill: o.type === "door" ? "#9AA3A8" : "#BFD0E6" }, g); // what is seen beyond
   if (o.d > 0) {
     const vis = n => (n[0] * sa + n[1] * ca) * ce + n[2] * se > 0.01;
+    /* Each face is a strip: s runs along the opening edge (z for jambs, u for sill/lintel), t runs 0..d into the reveal.
+       Tiles continue the wall's grid (rows every tile height, columns every tile width), so joints line up with the wall;
+       across the depth each tile is one cut strip d wide. Jambs are tiled only up to "płytki do wysokości". */
+    const tH = S.off.has(w.i) ? 0 : tileTo(w.i), { w: tw, h: th } = S.tile;
+    const jamb = u => (s, t) => { const [x, y] = at(u, s); return [x + w.out[0] * t, y + w.out[1] * t, s]; };
+    const flat = z => (s, t) => { const [x, y] = at(s, z); return [x + w.out[0] * t, y + w.out[1] * t, z]; };
     const faces = [
-      { n: [dir[0], dir[1], 0], q: [at(x0, z0), deep(x0, z0), deep(x0, z1), at(x0, z1)], shade: 0.93 },   // left jamb
-      { n: [-dir[0], -dir[1], 0], q: [at(x1, z0), deep(x1, z0), deep(x1, z1), at(x1, z1)], shade: 0.86 }, // right jamb
-      { n: [0, 0, -1], q: [at(x0, z1), deep(x0, z1), deep(x1, z1), at(x1, z1)], shade: 0.8 },            // lintel
+      { n: [dir[0], dir[1], 0], f: jamb(x0), s0: z0, s1: z1, step: th, tileTo: Math.min(z1, tH), shade: 0.93 },   // left jamb
+      { n: [-dir[0], -dir[1], 0], f: jamb(x1), s0: z0, s1: z1, step: th, tileTo: Math.min(z1, tH), shade: 0.86 }, // right jamb
+      { n: [0, 0, -1], f: flat(z1), s0: x0, s1: x1, step: tw, tileTo: z1 <= tH ? x1 : x0, shade: 0.8 },           // lintel
     ];
-    if (o.type === "window") faces.push({ n: [0, 0, 1], q: [at(x0, z0), deep(x0, z0), deep(x1, z0), at(x1, z0)], shade: 1 }); // sill
-    faces.filter(f => vis(f.n)).forEach(f => {
-      const base = o.tiled ? [255, 255, 255] : [232, 225, 214];
-      const c = base.map(v => Math.round(v * f.shade)).join(",");
-      el("polygon", { points: pts(f.q), fill: `rgb(${c})`, stroke: o.tiled ? GROUT : "none", "stroke-width": .8 }, g);
+    if (o.type === "window") faces.push({ n: [0, 0, 1], f: flat(z0), s0: x0, s1: x1, step: tw, tileTo: z0 < tH ? x1 : x0, shade: 1 }); // sill
+    const rgb = (base, k) => `rgb(${base.map(v => Math.round(v * k)).join(",")})`;
+    const quad = (f, a, b, t0, t1) => pts([f(a, t0), f(b, t0), f(b, t1), f(a, t1)]);
+    faces.filter(fc => vis(fc.n)).forEach(fc => {
+      el("polygon", { points: quad(fc.f, fc.s0, fc.s1, 0, o.d), fill: rgb([232, 225, 214], fc.shade) }, g); // plaster
+      if (!o.tiled || fc.tileTo <= fc.s0) return;
+      el("polygon", { points: quad(fc.f, fc.s0, fc.tileTo, 0, o.d), fill: GROUT }, g);
+      for (let s = Math.floor(fc.s0 / fc.step) * fc.step; s < fc.tileTo; s += fc.step) {
+        const a = Math.max(s, fc.s0) + .6, b = Math.min(s + fc.step, fc.tileTo) - .6;
+        if (b > a) el("polygon", { points: quad(fc.f, a, b, .6, o.d - .6), fill: rgb([255, 255, 255], fc.shade) }, g);
+      }
     });
     el("polygon", { points: pts([deep(x0, z0), deep(x1, z0), deep(x1, z1), deep(x0, z1)]), fill: "none", stroke: INK, "stroke-opacity": .5 }, g);
   }

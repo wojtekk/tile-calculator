@@ -100,11 +100,11 @@ Osobne ustawienia dla **ścian** i dla **podłogi**:
 - punkt startowy: `od środka` (domyślnie) / `od lewego dolnego narożnika`,
 - obrót układu 0°/90° (dla płytek prostokątnych w układzie prostym i dla kierunku jodełki),
 - zapas dla metody z powierzchni (domyślnie wg układu, edytowalny),
-- **cena za m²** (zł/m², domyślnie 120 — *moja decyzja, wartość przykładowa*; 0 lub puste = bez kosztu). Pod ceną podpowiedź „Koszt liczymy od pełnych paczek, bo tak kupisz płytki w sklepie”. Ściany i podłoga mają osobne ceny (przełącznik Ściany / Podłoga w kroku 3),
+- **cena za m²** (zł/m², domyślnie 120 — *moja decyzja, wartość przykładowa*; 0 lub puste = bez kosztu). Pod ceną podpowiedź „Koszt liczymy od pełnych paczek, bo tak kupisz płytki w sklepie. Wyliczenie cen jest w widoku Kosztorys”. Ściany i podłoga mają osobne ceny (przełącznik Ściany / Podłoga w kroku 3),
 - zapas na stłuczki dla metody z ułożenia (domyślnie 5 %, edytowalny),
 - sztuk w paczce (opcjonalnie) — wtedy wynik podaje też liczbę paczek; program pokazuje przy tym m² w paczce,
 - klej i fuga (opcja „Licz klej i fugę”, osobno dla ścian i podłogi): grubość płytki, zużycie kleju, wielkość i cena worka kleju oraz opakowania fugi — szczegóły w 7.6,
-- zdjęcie płytki ściennej i podłogowej (opcjonalne), kolor płytki ścian (gdy brak zdjęcia; domyślnie `#DDDDDD` — średni kolor zdjęcia płytki ściennej użytkownika), kolor płytki podłogi (domyślnie `#BAB5B4` — średni kolor zdjęcia płytki podłogowej użytkownika), kolor fugi, kolor ściany bez płytek (domyślnie biały `#FFFFFF`) — decyzja użytkownika. Gdy użytkownik wskaże zdjęcie, program może zaproponować kolor płytki jako średni kolor środka zdjęcia *(moja propozycja)*.
+- wygląd, osobno dla ścian i podłogi, w kroku 3 pod tym samym przełącznikiem Ściany / Podłoga co ceny *(decyzja użytkownika; dawny osobny krok „Wygląd” znika)*: zdjęcie płytki (opcjonalne); dla ścian kolor płytki (gdy brak zdjęcia; domyślnie `#DDDDDD` — średni kolor zdjęcia płytki ściennej użytkownika), kolor fugi i kolor ściany bez płytek (domyślnie biały `#FFFFFF`); dla podłogi kolor płytki (domyślnie `#BAB5B4` — średni kolor zdjęcia płytki podłogowej użytkownika) i własny kolor fugi. Domyślnie obie fugi `#CDD2D1` *(moja decyzja)*. Gdy użytkownik wskaże zdjęcie, program może zaproponować kolor płytki jako średni kolor środka zdjęcia *(moja propozycja)*.
 
 Kolor niepokrytej ściany — jedno ustawienie globalne.
 
@@ -167,11 +167,10 @@ Dwie karty, **Ściany** i **Podłoga**:
 - sztuki z metody z powierzchni,
 - różnica między metodami (szt. i %),
 - paczki (gdy podano sztuk w paczce), z polską odmianą liczebnika (1 paczka, 22 paczki, 7 paczek, 12 paczek),
-- klej: liczba worków, kg i koszt (worki × cena worka), fuga: liczba opakowań, kg i koszt (opakowania × cena opakowania) — gdy włączona opcja z 7.6; koszt znika, gdy cena wynosi 0 lub jest pusta,
-- **koszt płytek** = paczki × sztuk w paczce × powierzchnia płytki × cena za m². Liczony od pełnych paczek, bo tak się kupuje w sklepie; gdy ceny nie podano, w tym miejscu jest „podaj cenę”. Kwota w złotych, bez groszy,
+- klej: liczba worków i kg, fuga: liczba opakowań i kg — gdy włączona opcja z 7.6,
 - ostrzeżenia (błędy walidacji, wąskie paski).
 
-Pod obiema kartami pasek „Razem (płytki … zł + klej … zł + fuga … zł)” z sumą kosztu dla ścian i podłogi łącznie; pokazuje tylko składniki z podaną ceną i znika, gdy żadnej ceny nie podano *(decyzja użytkownika: ceny kleju i fugi; podział sumy wg materiału — moja decyzja)*. Bez dopisku o partii produkcyjnej *(decyzja użytkownika)*.
+Karty nie pokazują cen ani paska z sumą pod spodem: koszty są w widoku Kosztorys (7.7) *(decyzja użytkownika)*. Bez dopisku o partii produkcyjnej *(decyzja użytkownika)*.
 
 ### 7.5 Lista powierzchni
 Osobny widok „Lista” (obok 3D, Ściana, Podłoga) — tabela do sprawdzenia, skąd biorą się metry:
@@ -188,6 +187,15 @@ Opcja `Licz klej i fugę` w kroku 3 (domyślnie włączona; po wyłączeniu pola
 - **fuga** [kg] = m² netto × (A + B) / (A × B) × C × D × 1,6 × 1,1, gdzie A, B to boki płytki, C grubość płytki, D szerokość spoiny (wszystko w mm), a 1,6 kg/dm³ to gęstość fugi cementowej (wzór podawany przez producentów fug); opakowania = zaokrąglenie w górę.
 
 Pola (osobno dla ścian i podłogi): grubość płytki (mm, domyślnie 7 — *decyzja użytkownika*), zużycie kleju (kg/m², domyślnie 5 na ścianach i 6,5 na podłodze), worek kleju (kg, domyślnie 25), opakowanie fugi (kg, domyślnie 2), cena worka kleju (zł, domyślnie 70) i cena opakowania fugi (zł, domyślnie 35) — ceny przykładowe, *moja decyzja*. Pod polami podpowiedź zależna od dłuższego boku płytki: do 20 cm paca 6 mm i 2,5–3 kg/m², do 40 cm 8 mm i 3,5–4, do 60 cm 10–12 mm i 5–6, powyżej 12 mm i 7–8; duży format na podłodze metodą kombinowaną (klej na podłoże i na płytkę) zwiększa zużycie o około 1,5 kg/m². Wartości orientacyjne: użytkownik wpisuje zużycie z worka konkretnego kleju *(moja decyzja)*.
+
+### 7.7 Kosztorys
+Osobny widok „Kosztorys” (obok 3D, Ściana, Podłoga, Lista) — tu są wszystkie wyliczenia cen; karty wyników pokazują tylko ilości *(decyzja użytkownika)*. Tabela z kolumnami Pozycja, Ilość, Cena, Wartość, osobno dla ścian i podłogi:
+- **płytki**: paczki i m² do zakupu (z 7.4) × cena za m² — koszt liczony od pełnych paczek,
+- **klej**: worki × cena worka, **fuga**: opakowania × cena opakowania (wiersze tylko przy włączonej opcji z 7.6),
+- wiersz „Ściany razem” / „Podłoga razem” i na końcu „Razem” dla całego pomieszczenia.
+
+Ceny wpisuje się w kroku 3, osobno dla ścian i podłogi. Cena 0 lub puste pole = pozycja bez ceny (w tabeli „—”, nie wchodzi do sumy). Kwoty w złotych, bez groszy. Tabela odświeża się przy każdej zmianie danych.
+
 ## 8. Wizualizacja (cel dodatkowy)
 
 ### 8.1 Rzuty (SVG)
@@ -218,7 +226,7 @@ Pola (osobno dla ścian i podłogi): grubość płytki (mm, domyślnie 7 — *de
 
 ```
 ┌──────────────────────────────┬──────────────────────────────────┐
-│ 1. Pomieszczenie             │  [3D] [Ściana] [Podłoga] [Lista] │
+│ 1. Pomieszczenie             │ 3D·Ściana·Podłoga·Lista·Kosztorys│
 │    kształt: (•)□ ( )L ( )T   │                                  │
 │    schemat ścian A, B, C…    │        widok 3D / rzut ściany    │
 │    wysokość 250 cm           │                                  │
@@ -227,8 +235,8 @@ Pola (osobno dla ścian i podłogi): grubość płytki (mm, domyślnie 7 — *de
 │    otwory: + drzwi + okno    │  ŚCIANY            PODŁOGA       │
 │ 3. Płytki: ściany | podłoga  │  18,4 m² netto     6,2 m² netto  │
 │  59,8×59,8, fuga 2 mm, prosto│  128 szt. (+5%)    42 szt. (+5%) │
-│    zapas 10 %, zdjęcie...    │  pow.: 121 szt.    pow.: 40 szt. │
-│ 4. Wygląd: kolor ściany      │  11 paczek         4 paczki      │
+│    zapas 10 %, ceny, klej    │  pow.: 121 szt.    pow.: 40 szt. │
+│    wygląd: kolory, zdjęcie   │  11 paczek         4 paczki      │
 └──────────────────────────────┴──────────────────────────────────┘
 ```
 W kroku 2 zamiast listy przycisków jest mały plan pomieszczenia (w aktualnym obrocie): klik w krawędź wybiera ścianę, wybrana jest pogrubiona kobaltem, ściany bez płytek — przerywane szare. Nad formularzem ściany: nazwa i długość wybranej.

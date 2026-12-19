@@ -163,6 +163,8 @@
   .photo { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
   .photo .swatch { width: 52px; height: 52px; border-radius: var(--radius-s); border: 1px solid var(--grout);
     background: repeating-linear-gradient(135deg, #e9ecec 0 6px, #f6f7f7 6px 12px); display: grid; place-items: center; color: var(--pencil); font-size: 18px; }
+  .look { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--grout); }
+  .look-h { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
   .colors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
   .color { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--pencil); }
   .color input { width: 28px; height: 28px; border: 1px solid var(--grout); border-radius: var(--radius-s); padding: 0; background: none; }
@@ -221,8 +223,6 @@
   .res .warn { grid-column: 1 / -1; margin-top: 0; }
 
   .facts .cost { color: var(--ink); font-weight: 700; }
-  .grand { grid-column: 1 / -1; margin: 0; padding: 10px 20px 12px; border-top: 1px solid var(--grout); font-size: 13px; color: var(--pencil); display: flex; justify-content: space-between; gap: 12px; }
-  .grand b { color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
   .chem { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--grout); }
   .chem .grid2 { margin-top: 2px; }
   [hidden] { display: none !important; }
@@ -263,6 +263,7 @@
   .list tr.off td { color: #A9B1B5; }
   .list tr.sum td { font-weight: 700; border-bottom: 1px solid var(--grout); }
   .list tr.total td { font-weight: 800; font-size: 15px; color: var(--cobalt); border-bottom: 0; padding-top: 10px; }
+  .list tr.grp td { font-weight: 700; color: var(--ink); padding-top: 14px; }
   .canvas.iso svg:active { cursor: grabbing; }
 
   @media (max-width: 1000px) {
@@ -380,7 +381,7 @@
       <div class="grid2" style="margin-top:8px">
         <label class="f">Cena<span class="in"><input id="price" value="120" inputmode="decimal"><span class="u">zł/m²</span></span></label>
       </div>
-      <p class="hint">Koszt liczymy od pełnych paczek, bo tak kupisz płytki w sklepie.</p>
+      <p class="hint">Koszt liczymy od pełnych paczek, bo tak kupisz płytki w sklepie. Wyliczenie cen jest w widoku Kosztorys.</p>
 
       <div class="chem">
         <label class="toggle"><input type="checkbox" id="chem-on" checked> Licz klej i fugę</label>
@@ -395,22 +396,24 @@
         <p class="hint" id="chem-hint"></p>
       </div>
 
-      <div class="photo">
-        <div class="swatch" aria-hidden="true">+</div>
-        <div>
-          <button class="btn">Wgraj zdjęcie płytki</button>
-          <p class="hint">Potem zaznaczysz na zdjęciu jedną płytkę.</p>
+      <div class="look">
+        <p class="look-h">Wygląd <span data-for="wall">ścian</span><span data-for="floor" hidden>podłogi</span></p>
+        <div class="colors" data-for="wall">
+          <label class="color"><input type="color" value="#dddddd"> Płytka</label>
+          <label class="color"><input type="color" value="#cdd2d1"> Fuga</label>
+          <label class="color"><input type="color" value="#ffffff"> Ściana bez płytek</label>
         </div>
-      </div>
-    </section>
-
-    <section class="step">
-      <h2><span class="n">4</span>Wygląd</h2>
-      <div class="colors">
-        <label class="color"><input type="color" value="#dddddd"> Płytka ścian</label>
-        <label class="color"><input type="color" value="#bab5b4"> Płytka podłogi</label>
-        <label class="color"><input type="color" value="#cdd2d1"> Fuga</label>
-        <label class="color"><input type="color" value="#ffffff"> Ściana</label>
+        <div class="colors" data-for="floor" hidden>
+          <label class="color"><input type="color" value="#bab5b4"> Płytka</label>
+          <label class="color"><input type="color" value="#cdd2d1"> Fuga</label>
+        </div>
+        <div class="photo">
+          <div class="swatch" aria-hidden="true">+</div>
+          <div>
+            <button class="btn">Wgraj zdjęcie płytki <span data-for="wall">ściennej</span><span data-for="floor" hidden>podłogowej</span></button>
+            <p class="hint">Potem zaznaczysz na zdjęciu jedną płytkę.</p>
+          </div>
+        </div>
       </div>
     </section>
   </aside>
@@ -424,6 +427,7 @@
           <button aria-pressed="true" data-view="wall">Ściana</button>
           <button aria-pressed="false" data-view="floor">Podłoga</button>
           <button aria-pressed="false" data-view="list">Lista</button>
+          <button aria-pressed="false" data-view="cost">Kosztorys</button>
         </div>
       </div>
       <div class="legend">
@@ -449,7 +453,6 @@
         </div>
         <dl class="facts">
           <dt>Do kupienia</dt><dd data-r="m2"></dd>
-          <dt class="cost">Koszt płytek</dt><dd class="cost" data-r="cost"></dd>
           <dt data-chem>Klej</dt><dd data-chem data-r="glue"></dd>
           <dt data-chem>Fuga</dt><dd data-chem data-r="grout"></dd>
           <dt>Powierzchnia netto</dt><dd>26,84 m²</dd>
@@ -469,7 +472,6 @@
         </div>
         <dl class="facts">
           <dt>Do kupienia</dt><dd data-r="m2"></dd>
-          <dt class="cost">Koszt płytek</dt><dd class="cost" data-r="cost"></dd>
           <dt data-chem>Klej</dt><dd data-chem data-r="glue"></dd>
           <dt data-chem>Fuga</dt><dd data-chem data-r="grout"></dd>
           <dt>Powierzchnia netto</dt><dd>7,00 m²</dd>
@@ -479,7 +481,6 @@
           <dt>Różnica metod</dt><dd>+3 szt. (+7 %)</dd>
         </dl>
       </div>
-      <p class="grand" id="total"></p>
     </section>
   </main>
 </div>
@@ -852,9 +853,10 @@ function drawList() {
 
 function drawView() {
   $("canvas").classList.toggle("iso", S.view === "iso");
-  $("canvas").classList.toggle("is-list", S.view === "list");
-  $("list").hidden = S.view !== "list";
-  ({ wall: drawWall, floor: drawFloor, iso: drawIso, list: drawList })[S.view]();
+  const isTable = S.view === "list" || S.view === "cost";
+  $("canvas").classList.toggle("is-list", isTable);
+  $("list").hidden = !isTable;
+  ({ wall: drawWall, floor: drawFloor, iso: drawIso, list: drawList, cost: () => {} })[S.view]();
   renderCost();
 }
 function setView(v) {
@@ -908,12 +910,22 @@ function chem(k, b, netCm2) {
   const glueKg = net * b.glue * CHEM_MARGIN;
   const groutKg = net * (A + B) / (A * B) * b.thick * D * GROUT_DENSITY * CHEM_MARGIN;
   const bags = Math.ceil(glueKg / b.bag), packs = Math.ceil(groutKg / b.pack);
-  const glueCost = bags * b.bagPrice, groutCost = packs * b.packPrice;
-  const withCost = cost => cost > 0 ? `, ${zl(cost)}` : "";
+  return { glueKg, groutKg, bags, packs };
+}
+const bagsTxt = n => `${n} ${plN(n, "worek", "worki", "worków")}`;
+const groutPacksTxt = n => `${n} ${plN(n, "opakowanie", "opakowania", "opakowań")}`;
+const tilePacksTxt = n => `${n} ${plN(n, "paczka", "paczki", "paczek")}`;
+/* One place for quantities and costs per surface: the result cards and the Kosztorys view both read it. */
+function buyFor(k, netCm2) {
+  const b = BUY[k];
+  const packs = Math.ceil(b.pcs / b.perPack);
+  const m2 = packs * b.perPack * S.tile.w * S.tile.h / 1e4;
+  const c = chemOn ? chem(k, b, netCm2) : null;
   return {
-    glue: `${bags} ${plN(bags, "worek", "worki", "worków")} (${kgFmt(glueKg)})${withCost(glueCost)}`,
-    grout: `${packs} ${plN(packs, "opakowanie", "opakowania", "opakowań")} (${kgFmt(groutKg)})${withCost(groutCost)}`,
-    glueCost, groutCost,
+    b, packs, m2, c,
+    tileCost: m2 * b.price,
+    glueCost: c ? c.bags * b.bagPrice : 0,
+    groutCost: c ? c.packs * b.packPrice : 0,
   };
 }
 /* Suggested adhesive consumption by the tile's longer side: bigger tiles need a deeper notched trowel. */
@@ -927,31 +939,46 @@ const zl = v => v.toLocaleString("pl-PL", { maximumFractionDigits: 0 }) + " zł"
 const m2fmt = v => v.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " m²";
 const num = v => parseFloat(String(v).replace(",", "."));
 function renderCost() {
-  /* Totals by material: tiles, adhesive, grout (each summed over walls and floor). */
-  const sum = { tiles: 0, glue: 0, grout: 0 };
+  /* Result cards show quantities only; prices live in the Kosztorys view. */
   const { wallsSum, floor } = surfaceRows();
   const netOf = { wall: wallsSum, floor };
-  for (const [k, b] of Object.entries(BUY)) {
+  for (const k of Object.keys(BUY)) {
+    const { packs, m2, c } = buyFor(k, netOf[k]);
     const card = document.querySelector(`.res[data-surf="${k}"]`);
     card.querySelectorAll("[data-chem]").forEach(e => e.hidden = !chemOn);
-    if (chemOn) {
-      const c = chem(k, b, netOf[k]);
-      card.querySelector('[data-r="glue"]').textContent = c.glue;
-      card.querySelector('[data-r="grout"]').textContent = c.grout;
-      sum.glue += c.glueCost; sum.grout += c.groutCost;
+    if (c) {
+      card.querySelector('[data-r="glue"]').textContent = `${bagsTxt(c.bags)} (${kgFmt(c.glueKg)})`;
+      card.querySelector('[data-r="grout"]').textContent = `${groutPacksTxt(c.packs)} (${kgFmt(c.groutKg)})`;
     }
-    const packs = Math.ceil(b.pcs / b.perPack);
-    const m2 = packs * b.perPack * S.tile.w * S.tile.h / 1e4;
-    const cost = m2 * b.price;
-    card.querySelector('[data-r="pk"]').textContent = `${packs} ${plN(packs, "paczka", "paczki", "paczek")}`;
+    card.querySelector('[data-r="pk"]').textContent = tilePacksTxt(packs);
     card.querySelector('[data-r="m2"]').textContent = m2fmt(m2);
-    card.querySelector('[data-r="cost"]').textContent = b.price > 0 ? zl(cost) : "podaj cenę";
-    if (b.price > 0) sum.tiles += cost;
   }
-  const label = { tiles: "płytki", glue: "klej", grout: "fuga" };
-  const parts = Object.entries(sum).filter(([, v]) => v > 0).map(([key, v]) => `${label[key]} ${zl(v)}`);
-  const total = sum.tiles + sum.glue + sum.grout;
-  $("total").innerHTML = total > 0 ? `<span>Razem (${parts.join(" + ")})</span><b>${zl(total)}</b>` : "";
+  if (S.view === "cost") drawCost();
+}
+/* Kosztorys: every priced item per surface, surface subtotals and a grand total. Price 0 or empty = item not priced. */
+function drawCost() {
+  caption.innerHTML = `<b>Kosztorys</b> · ceny podajesz w kroku 3, osobno dla ścian i podłogi`;
+  const { wallsSum, floor } = surfaceRows();
+  const netOf = { wall: wallsSum, floor };
+  const val = v => v > 0 ? zl(v) : "—";
+  const tr = (cls, cells) => `<tr class="${cls}">${cells.map((t, i) => `<td${i ? ' class="n"' : ""}>${t}</td>`).join("")}</tr>`;
+  let body = "", total = 0;
+  for (const [k, name] of [["wall", "Ściany"], ["floor", "Podłoga"]]) {
+    const { b, packs, m2, c, tileCost, glueCost, groutCost } = buyFor(k, netOf[k]);
+    const sub = tileCost + glueCost + groutCost;
+    total += sub;
+    body += tr("grp", [name, "", "", ""]);
+    body += tr("sub", ["Płytki", `${tilePacksTxt(packs)} · ${m2fmt(m2)}`, b.price > 0 ? `${plStr(b.price)} zł/m²` : "—", val(tileCost)]);
+    if (c) {
+      body += tr("sub", ["Klej", `${bagsTxt(c.bags)} po ${plStr(b.bag)} kg`, b.bagPrice > 0 ? `${plStr(b.bagPrice)} zł/worek` : "—", val(glueCost)]);
+      body += tr("sub", ["Fuga", `${groutPacksTxt(c.packs)} po ${plStr(b.pack)} kg`, b.packPrice > 0 ? `${plStr(b.packPrice)} zł/op.` : "—", val(groutCost)]);
+    }
+    body += tr("sum", [`${name} razem`, "", "", val(sub)]);
+  }
+  body += tr("total", ["Razem", "", "", val(total)]);
+  $("list").innerHTML = `<table>
+    <thead><tr><th>Pozycja</th><th class="n">Ilość</th><th class="n">Cena</th><th class="n">Wartość</th></tr></thead>
+    <tbody>${body}</tbody></table>`;
 }
 const CHEM_INPUTS = { thick: "thick", glue: "glue", bag: "glue-bag", pack: "grout-pack", bagPrice: "glue-price", packPrice: "grout-price" };
 const plStr = v => String(v).replace(".", ",");
@@ -973,6 +1000,7 @@ $("chem-on").addEventListener("change", e => {
 document.querySelectorAll("button[data-surf]").forEach(btn => btn.addEventListener("click", () => {
   surf = btn.dataset.surf;
   btn.parentElement.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === btn));
+  document.querySelectorAll("[data-for]").forEach(e => e.hidden = e.dataset.for !== surf);
   fillBuyForm();
 }));
 $("price").addEventListener("input", e => { const v = num(e.target.value); BUY[surf].price = v >= 0 ? v : 0; renderCost(); });

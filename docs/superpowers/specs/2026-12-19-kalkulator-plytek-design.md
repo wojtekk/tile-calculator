@@ -92,7 +92,7 @@ Walidacja: otwór musi mieścić się w ścianie (w poziomie i do wysokości pom
 ## 6. Płytki i układ
 
 Osobne ustawienia dla **ścian** i dla **podłogi**:
-- wymiar płytki `a × b` (cm, domyślnie 60 × 60 — decyzja użytkownika),
+- wymiar płytki `a × b` (cm, domyślnie 59,8 × 59,8 — decyzja użytkownika). Pole przyjmuje wymiar rzeczywisty (roboczy) z karty producenta, nie nominalny: płytka „60×60” rektyfikowana ma zwykle 59,7–59,8 cm, nierektyfikowana może odbiegać bardziej. Podpowiedź pod polem: „Podaj wymiar z opakowania lub karty technicznej”. Z fugą 2 mm moduł wynosi dokładnie 60 cm,
 - fuga `g` (mm, domyślnie 2 mm na ścianach, 3 mm na podłodze — *moja decyzja, typowe wartości*),
 - układ: `prosto` / `karo` / `jodełka`,
 - punkt startowy: `od środka` (domyślnie) / `od lewego dolnego narożnika`,
@@ -213,7 +213,7 @@ Wartości pochodzą z tych samych obliczeń co 7.1, więc suma ścian = m² nett
 │    → E · płytki do 210 cm    ├──────────────────────────────────┤
 │    otwory: + drzwi + okno    │  ŚCIANY            PODŁOGA       │
 │ 3. Płytki: ściany | podłoga  │  18,4 m² netto     6,2 m² netto  │
-│    60×60, fuga 2 mm, prosto  │  128 szt. (+5%)    42 szt. (+5%) │
+│  59,8×59,8, fuga 2 mm, prosto│  128 szt. (+5%)    42 szt. (+5%) │
 │    zapas 10 %, zdjęcie...    │  pow.: 121 szt.    pow.: 40 szt. │
 │ 4. Wygląd: kolor ściany      │  11 paczek         4 paczki      │
 └──────────────────────────────┴──────────────────────────────────┘

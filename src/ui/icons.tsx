@@ -35,4 +35,16 @@ export const ZoneIcon = () => (
   </svg>
 );
 
+const toolbar = { viewBox: "0 0 22 22", "aria-hidden": true, fill: "none", stroke: INK, strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+
+export const ImportIcon = () => (
+  <svg {...toolbar}><path d="M11 14V3M7 7l4-4 4 4M3.5 14v4.5h15V14" /></svg>
+);
+export const ExportIcon = () => (
+  <svg {...toolbar}><path d="M11 3v11M7 10l4 4 4-4M3.5 14v4.5h15V14" /></svg>
+);
+export const NewProjectIcon = () => (
+  <svg {...toolbar}><path d="M13 3H6a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 6 19h10a1.5 1.5 0 0 0 1.5-1.5V7.5zM13 3v4.5h4.5M11 11v5M8.5 13.5h5" /></svg>
+);
+
 export const SHAPE_PATHS = { rect: "M4 4h36v26H4z", L: "M4 4h22v12h14v14H4z", T: "M4 4h36v11H28v15H16V15H4z" } as const;

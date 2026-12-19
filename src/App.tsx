@@ -56,13 +56,15 @@ export function App() {
     <HelpContext.Provider value={{ open: setHelp }}>
     <div className="app">
       <aside className="form" aria-label="Dane pomieszczenia">
-        <Header
-          errors={[importError, saveError].filter((m): m is string => m !== null)}
-          onImport={onImport}
-          onExport={() => downloadJson(exportJson(project))}
-          onNew={() => { if (window.confirm(NEW_PROJECT_PROMPT)) { setImportError(null); dispatch({ type: "reset" }); } }} />
-        <PlanSketch project={project} selected={wallId} dispatch={dispatch}
-          onSelect={id => { setPickedWall(id); setOpenStep("walls"); }} />
+        <div className="pin">
+          <Header
+            errors={[importError, saveError].filter((m): m is string => m !== null)}
+            onImport={onImport}
+            onExport={() => downloadJson(exportJson(project))}
+            onNew={() => { if (window.confirm(NEW_PROJECT_PROMPT)) { setImportError(null); dispatch({ type: "reset" }); } }} />
+          <PlanSketch project={project} selected={wallId} dispatch={dispatch}
+            onSelect={id => { setPickedWall(id); setOpenStep("walls"); }} />
+        </div>
         <RoomStep project={project} issues={issues} dispatch={dispatch}
           open={openStep === "room"} onToggle={() => setOpenStep("room")} />
         <WallsStep project={project} issues={issues} wallId={wallId} dispatch={dispatch}

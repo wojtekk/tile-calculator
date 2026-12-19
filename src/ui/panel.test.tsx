@@ -13,13 +13,17 @@ import { surfaceTitle } from "./SurfaceStep";
 
 describe("Step", () => {
   it("otwarta pokazuje treść, a nie podsumowanie", () => {
-    const html = renderToStaticMarkup(<Step n={1} title="T" summary="S" open onToggle={() => {}}><p>treść</p></Step>);
+    const html = renderToStaticMarkup(<Step icon={<i className="ic" />} title="T" summary="S" open onToggle={() => {}}><p>treść</p></Step>);
     expect(html).toContain("treść");
     expect(html).not.toContain("S</span>");
     expect(html).toContain('aria-expanded="true"');
   });
+  it("ikona zamiast numeru w znaczniku sekcji", () => {
+    const html = renderToStaticMarkup(<Step icon={<i className="ic" />} title="T" open onToggle={() => {}}><p>x</p></Step>);
+    expect(html).toContain('<span class="n"><i class="ic"></i></span>');
+  });
   it("zwinięta chowa treść i pokazuje podsumowanie", () => {
-    const html = renderToStaticMarkup(<Step n={1} title="T" summary="Podsumowanie" open={false}><p>treść</p></Step>);
+    const html = renderToStaticMarkup(<Step icon={<i className="ic" />} title="T" summary="Podsumowanie" open={false}><p>treść</p></Step>);
     expect(html).not.toContain("treść");
     expect(html).toContain("Podsumowanie");
     expect(html).toContain('aria-expanded="false"');
@@ -68,6 +72,7 @@ describe("panel w App", () => {
     act(() => toggles()[0].click());
     expect(toggles().map(b => b.getAttribute("aria-expanded"))).toEqual(["true", "false"]);
     // The header names the picked wall, with its size and tiled area.
+    expect(host.querySelectorAll(".step-toggle .n svg").length).toBe(2);
     expect(toggles()[1].textContent).toContain("Ściana156 × 269 cm · 3,62 m²");
     // The floor is clickable too and swaps the section's content.
     click(host.querySelector('.wallplan [aria-label="Podłoga"]')!);

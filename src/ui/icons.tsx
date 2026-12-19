@@ -58,3 +58,17 @@ export const HelpIcon = () => (
 );
 
 export const SHAPE_PATHS = { rect: "M4 4h36v26H4z", L: "M4 4h22v12h14v14H4z", T: "M4 4h36v11H28v15H16V15H4z" } as const;
+
+/** Section markers: one colour, outline only. */
+export const RoomIcon = () => (
+  <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+    <path d="M3.5 3.5h8v5h5v8h-13z" />
+  </svg>
+);
+
+export const SurfaceIcon = () => (
+  <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round">
+    <rect x="3.5" y="3.5" width="13" height="13" rx="1" />
+    <path d="M3.5 10h13M10 3.5V10M6.75 10v6.5M13.25 10v6.5" />
+  </svg>
+);

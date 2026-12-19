@@ -197,7 +197,7 @@ Wartości pochodzą z tych samych obliczeń co 7.1, więc suma ścian = m² nett
 
 ## 9. Zapis danych
 - Automatyczny zapis całego projektu w `localStorage` przy każdej zmianie.
-- Eksport/import pliku JSON (z wersją schematu); zdjęcia w środku jako data URL.
+- Eksport/import pliku JSON (z wersją schematu); zdjęcia w środku jako data URL. Przyciski „Importuj” i „Eksportuj” stoją obok nazwy „Planner płytek” w nagłówku lewego panelu, przypiętym do góry: zostaje widoczny przy przewijaniu formularza.
 - „Nowy projekt” z potwierdzeniem.
 - Przy przekroczeniu limitu `localStorage` — komunikat i podpowiedź, żeby wyeksportować JSON albo zmniejszyć zdjęcie.
 

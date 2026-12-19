@@ -42,12 +42,16 @@
     overflow-y: auto;
     background: var(--tile);
     border-right: 1px solid var(--grout);
-    padding: 20px 22px 40px;
+    padding: 0 22px 40px;
   }
   .brand {
     display: flex; align-items: baseline; justify-content: space-between;
-    margin-bottom: 18px;
+    position: sticky; top: 0; z-index: 5;
+    margin: 0 -22px 2px; padding: 18px 22px 14px;
+    background: var(--tile);
+    border-bottom: 1px solid var(--grout);
   }
+  .brand + .step { border-top: 0; }
   .brand h1 {
     margin: 0;
     font-size: 20px;

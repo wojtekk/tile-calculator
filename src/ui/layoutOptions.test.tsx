@@ -106,7 +106,7 @@ describe("TilesStep z panelem", () => {
     const p = defaultProject();
     const html = renderToStaticMarkup(<TilesStep project={p} issues={[]} layout={computeLayout(p)} dispatch={noop} />);
     expect(html).toContain("Opcje układania");
-    expect(html).toContain("Start „od środka” obowiązuje, gdy żadna zasada nie ma zastosowania.");
+    expect(html).toContain("Gdy żadna z opcji układania poniżej nie wyznacza startu, płytki układamy od środka.");
     expect(html).not.toContain('class="hint">używane');
   });
 
@@ -114,9 +114,9 @@ describe("TilesStep z panelem", () => {
     const p = defaultProject();
     p.wallTiles = { ...p.wallTiles, start: "corner" };
     const html = renderToStaticMarkup(<TilesStep project={p} issues={[]} layout={computeLayout(p)} dispatch={noop} />);
-    expect(html).toContain("Start „od lewego narożnika” obowiązuje, gdy żadna zasada nie ma zastosowania.");
+    expect(html).toContain("Gdy żadna z opcji układania poniżej nie wyznacza startu, płytki układamy od lewego narożnika.");
     const label = html.slice(html.indexOf("Start<"), html.indexOf("Obrót"));
-    expect(label).not.toContain("obowiązuje");
+    expect(label).not.toContain("opcji układania");
   });
 });
 

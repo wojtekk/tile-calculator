@@ -1,6 +1,6 @@
 import type { Project, Surface, TileSettings } from "./types";
 import { inputDims, neighbours, wallSegments } from "./shape";
-import { openingX } from "./openings";
+import { isCutting, openingX } from "./openings";
 
 export interface Issue {
   scope: "shape" | "wall" | "tiles";
@@ -48,11 +48,15 @@ function wallIssues(p: Project): Issue[] {
     const valid: { id: string; x0: number; x1: number; y0: number; y1: number }[] = [];
     for (const o of wall.openings) {
       const x = openingX(o, seg.length, left);
+      const aboveRoom = o.sill + o.height > roomHeight + EPS;
+      const zoneTooHigh = o.type === "zone" && aboveRoom;
       const outside = o.width <= 0 || o.height <= 0 || x < -EPS || x + o.width > seg.length + EPS
-        || o.sill < -EPS || o.sill + o.height > roomHeight + EPS;
+        || o.sill < -EPS || (aboveRoom && !zoneTooHigh);
       if (outside) {
         out.push({ scope: "wall", wallId: seg.id, openingId: o.id, message: "Otwór wychodzi poza ścianę." });
-      } else {
+      } else if (zoneTooHigh) {
+        out.push({ scope: "wall", wallId: seg.id, openingId: o.id, message: "Strefa wychodzi ponad wysokość pomieszczenia." });
+      } else if (isCutting(o)) {
         valid.push({ id: o.id, x0: x, x1: x + o.width, y0: o.sill, y1: o.sill + o.height });
       }
     }

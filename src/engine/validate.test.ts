@@ -53,6 +53,42 @@ describe("validate", () => {
     expect(issues[0]).toMatchObject({ scope: "wall", wallId: "A", message: OUT });
   });
 
+  const zone = (over: Partial<Opening>): Opening => ({ ...newOpening("zone", "F"), ...over });
+  const TOP = "Strefa wychodzi ponad wysokość pomieszczenia.";
+
+  it("flags a zone sticking out of the wall length", () => {
+    const issues = validate(withA([zone({ width: 83, offset: 100 })]));
+    expect(issues.map(i => i.message)).toEqual([OUT]);
+  });
+
+  it("flags a zone whose top edge is above room height", () => {
+    const h = defaultProject().shape.roomHeight;
+    const issues = validate(withA([zone({ sill: 10, height: h })]));
+    expect(issues.map(i => i.message)).toEqual([TOP]);
+    expect(issues[0]).toMatchObject({ scope: "wall", wallId: "A" });
+  });
+
+  it("tiled zone may overlap window, door and another tiled zone", () => {
+    const issues = validate(withA([
+      win({ width: 60, offset: 10 }),
+      { ...newOpening("door", "F"), width: 60, offset: 80 },
+      zone({ width: 100, offset: 5, sill: 0, height: 150 }),
+      zone({ width: 100, offset: 20, sill: 0, height: 150 }),
+    ]));
+    expect(issues.filter(i => i.message === OVERLAP)).toEqual([]);
+    expect(issues).toEqual([]);
+  });
+
+  it("untiled zone overlapping a window is an overlap", () => {
+    const issues = validate(withA([win({ width: 60, offset: 10 }), zone({ tiled: false, width: 60, offset: 10, sill: 90, height: 50 })]));
+    expect(issues.map(i => i.message)).toEqual([OVERLAP, OVERLAP]);
+  });
+
+  it("two overlapping windows still overlap", () => {
+    const issues = validate(withA([win({ width: 60, offset: 10 }), win({ width: 60, offset: 30 })]));
+    expect(issues.map(i => i.message)).toEqual([OVERLAP, OVERLAP]);
+  });
+
   it("flags opening above room height", () => {
     const issues = validate(withA([win({ sill: 200, height: 100 })]));
     expect(issues.map(i => i.message)).toEqual([OUT]);

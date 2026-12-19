@@ -10,9 +10,11 @@ interface Props {
   issues: Issue[];
   onChange(patch: Partial<Opening>): void;
   onRemove(): void;
+  entry?: boolean;
+  onEntryChange?(on: boolean): void;
 }
 
-export function OpeningCard({ opening: o, neighbours, issues, onChange, onRemove }: Props) {
+export function OpeningCard({ opening: o, neighbours, issues, onChange, onRemove, entry, onEntryChange }: Props) {
   const door = o.type === "door";
   const zone = o.type === "zone";
   const zoneTiled = zone && o.tiled !== false;
@@ -27,6 +29,11 @@ export function OpeningCard({ opening: o, neighbours, issues, onChange, onRemove
       {zone && (
         <label className="toggle" style={{ margin: "0 0 8px" }}>
           <input type="checkbox" checked={zoneTiled} onChange={e => onChange({ tiled: e.target.checked })} /> Płytki w strefie
+        </label>
+      )}
+      {door && onEntryChange && (
+        <label className="toggle" style={{ margin: "0 0 8px" }}>
+          <input type="checkbox" checked={!!entry} onChange={e => onEntryChange(e.target.checked)} /> Drzwi wejściowe
         </label>
       )}
       <div className="grid3">

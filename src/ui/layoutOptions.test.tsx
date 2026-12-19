@@ -3,10 +3,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { defaultProject } from "../engine/defaults";
 import { computeLayout } from "../engine/results";
-import type { RuleId, RuleState } from "../engine/types";
+import { newOpening } from "../engine/openings";
+import type { Project, RuleId, RuleState } from "../engine/types";
 import type { Action } from "../state/reducer";
 import { LayoutOptions, RULE_LABELS } from "./LayoutOptions";
+import { OpeningCard } from "./OpeningCard";
 import { TilesStep } from "./TilesStep";
+import { WallsStep } from "./WallsStep";
 
 const noop = () => {};
 const floorRules: RuleState[] = [
@@ -109,5 +112,61 @@ describe("TilesStep z panelem", () => {
     const html = renderToStaticMarkup(<TilesStep project={p} issues={[]} layout={computeLayout(p)} dispatch={noop} />);
     expect(html).toContain("Opcje układania");
     expect(html).toContain("używane, gdy żadna zasada nie ma zastosowania");
+  });
+});
+
+describe("Drzwi wejściowe na karcie drzwi", () => {
+  type CardProps = Parameters<typeof OpeningCard>[0];
+  const cardProps = (type: "door" | "window" | "zone", extra: Partial<CardProps> = {}): CardProps =>
+    ({ opening: newOpening(type, "A"), neighbours: ["A", "B"], issues: [], onChange: noop, onRemove: noop, ...extra });
+  const cardHtml = (type: "door" | "window" | "zone", extra: Partial<CardProps> = {}) =>
+    renderToStaticMarkup(<OpeningCard {...cardProps(type, extra)} />);
+  const entryBox = (html: string) => html.match(/<input[^>]*type="checkbox"[^>]*>\s*Drzwi wejściowe/)?.[0] ?? null;
+
+  it("drzwi z onEntryChange: pole zaznaczone tylko gdy entry", () => {
+    expect(entryBox(cardHtml("door", { entry: false, onEntryChange: noop }))).not.toBeNull();
+    expect(entryBox(cardHtml("door", { entry: false, onEntryChange: noop }))).not.toContain("checked");
+    expect(entryBox(cardHtml("door", { entry: true, onEntryChange: noop }))).toContain("checked");
+  });
+  it("okno i strefa nigdy nie mają pola; karta bez propsa jak dotąd", () => {
+    expect(cardHtml("window", { entry: true, onEntryChange: noop })).not.toContain("Drzwi wejściowe");
+    expect(cardHtml("zone", { entry: true, onEntryChange: noop })).not.toContain("Drzwi wejściowe");
+    expect(cardHtml("door")).not.toContain("Drzwi wejściowe");
+  });
+  it("przełączenie wywołuje onEntryChange z nową wartością", () => {
+    const calls: boolean[] = [];
+    const el = OpeningCard(cardProps("door", { entry: false, onEntryChange: on => calls.push(on) }));
+    const box = find(el, e => e.type === "input" && e.props.type === "checkbox" && e.props.checked === false
+      && !e.props.disabled);
+    (box!.props.onChange as (e: { target: { checked: boolean } }) => void)({ target: { checked: true } });
+    expect(calls).toEqual([true]);
+  });
+
+  const wallsHtml = (p: Project) =>
+    renderToStaticMarkup(<WallsStep project={p} issues={[]} wallId="E" onSelect={noop} dispatch={noop} />);
+  const HINT = "Używane jako wejściowe, dopóki nie wskażesz innych drzwi.";
+  it("WallsStep, entryDoorId null: podpowiedź na ścianie E i pole odznaczone", () => {
+    const html = wallsHtml(defaultProject());
+    expect(html).toContain(`<p class="hint">${HINT}</p>`);
+    expect(entryBox(html)).not.toBeNull();
+    expect(entryBox(html)).not.toContain("checked");
+  });
+  it("WallsStep, entryDoorId door-1: pole zaznaczone, bez podpowiedzi", () => {
+    const html = wallsHtml({ ...defaultProject(), entryDoorId: "door-1" });
+    expect(entryBox(html)).toContain("checked");
+    expect(html).not.toContain(HINT);
+  });
+  it("WallsStep, nieaktualne id: jak brak wskazania", () => {
+    const html = wallsHtml({ ...defaultProject(), entryDoorId: "gone" });
+    expect(html).toContain(HINT);
+    expect(entryBox(html)).not.toContain("checked");
+  });
+  it("WallsStep wysyła setEntryDoor z id drzwi, a odznaczenie z null", () => {
+    const sent: Action[] = [];
+    const el = WallsStep({ project: defaultProject(), issues: [], wallId: "E", onSelect: noop, dispatch: a => sent.push(a) });
+    const card = find(el, e => e.type === OpeningCard && (e.props.opening as { id: string }).id === "door-1")!;
+    (card.props.onEntryChange as (on: boolean) => void)(true);
+    (card.props.onEntryChange as (on: boolean) => void)(false);
+    expect(sent).toEqual([{ type: "setEntryDoor", id: "door-1" }, { type: "setEntryDoor", id: null }]);
   });
 });

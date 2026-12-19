@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+import { pickEntryDoor } from "../engine/entry";
 import { neighbours, wallSegments } from "../engine/shape";
 import type { Issue } from "../engine/validate";
 import type { Project, WallId } from "../engine/types";
@@ -18,6 +20,8 @@ export function WallsStep({ project, issues, wallId, onSelect, dispatch }: Props
   const wallIssues = issues.filter(i => i.scope === "wall" && i.wallId === wallId);
   const heightIssue = wallIssues.find(i => i.field === "tileHeight");
   const nb = neighbours(project.shape, wallId);
+  const pickedId = pickEntryDoor(project)?.opening.id;
+  const entryPinned = project.entryDoorId !== null && pickedId === project.entryDoorId;
   return (
     <section className="step">
       <h2><span className="n">2</span>Ściany</h2>
@@ -40,10 +44,17 @@ export function WallsStep({ project, issues, wallId, onSelect, dispatch }: Props
         onPick={v => dispatch({ type: "setWall", wallId, patch: { tileHeight: v } })} />
 
       {wall.openings.map(o => (
-        <OpeningCard key={o.id} opening={o} neighbours={nb}
-          issues={wallIssues.filter(i => i.openingId === o.id)}
-          onChange={patch => dispatch({ type: "updateOpening", wallId, openingId: o.id, patch })}
-          onRemove={() => dispatch({ type: "removeOpening", wallId, openingId: o.id })} />
+        <Fragment key={o.id}>
+          <OpeningCard opening={o} neighbours={nb}
+            issues={wallIssues.filter(i => i.openingId === o.id)}
+            onChange={patch => dispatch({ type: "updateOpening", wallId, openingId: o.id, patch })}
+            onRemove={() => dispatch({ type: "removeOpening", wallId, openingId: o.id })}
+            entry={project.entryDoorId === o.id}
+            onEntryChange={o.type === "door"
+              ? on => dispatch({ type: "setEntryDoor", id: on ? o.id : null }) : undefined} />
+          {o.type === "door" && !entryPinned && pickedId === o.id &&
+            <p className="hint">Używane jako wejściowe, dopóki nie wskażesz innych drzwi.</p>}
+        </Fragment>
       ))}
       <div className="add">
         <button type="button" className="btn icon" onClick={() => dispatch({ type: "addOpening", wallId, openingType: "door" })}>

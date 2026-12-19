@@ -25,7 +25,7 @@ export function Stage({ view, onView, children }: Props) {
         <div className="legend">
           <span><i style={{ background: "#fff" }} />Cała płytka</span>
           <span><i style={{ background: "#DCE2F2" }} />Docinka</span>
-          <span><i style={{ background: "#fff", border: "2px solid #C2841A" }} />Wąski pasek</span>
+          <span><i style={{ background: "#fff", border: "2px solid #D0342C" }} />Wąski pasek</span>
           <span><i style={{ background: "#ffffff" }} />Ściana bez płytek</span>
         </div>
       </div>

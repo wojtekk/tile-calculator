@@ -11,6 +11,8 @@ import { RoomStep } from "./ui/RoomStep";
 import { Stage, type StageView } from "./ui/Stage";
 import { TilesStep } from "./ui/TilesStep";
 import { WallsStep } from "./ui/WallsStep";
+import { FloorPlan } from "./viz/FloorPlan";
+import { WallElevation } from "./viz/WallElevation";
 import "./styles.css";
 
 const NEW_PROJECT_PROMPT = "Zacząć nowy projekt? Obecny zostanie zastąpiony domyślnym.";
@@ -32,6 +34,7 @@ export function App() {
   const [importError, setImportError] = useState<string | null>(null);
   const ids = wallIds(project.shape.kind);
   const wallId = ids.includes(pickedWall) ? pickedWall : ids[0];
+  const wallSurface = layout.report.walls.find(w => w.id === wallId);
 
   async function onImport(file: File) {
     let text: string;
@@ -57,6 +60,11 @@ export function App() {
         <Stage view={view} onView={setView}>
           {view === "list" ? <ListView report={layout.report} />
             : view === "cost" ? <CostView project={project} results={results} />
+            : view === "wall" ? (wallSurface
+              ? <WallElevation wall={wallSurface} layout={layout.walls[wallId]} roomHeight={project.shape.roomHeight}
+                  look={project.wallTiles.look} wallColor={project.wallColor} />
+              : <div className="caption">Popraw wymiary pomieszczenia, żeby zobaczyć ścianę.</div>)
+            : view === "floor" ? <FloorPlan shape={project.shape} layout={layout.floor} look={project.floorTiles.look} />
             : <div className="caption">Ten widok pojawi się wkrótce.</div>}
         </Stage>
         <ResultCards project={project} results={results} />

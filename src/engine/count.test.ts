@@ -72,6 +72,20 @@ describe("floor", () => {
   });
 });
 
+describe("grout > 0 centering", () => {
+  it("edge inside the grout joint counts as a full tile: 120 cm, 59.8 tile, 2 mm", () => {
+    // pitch 60; joint variant x0 = 60.1 -> tiles [0.1, 59.9] and [60.1, 119.9] (2 whole);
+    // tile-middle variant x0 = 30.1 -> two ~29.9 cm edge pieces.
+    expect(axisOrigin(0, 120, 59.8, 0.2, "center")).toBeCloseTo(60.1, 9);
+  });
+  it("floor 120x120, 59.8 tiles, 3 mm grout gives 4 whole", () => {
+    // pitch 60.1; joint variant x0 = 60.15 -> per axis [0.05, 59.85] and [60.15, 119.95]
+    const tt = { ...defaultTiles("floor"), a: 59.8, b: 59.8, grout: 3 };
+    const r = floorRegion({ kind: "rect", dims: { A: 120, B: 120 }, rotation: 0, roomHeight: 250 });
+    expect(countPieces(r, layoutTiles(r, tt, "floor"), 59.8 * 59.8)).toMatchObject({ whole: 4, cut: 0 });
+  });
+});
+
 describe("axisOrigin", () => {
   it("corner starts at min", () => expect(axisOrigin(5, 100, 30, 0.2, "corner")).toBe(5));
   it("center prefers the variant with wider edge pieces, tie goes to tile-middle", () => {

@@ -15,10 +15,12 @@ export function axisOrigin(min: number, len: number, size: number, g: number, mo
   if (mode === "corner") return min;
   const pitch = size + g;
   const c = min + len / 2;
-  // A tile boundary exactly on the edge means a full tile there, not a zero-width piece.
-  const edge = (d: number) => (d === 0 ? size : Math.min(d, size));
+  // A tile boundary exactly on the edge (or inside the joint next to it) means a full tile, not a zero-width piece.
+  const full = (d: number) => (d === 0 ? size : Math.min(d, size));
+  // d = distance from the edge to the first tile start; the visible left piece is d - g.
+  const left = (d: number) => (d <= g + EPS ? size : Math.min(d - g, size));
   const narrowest = (x0: number) =>
-    Math.min(edge(mod(x0 - min, pitch)), edge(mod(min + len - x0, pitch)));
+    Math.min(left(mod(x0 - min, pitch)), full(mod(min + len - x0, pitch)));
   const tileMiddle = c - size / 2;
   const joint = c + g / 2;
   return narrowest(joint) > narrowest(tileMiddle) + EPS ? joint : tileMiddle;

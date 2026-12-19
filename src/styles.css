@@ -278,3 +278,8 @@ select.from { font: inherit; font-weight: 700; color: var(--cobalt); border: 0; 
 .brand .file { flex: none; gap: 2px; }
 .brand .btn.ghost { padding: 4px 5px; }
 .brand { flex-wrap: wrap; gap: 4px 12px; }
+
+/* result cards: long labels wrap instead of overflowing a narrow stage */
+.res { min-width: 0; }
+.res .facts { min-width: 0; }
+.res .facts dt, .res .facts dd { white-space: normal; }

@@ -3,8 +3,13 @@ import { exportJson, importJson } from "./state/storage";
 import { wallIds } from "./engine/shape";
 import type { WallId } from "./engine/types";
 import { useProject } from "./state/useProject";
+import { CostView } from "./ui/CostView";
 import { Header } from "./ui/Header";
+import { ListView } from "./ui/ListView";
+import { ResultCards } from "./ui/ResultCards";
 import { RoomStep } from "./ui/RoomStep";
+import { Stage, type StageView } from "./ui/Stage";
+import { TilesStep } from "./ui/TilesStep";
 import { WallsStep } from "./ui/WallsStep";
 import "./styles.css";
 
@@ -21,7 +26,8 @@ function downloadJson(text: string) {
 }
 
 export function App() {
-  const { project, dispatch, results, issues, saveError } = useProject();
+  const { project, dispatch, layout, results, issues, saveError } = useProject();
+  const [view, setView] = useState<StageView>("list");
   const [pickedWall, setPickedWall] = useState<WallId>("A");
   const [importError, setImportError] = useState<string | null>(null);
   const ids = wallIds(project.shape.kind);
@@ -45,13 +51,15 @@ export function App() {
           onNew={() => { if (window.confirm(NEW_PROJECT_PROMPT)) { setImportError(null); dispatch({ type: "reset" }); } }} />
         <RoomStep project={project} issues={issues} dispatch={dispatch} />
         <WallsStep project={project} issues={issues} wallId={wallId} onSelect={setPickedWall} dispatch={dispatch} />
+        <TilesStep project={project} issues={issues} dispatch={dispatch} />
       </aside>
       <main className="stage">
-        <div className="stage-bar" />
-        <div className="canvas">
-          <div className="caption">Podgląd pojawi się wkrótce.</div>
-          <div className="placeholder"><pre>{JSON.stringify(results, null, 2)}</pre></div>
-        </div>
+        <Stage view={view} onView={setView}>
+          {view === "list" ? <ListView report={layout.report} />
+            : view === "cost" ? <CostView project={project} results={results} />
+            : <div className="caption">Ten widok pojawi się wkrótce.</div>}
+        </Stage>
+        <ResultCards project={project} results={results} />
       </main>
     </div>
   );

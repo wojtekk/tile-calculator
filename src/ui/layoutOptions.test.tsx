@@ -106,7 +106,17 @@ describe("TilesStep z panelem", () => {
     const p = defaultProject();
     const html = renderToStaticMarkup(<TilesStep project={p} issues={[]} layout={computeLayout(p)} dispatch={noop} />);
     expect(html).toContain("Opcje układania");
-    expect(html).toContain("używane, gdy żadna zasada nie ma zastosowania");
+    expect(html).toContain("Start „od środka” obowiązuje, gdy żadna zasada nie ma zastosowania.");
+    expect(html).not.toContain('class="hint">używane');
+  });
+
+  it("podpowiedź Startu jest poza polem (nie rozciąga rzędu) i zależy od wyboru", () => {
+    const p = defaultProject();
+    p.wallTiles = { ...p.wallTiles, start: "corner" };
+    const html = renderToStaticMarkup(<TilesStep project={p} issues={[]} layout={computeLayout(p)} dispatch={noop} />);
+    expect(html).toContain("Start „od lewego narożnika” obowiązuje, gdy żadna zasada nie ma zastosowania.");
+    const label = html.slice(html.indexOf("Start<"), html.indexOf("Obrót"));
+    expect(label).not.toContain("obowiązuje");
   });
 });
 

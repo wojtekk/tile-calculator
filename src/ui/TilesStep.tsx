@@ -90,8 +90,7 @@ export function TilesStep({ project, issues, layout, dispatch }: Props) {
           <NumberField value={t.grout} unit="mm" min={0} invalid={bad("grout")} onChange={num("grout")} /></label>
         <label className="f">Start
           <span className="in"><select value={t.start} onChange={e => setTiles({ start: e.target.value as "center" | "corner" })}>
-            <option value="center">od środka</option><option value="corner">od lewego narożnika</option></select></span>
-          <span className="hint">używane, gdy żadna zasada nie ma zastosowania</span></label>
+            <option value="center">od środka</option><option value="corner">od lewego narożnika</option></select></span></label>
         <label className="f">Obrót
           <span className="in"><select value={t.rotation} onChange={e => setTiles({ rotation: Number(e.target.value) as 0 | 90 })}>
             <option value={0}>pionowo</option><option value={90}>poziomo</option></select></span></label>
@@ -99,6 +98,7 @@ export function TilesStep({ project, issues, layout, dispatch }: Props) {
           <NumberField value={t.perPack} unit="szt" min={1} allowEmpty invalid={bad("perPack")}
             onChange={v => setTiles({ perPack: v === null ? null : Math.round(v) })} /></label>
       </div>
+      <p className="hint">Start „{t.start === "center" ? "od środka" : "od lewego narożnika"}” obowiązuje, gdy żadna zasada nie ma zastosowania.</p>
       <LayoutOptions surface={surface} rules={project.layoutRules[surface === "wall" ? "wall" : "floor"]}
         straight={t.pattern === "straight"} hasDoor={pickEntryDoor(project) !== null} pitchDiffers={pitchDiffers(project)}
         applied={appliedRules(layout, surface)} dispatch={dispatch} />

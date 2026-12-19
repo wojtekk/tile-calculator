@@ -12,6 +12,7 @@ import { Stage, type StageView } from "./ui/Stage";
 import { TilesStep } from "./ui/TilesStep";
 import { WallsStep } from "./ui/WallsStep";
 import { FloorPlan } from "./viz/FloorPlan";
+import { Scene3D } from "./viz/Scene3D";
 import { WallElevation } from "./viz/WallElevation";
 import "./styles.css";
 
@@ -65,7 +66,7 @@ export function App() {
                   look={project.wallTiles.look} wallColor={project.wallColor} />
               : <div className="caption">Popraw wymiary pomieszczenia, żeby zobaczyć ścianę.</div>)
             : view === "floor" ? <FloorPlan shape={project.shape} layout={layout.floor} look={project.floorTiles.look} />
-            : <div className="caption">Ten widok pojawi się wkrótce.</div>}
+            : <Scene3D project={project} layout={layout} selected={wallId} />}
         </Stage>
         <ResultCards project={project} results={results} />
       </main>

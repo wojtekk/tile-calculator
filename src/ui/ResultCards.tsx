@@ -1,41 +1,50 @@
 import { m2 } from "../engine/format";
 import type { Results, SurfaceResult } from "../engine/results";
-import type { Project, Surface } from "../engine/types";
+import type { Look, Project, Surface } from "../engine/types";
+import { bandStyle } from "./contrast";
 import { diffText, glueText, groutText, packsText } from "./resultText";
 
 const m2Text = (cm2: number): string => `${m2(cm2)} m²`;
 
-function Card({ surface, title, res, wastePct, breakagePct }:
-  { surface: Surface; title: string; res: SurfaceResult; wastePct: number; breakagePct: number }) {
+function Chip({ label, children, muted }: { label: string; children: React.ReactNode; muted?: boolean }) {
+  return <li className={"chip" + (muted ? " diff" : "")}><span>{label}</span> <b>{children}</b></li>;
+}
+
+function Card({ surface, title, res, look, wastePct, breakagePct }:
+  { surface: Surface; title: string; res: SurfaceResult; look: Look; wastePct: number; breakagePct: number }) {
+  const cls = "res" + (surface === "floor" ? " floor" : "");
+  const style = bandStyle(look.tileColor);
   if (!res.ok) {
     const messages = [...new Set(res.issues.map(i => i.message))];
     return (
-      <div className={"res" + (surface === "floor" ? " floor" : "")}>
-        <div className="big"><span className="what">{title}</span><span className="num">—</span></div>
-        <div>{messages.map(m => <p key={m} className="warn">{m}</p>)}</div>
+      <div className={cls}>
+        <div className="band" style={style}><span className="what">{title}</span><span className="num">—</span></div>
+        <div className="msgs">{messages.map(m => <p key={m} className="warn">{m}</p>)}</div>
       </div>
     );
   }
   const { buy, chem } = res;
   return (
-    <div className={"res" + (surface === "floor" ? " floor" : "")}>
-      <div className="big">
+    <div className={cls}>
+      <div className="band" style={style}>
         <span className="what">{title}</span>
-        <span className="num" title={`Z ułożenia + ${breakagePct} % na stłuczki`}>{res.layoutTotal}<small>szt.</small></span>
-        <span className="pk">{buy.packs !== null ? packsText(buy.packs) : ""}</span>
+        <span className="count">
+          <span className="num" title={`Z ułożenia + ${breakagePct} % na stłuczki`}>{res.layoutTotal}<small>szt.</small></span>
+          <span className="pk">{buy.packs !== null ? packsText(buy.packs) : ""}</span>
+        </span>
       </div>
-      <dl className="facts">
-        <dt>Do kupienia</dt><dd>{m2Text(buy.m2 * 1e4)}</dd>
-        {chem && <><dt>Klej</dt><dd>{glueText(chem.bags, chem.glueKg)}</dd></>}
-        {chem && <><dt>Fuga</dt><dd>{groutText(chem.packs, chem.groutKg)}</dd></>}
-        <dt>Powierzchnia netto</dt><dd>{m2Text(res.netCm2)}</dd>
-        <dt>Z ułożenia</dt><dd>{res.layoutSum} szt.</dd>
-        <dt className="diff">całe / docinane</dt><dd className="diff">{res.whole} / {res.cut}</dd>
-        {res.revealTiles > 0 && <><dt className="diff">ościeża</dt><dd className="diff">{res.revealTiles}</dd></>}
-        <dt>Z powierzchni (+{wastePct} %)</dt><dd>{res.areaPcs} szt.</dd>
-        <dt>Różnica metod</dt><dd>{diffText(res.diffPcs, res.diffPct)}</dd>
-      </dl>
-      {res.warnings.map(w => <p key={w} className="warn">{w}</p>)}
+      <ul className="chips">
+        <Chip label="Do kupienia">{m2Text(buy.m2 * 1e4)}</Chip>
+        {chem && <Chip label="Klej">{glueText(chem.bags, chem.glueKg)}</Chip>}
+        {chem && <Chip label="Fuga">{groutText(chem.packs, chem.groutKg)}</Chip>}
+        <Chip label="Powierzchnia netto">{m2Text(res.netCm2)}</Chip>
+        <Chip label="Z ułożenia">{res.layoutSum} szt.</Chip>
+        <Chip label="całe / docinane" muted>{res.whole} / {res.cut}</Chip>
+        {res.revealTiles > 0 && <Chip label="ościeża" muted>{res.revealTiles}</Chip>}
+        <Chip label={`Z powierzchni (+${wastePct} %)`}>{res.areaPcs} szt.</Chip>
+        <Chip label="Różnica metod">{diffText(res.diffPcs, res.diffPct)}</Chip>
+      </ul>
+      <div className="msgs">{res.warnings.map(w => <p key={w} className="warn">{w}</p>)}</div>
     </div>
   );
 }
@@ -45,8 +54,8 @@ export function ResultCards({ project, results }: { project: Project; results: R
   const { wallTiles: w, floorTiles: f } = project;
   return (
     <section className="results" aria-label="Wynik">
-      <Card surface="wall" title="Ściany" res={results.walls} wastePct={w.wastePct} breakagePct={w.breakagePct} />
-      <Card surface="floor" title="Podłoga" res={results.floor} wastePct={f.wastePct} breakagePct={f.breakagePct} />
+      <Card surface="wall" title="Ściany" res={results.walls} look={w.look} wastePct={w.wastePct} breakagePct={w.breakagePct} />
+      <Card surface="floor" title="Podłoga" res={results.floor} look={f.look} wastePct={f.wastePct} breakagePct={f.breakagePct} />
     </section>
   );
 }

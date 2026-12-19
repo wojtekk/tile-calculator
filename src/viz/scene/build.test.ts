@@ -1,0 +1,84 @@
+import * as THREE from "three";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { defaultProject } from "../../engine/defaults";
+import { newOpening } from "../../engine/openings";
+import { computeLayout } from "../../engine/results";
+import type { Opening, Project } from "../../engine/types";
+import { buildRoom, type RoomData } from "./build";
+
+beforeAll(() => {
+  vi.stubGlobal("document", { createElement: () => ({ width: 0, height: 0, getContext: () => null }) });
+});
+
+const zone = (over: Partial<Opening>): Opening => ({ ...newOpening("zone", "D"), ...over });
+
+function project(tiled: boolean, openings: Opening[], tileHeight = 120): Project {
+  const p = defaultProject();
+  p.shape = { kind: "rect", dims: { A: 300, B: 260 }, rotation: 0, roomHeight: 260 };
+  p.walls = Object.fromEntries(["A", "B", "C", "D"].map(id =>
+    [id, { tiled: id === "A" ? tiled : true, tileHeight, customHeight: false, openings: id === "A" ? openings : [] }]));
+  return p;
+}
+
+/** Meshes of wall A (back side): [paint, grout, tiles, ...], and their vertex counts. */
+function wallA(p: Project) {
+  const room = buildRoom(p, computeLayout(p), null, 0.65);
+  const node = (room.userData.room as RoomData).nodes.find(n => n.id === "A")!;
+  const meshes = node.tiled.children.filter((c): c is THREE.Mesh => c instanceof THREE.Mesh);
+  const verts = (m: THREE.Mesh) => m.geometry.getAttribute("position").count;
+  const all = (g: THREE.Object3D) => { let n = 0; g.traverse(o => { if (o instanceof THREE.Mesh) n += verts(o); }); return n; };
+  /** Distance of a mesh's vertices behind the wall plane (along the outward normal): [min, max]. */
+  const behind = (m: THREE.Mesh): [number, number] => {
+    const pos = m.geometry.getAttribute("position"), [ox, oy] = node.seg.out;
+    const d = Array.from({ length: pos.count }, (_, i) => (pos.getX(i) - node.seg.a[0]) * ox + (pos.getZ(i) - node.seg.a[1]) * oy);
+    return [Math.min(...d), Math.max(...d)];
+  };
+  return { meshes, verts, behind, total: all(node.tiled) };
+}
+
+describe("buildRoom zones", () => {
+  it("untiled wall with a flat tiled zone: painted background kept whole, tiles and grout drawn", () => {
+    const { meshes, verts } = wallA(project(false, [zone({ width: 100, height: 200 })]));
+    expect(verts(meshes[0])).toBe(6); // paint: one full-wall rectangle, no hole
+    expect(meshes.length).toBeGreaterThanOrEqual(3);
+    expect(verts(meshes[2])).toBeGreaterThan(0); // tiles
+  });
+
+  it("a recess adds geometry compared with a flat zone", () => {
+    const flat = wallA(project(false, [zone({ width: 100, height: 200 })]));
+    const recess = wallA(project(false, [zone({ width: 100, height: 200, revealDepth: 10 })]));
+    expect(recess.total).toBeGreaterThan(flat.total);
+    expect(recess.verts(recess.meshes[0])).toBeGreaterThan(6); // wall paint has a hole for the recess
+  });
+
+  it("tiles inside a recess sit behind the wall plane, flat-zone tiles sit in front of it", () => {
+    const recess = wallA(project(false, [zone({ width: 100, height: 200, revealDepth: 10 })]));
+    const [lo, hi] = recess.behind(recess.meshes[2]);
+    expect(lo).toBeCloseTo(9.9, 5);
+    expect(hi).toBeCloseTo(9.9, 5);
+    const flat = wallA(project(false, [zone({ width: 100, height: 200 })]));
+    expect(flat.behind(flat.meshes[2])[1]).toBeLessThan(0);
+  });
+
+  it("untiled zone is a hole like a window and draws no zone tiles", () => {
+    const { meshes, verts } = wallA(project(true, [zone({ tiled: false, width: 100, height: 100, sill: 20 })]));
+    expect(verts(meshes[0])).toBeGreaterThan(6);
+  });
+
+  it("does not throw for sill 0, top at room height, or a zone sticking out of the wall", () => {
+    for (const o of [
+      zone({ height: 260, revealDepth: 8 }),
+      zone({ height: 400, revealDepth: 8, sill: 0 }),
+      zone({ width: 500, offset: 200, height: 100, revealDepth: 5 }),
+      zone({ tiled: false, height: 260 }),
+    ]) {
+      for (const tiled of [true, false]) expect(() => wallA(project(tiled, [o]))).not.toThrow();
+    }
+  });
+
+  it("a recess with sill 0 has no sill face, one with sill > 0 has", () => {
+    const floor = wallA(project(false, [zone({ height: 100, revealDepth: 8, tiledReveal: false })]));
+    const raised = wallA(project(false, [zone({ height: 100, sill: 50, revealDepth: 8, tiledReveal: false })]));
+    expect(raised.total).toBeGreaterThan(floor.total);
+  });
+});

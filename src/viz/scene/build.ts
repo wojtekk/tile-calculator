@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import { rect, subtract } from "../../engine/geom";
+import { intersect, rect, subtract } from "../../engine/geom";
 import { tileDims } from "../../engine/layout";
 import { axisOrigin } from "../../engine/layout/start";
-import { openingX } from "../../engine/openings";
+import { isCutting, openingX } from "../../engine/openings";
 import type { Layout, SurfaceLayout } from "../../engine/results";
 import { bboxOf, neighbours, outline, wallSegments } from "../../engine/shape";
-import type { Opening, Poly, Project, Pt, Segment, TileSettings, WallId } from "../../engine/types";
+import type { MultiPoly, Opening, Poly, Project, Pt, Segment, TileSettings, WallId } from "../../engine/types";
 import { tileFlip, tileUv } from "../photo";
 import { isFrontWall } from "./front";
 
@@ -131,17 +131,36 @@ function photoTexture(src: string, onLoad?: () => void): THREE.Texture {
   return tex;
 }
 
+/** A recess (wnęka) of a tiled zone: wall-plane rectangle whose tiled back sits `depth` behind the wall. */
+interface Recess { box: Poly; depth: number }
+
+/** Splits a region into the part on the wall plane and the parts inside each recess (with its depth). */
+function splitByRecesses(region: MultiPoly, recesses: Recess[]): { front: MultiPoly; back: { poly: Poly; depth: number }[] } {
+  let front = region;
+  const back: { poly: Poly; depth: number }[] = [];
+  for (const r of recesses) {
+    for (const poly of intersect(front, r.box)) back.push({ poly, depth: r.depth });
+    front = subtract(front, [r.box]);
+  }
+  return { front, back };
+}
+
 /**
  * Tile pieces of a surface as one mesh. With a photo every piece gets UVs from its position inside its own tile
  * (turned with the tile for karo and jodełka, and by `tileFlip`), so a cut piece shows the matching part of the photo.
  */
-function tileMesh(ctx: Ctx, sl: SurfaceLayout, t: TileSettings, lift: (p: Pt) => V3): THREE.Mesh {
+function tileMesh(ctx: Ctx, sl: SurfaceLayout, t: TileSettings, lift: (p: Pt) => V3,
+  recesses: Recess[] = [], liftBack: (depth: number) => (p: Pt) => V3 = () => lift): THREE.Mesh {
   const photo = t.look.photo;
   const m = new Mesher(false, photo !== null);
   const { w } = tileDims(t);
   for (const piece of sl.pieces) {
     const ring = sl.tiles[piece.tile]?.[0];
-    m.poly(piece.poly, lift, undefined, photo && ring ? tileUv(ring, w, tileFlip(piece.tile)) : undefined);
+    const uvOf = photo && ring ? tileUv(ring, w, tileFlip(piece.tile)) : undefined;
+    if (recesses.length === 0) { m.poly(piece.poly, lift, undefined, uvOf); continue; }
+    const { front, back } = splitByRecesses([piece.poly], recesses);
+    for (const poly of front) m.poly(poly, lift, undefined, uvOf);
+    for (const b of back) m.poly(b.poly, liftBack(b.depth), undefined, uvOf);
   }
   if (!photo) return flatMesh(ctx, m, t.look.tileColor);
   const mat = new THREE.MeshBasicMaterial({ color: "#FFFFFF", map: photoTexture(photo, ctx.onTexture), side: THREE.DoubleSide });
@@ -159,24 +178,28 @@ function addReveal(m: Mesher, o: Opening, x0: number, p: Project, seg: Segment, 
   const { at, out, dir } = frame;
   const x1 = x0 + o.width, z0 = o.sill, z1 = Math.min(o.sill + o.height, H), d = o.revealDepth;
   const pane = Math.max(d, 0.3);
-  const beyond = new THREE.Color(o.type === "door" ? DOOR_BEYOND : WINDOW_BEYOND);
+  const tiledZone = o.type === "zone" && o.tiled !== false;
+  // the back of a tiled recess is tiled too, so what is seen beyond is grout
+  const beyond = new THREE.Color(tiledZone ? p.wallTiles.look.groutColor : o.type === "door" ? DOOR_BEYOND : WINDOW_BEYOND);
   const deep = (u: number, z: number) => add(at(u, z), out, pane);
   m.quad(deep(x0, z0), deep(x1, z0), deep(x1, z1), deep(x0, z1), beyond);
   if (d <= 0) return;
 
   const t = p.wallTiles, { w: tw, h: th, g } = tileDims(t);
   const uOrigin = t.pattern === "straight" ? axisOrigin(0, seg.length, tw, g, t.start) : 0;
-  const withTiles = tiled && o.tiledReveal;
+  const withTiles = tiled && (tiledZone || o.tiledReveal);
   const bare = new THREE.Color(p.wallColor), grout = new THREE.Color(t.look.groutColor), tile = new THREE.Color(t.look.tileColor);
   const jamb = (u: number) => (s: number, k: number): V3 => add(at(u, s), out, k);
   const flat = (z: number) => (s: number, k: number): V3 => add(at(s, z), out, k);
   const up: V3 = [0, 1, 0], down: V3 = [0, -1, 0];
   const neg = (v: V3): V3 => [-v[0], -v[1], -v[2]];
+  const topFace = o.type === "zone" && z1 >= H ? [] : [
+    { f: flat(z1), n: down, s0: x0, s1: x1, size: tw, origin: uOrigin, to: z1 <= tH ? x1 : x0, shade: 0.8 }];
   const faces = [
     { f: jamb(x0), n: dir, s0: z0, s1: z1, size: th, origin: 0, to: Math.min(z1, tH), shade: 0.93 },
     { f: jamb(x1), n: neg(dir), s0: z0, s1: z1, size: th, origin: 0, to: Math.min(z1, tH), shade: 0.86 },
-    { f: flat(z1), n: down, s0: x0, s1: x1, size: tw, origin: uOrigin, to: z1 <= tH ? x1 : x0, shade: 0.8 },
-    ...(o.type === "window" ? [{ f: flat(z0), n: up, s0: x0, s1: x1, size: tw, origin: uOrigin, to: z0 < tH ? x1 : x0, shade: 1 }] : []),
+    ...topFace,
+    ...(o.type === "window" || (o.type === "zone" && z0 > 0) ? [{ f: flat(z0), n: up, s0: x0, s1: x1, size: tw, origin: uOrigin, to: z0 < tH ? x1 : x0, shade: 1 }] : []),
   ];
   for (const fc of faces) {
     const strip = (a: number, b: number, k0: number, k1: number, lift: number, c: THREE.Color) => {
@@ -201,22 +224,39 @@ function wallNode(ctx: Ctx, seg: Segment, wl: SurfaceLayout | undefined): WallNo
   const lift = (k: number) => ([u, z]: Pt): V3 => add(at(u, z), inward, k);
   const [left] = neighbours(p.shape, seg.id);
   const holes = ws.openings.map(o => ({ o, x: openingX(o, len, left) })).filter(h => h.o.width > 0 && h.o.height > 0);
-  const tiledHere = ws.tiled && wl !== undefined;
+  const tiledHere = wl !== undefined;           // some tiles on this wall: the wall switch or a tiled zone
+  const revealsTiled = ws.tiled && tiledHere;   // reveals of doors, windows and untiled zones follow the wall switch
+  const cutting = holes.filter(h => isCutting(h.o));
+  // tiled zones with a depth are recesses; the report holds them clipped to the wall and the room height
+  const clipped = new Map((ctx.layout.report.walls.find(w => w.id === seg.id)?.zones ?? []).map(z => [z.openingId, z]));
+  const recessed = wl ? ws.openings.flatMap(o => {
+    const z = clipped.get(o.id);
+    return z && o.revealDepth > 0 ? [{ o, z, box: rect(z.x, z.sill, z.width, z.height) }] : [];
+  }) : [];
+  const recesses: Recess[] = recessed.map(r => ({ box: r.box, depth: r.o.revealDepth }));
+  const liftBack = (d: number) => lift(LAYER - d);
   const node: WallNode = { id: seg.id, seg, tiled: new THREE.Group(), front: new THREE.Group(), ribbons: [], shaded: ctx.shaded };
 
   // back wall: bare wall with the openings cut out, grout and tiles in front, reveals behind
   const paint = new Mesher();
-  for (const poly of subtract(rect(0, 0, len, H), holes.map(h => rect(h.x, h.o.sill, h.o.width, Math.min(h.o.height, H - h.o.sill)))))
+  const paintHoles = [...cutting.map(h => rect(h.x, h.o.sill, h.o.width, Math.min(h.o.height, H - h.o.sill))), ...recessed.map(r => r.box)];
+  for (const poly of subtract(rect(0, 0, len, H), paintHoles))
     paint.poly(poly, lift(0));
   node.tiled.add(flatMesh(ctx, paint, p.wallColor));
   if (wl && tiledHere) {
     const groutM = new Mesher();
-    for (const poly of wl.region) groutM.poly(poly, lift(LAYER));
-    node.tiled.add(flatMesh(ctx, groutM, p.wallTiles.look.groutColor), tileMesh(ctx, wl, p.wallTiles, lift(LAYER * 2)));
+    const { front, back } = splitByRecesses(wl.region, recesses);
+    for (const poly of front) groutM.poly(poly, lift(LAYER));
+    for (const b of back) groutM.poly(b.poly, liftBack(b.depth));
+    node.tiled.add(flatMesh(ctx, groutM, p.wallTiles.look.groutColor),
+      tileMesh(ctx, wl, p.wallTiles, lift(LAYER * 2), recesses, d => lift(LAYER * 2 - d)));
   }
   const reveal = new Mesher(true);
   const frame = { at, out, dir };
-  for (const h of holes) addReveal(reveal, h.o, h.x, p, seg, ws.tileHeight, tiledHere, frame, H);
+  for (const h of cutting) addReveal(reveal, h.o, h.x, p, seg, ws.tileHeight, revealsTiled, frame, H);
+  for (const r of recessed) {
+    addReveal(reveal, { ...r.o, width: r.z.width, height: r.z.height, sill: r.z.sill }, r.z.x, p, seg, H, true, frame, H);
+  }
   if (!reveal.empty) {
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
     ctx.shaded.push({ mat, base: new THREE.Color("#FFFFFF") });
@@ -230,9 +270,10 @@ function wallNode(ctx: Ctx, seg: Segment, wl: SurfaceLayout | undefined): WallNo
   const solid = (opacity: number) => new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity, depthTest: false });
   const outlines: THREE.Line[] = [line(rim(0), dashed(0.45))];
   if (ws.tiled) outlines.push(line([at(0, ws.tileHeight), at(len, ws.tileHeight)], solid(0.35)));
-  for (const h of holes) {
-    const z1 = Math.min(h.o.sill + h.o.height, H);
-    outlines.push(line([at(h.x, h.o.sill), at(h.x + h.o.width, h.o.sill), at(h.x + h.o.width, z1), at(h.x, z1), at(h.x, h.o.sill)], solid(0.45)));
+  const boxes = [...cutting.map(h => ({ x: h.x, w: h.o.width, z0: h.o.sill, z1: Math.min(h.o.sill + h.o.height, H) })),
+    ...recessed.map(r => ({ x: r.z.x, w: r.z.width, z0: r.z.sill, z1: r.z.sill + r.z.height }))];
+  for (const b of boxes) {
+    outlines.push(line([at(b.x, b.z0), at(b.x + b.w, b.z0), at(b.x + b.w, b.z1), at(b.x, b.z1), at(b.x, b.z0)], solid(0.45)));
   }
   for (const l of outlines) { l.renderOrder = 10; node.front.add(l); }
 

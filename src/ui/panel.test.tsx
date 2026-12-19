@@ -7,7 +7,6 @@ import { App } from "../App";
 import { defaultProject } from "../engine/defaults";
 import { roomSummary } from "./RoomStep";
 import { Step } from "./Step";
-import { tilesSummary } from "./TilesStep";
 import { wallSummary } from "./WallsStep";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -33,7 +32,6 @@ describe("podsumowania zwiniętych sekcji", () => {
     expect(roomSummary(p)).toBe("Litera L, 178×283, h 269");
   });
   it("ściana: długość, bez litery", () => expect(wallSummary(p, "A")).toMatch(/^Ściana, .+ cm$/));
-  it("płytki: rozmiar", () => expect(tilesSummary(p)).toBe(`${p.wallTiles.a}×${p.wallTiles.b} cm`));
 });
 
 describe("panel w App", () => {

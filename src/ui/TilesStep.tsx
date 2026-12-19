@@ -49,11 +49,6 @@ const PATTERNS: { id: Pattern; label: string; swatch: ReactNode }[] = [
 
 interface Props { project: Project; issues: Issue[]; layout: Layout; surface: Surface; dispatch(a: Action): void }
 
-/** Shared wall tile size, shown on the folded "Płytki na wszystkich ścianach" row. */
-export function tilesSummary({ wallTiles }: Project): string {
-  return `${wallTiles.a}×${wallTiles.b} cm`;
-}
-
 /** Tile size, layout, waste, price, glue and grout, and the look of one surface (all walls share one set). */
 export function TilesFields({ project, issues, layout, surface, dispatch }: Props) {
   const t: TileSettings = surface === "wall" ? project.wallTiles : project.floorTiles;

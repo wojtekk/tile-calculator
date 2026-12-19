@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planner płytek — mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --glaze: #F4F6F6;
+    --tile: #FFFFFF;
+    --grout: #CDD2D1;
+    --cobalt: #1E3A9E;
+    --cobalt-deep: #152B78;
+    --ink: #22272B;
+    --pencil: #69737A;
+    --ochre: #C2841A;
+    --radius-s: 3px;
+    --radius-m: 6px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Archivo", system-ui, sans-serif;
+    font-variation-settings: "wdth" 100;
+    color: var(--ink);
+    background: var(--glaze);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+
+  .app {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    height: 100vh;
+  }
+
+  /* ---------- left: form ---------- */
+  .form {
+    overflow-y: auto;
+    background: var(--tile);
+    border-right: 1px solid var(--grout);
+    padding: 20px 22px 40px;
+  }
+  .brand {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    font-variation-settings: "wdth" 118;
+    letter-spacing: -0.01em;
+  }
+  .brand .file { display: flex; gap: 6px; }
+
+  .step { padding: 16px 0 18px; border-top: 1px solid var(--grout); }
+  .step h2 {
+    display: flex; gap: 10px; align-items: baseline;
+    margin: 0 0 12px;
+    font-size: 15px; font-weight: 700;
+  }
+  .step h2 .n {
+    display: inline-grid; place-items: center;
+    width: 20px; height: 20px;
+    background: var(--ink); color: var(--tile);
+    font-size: 11px; font-weight: 700; border-radius: var(--radius-s);
+  }
+
+  .shapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .shape {
+    border: 1px solid var(--grout); background: var(--tile);
+    border-radius: var(--radius-m);
+    padding: 8px 6px 6px; cursor: pointer;
+    display: grid; justify-items: center; gap: 4px;
+    font: inherit; font-size: 12px; color: var(--pencil);
+  }
+  .shape svg { width: 44px; height: 34px; }
+  .shape svg path { fill: var(--glaze); stroke: var(--pencil); stroke-width: 1.5; }
+  .shape[aria-pressed="true"] { border-color: var(--cobalt); color: var(--cobalt); box-shadow: inset 0 0 0 1px var(--cobalt); }
+  .shape[aria-pressed="true"] svg path { stroke: var(--cobalt); fill: #E6EAF6; }
+
+  .dims { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: start; }
+  .dims .schema { background: var(--glaze); border-radius: var(--radius-m); padding: 6px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 10px; }
+
+  label.f { display: grid; gap: 3px; font-size: 12px; color: var(--pencil); }
+  .in {
+    display: flex; align-items: center;
+    border: 1px solid var(--grout); border-radius: var(--radius-s);
+    background: var(--tile);
+  }
+  .in input, .in select {
+    width: 100%; min-width: 0; border: 0; background: transparent;
+    font: inherit; color: var(--ink); padding: 6px 7px;
+    font-variant-numeric: tabular-nums;
+  }
+  .in input:focus, .in select:focus { outline: none; }
+  .in:focus-within { border-color: var(--cobalt); }
+  .in .u { padding-right: 7px; color: var(--pencil); font-size: 12px; }
+  .in.err { border-color: var(--ochre); background: #FBF4E7; }
+
+  .walls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .wall-chip {
+    font: inherit; font-size: 12px; cursor: pointer;
+    border: 1px solid var(--grout); background: var(--tile); color: var(--ink);
+    border-radius: var(--radius-s); padding: 4px 8px;
+  }
+  .wall-chip small { color: var(--pencil); margin-left: 4px; }
+  .wall-chip.off { color: var(--pencil); background: var(--glaze); text-decoration: line-through; }
+  .wall-chip[aria-pressed="true"] { background: var(--cobalt); border-color: var(--cobalt); color: #fff; text-decoration: none; }
+  .wall-chip[aria-pressed="true"] small { color: #C9D2F0; }
+
+  .toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 10px; cursor: pointer; }
+  .toggle input { accent-color: var(--cobalt); width: 16px; height: 16px; }
+
+  .opening {
+    border: 1px solid var(--grout); border-radius: var(--radius-m);
+    padding: 10px; margin-top: 10px; background: var(--glaze);
+  }
+  .opening header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 600; font-size: 13px; }
+  .opening header .x { border: 0; background: none; color: var(--pencil); cursor: pointer; font: inherit; }
+  .warn { color: #8A5A0C; font-size: 12px; margin-top: 6px; display: flex; gap: 6px; }
+  .warn::before { content: "!"; display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--ochre); color: #fff; font-weight: 800; font-size: 10px; flex: none; margin-top: 1px; }
+
+  .add { display: flex; gap: 8px; margin-top: 10px; }
+  .btn {
+    font: inherit; font-size: 13px; cursor: pointer;
+    border: 1px solid var(--grout); background: var(--tile); color: var(--ink);
+    border-radius: var(--radius-s); padding: 6px 10px;
+  }
+  .btn:hover { border-color: var(--pencil); }
+  .btn.ghost { border-color: transparent; color: var(--pencil); padding: 4px 6px; font-size: 12px; }
+
+  .seg { display: inline-flex; border: 1px solid var(--grout); border-radius: var(--radius-s); overflow: hidden; }
+  .seg button { font: inherit; font-size: 13px; border: 0; background: var(--tile); padding: 6px 12px; cursor: pointer; color: var(--ink); }
+  .seg button + button { border-left: 1px solid var(--grout); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .seg.full { display: flex; } .seg.full button { flex: 1; }
+
+  .patterns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+  .pattern { font: inherit; font-size: 12px; cursor: pointer; border: 1px solid var(--grout); background: var(--tile); border-radius: var(--radius-m); padding: 6px; display: grid; gap: 4px; justify-items: center; color: var(--pencil); }
+  .pattern svg { width: 100%; height: 40px; border-radius: var(--radius-s); }
+  .pattern[aria-pressed="true"] { border-color: var(--cobalt); color: var(--cobalt); box-shadow: inset 0 0 0 1px var(--cobalt); }
+  .hint { font-size: 12px; color: var(--pencil); margin: 4px 0 0; }
+
+  .photo { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+  .photo .swatch { width: 52px; height: 52px; border-radius: var(--radius-s); border: 1px solid var(--grout);
+    background: repeating-linear-gradient(135deg, #e9ecec 0 6px, #f6f7f7 6px 12px); display: grid; place-items: center; color: var(--pencil); font-size: 18px; }
+  .colors { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .color { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--pencil); }
+  .color input { width: 28px; height: 28px; border: 1px solid var(--grout); border-radius: var(--radius-s); padding: 0; background: none; }
+
+  /* ---------- right: stage + results ---------- */
+  .stage { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; }
+  .stage-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 22px; border-bottom: 1px solid var(--grout); background: var(--glaze);
+  }
+  .viewnav { display: flex; gap: 6px; align-items: center; }
+  .viewnav .sep { width: 1px; height: 20px; background: var(--grout); margin: 0 6px; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; font-size: 12px; color: var(--pencil); }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -2px; margin-right: 5px; border: 1px solid var(--grout); }
+
+  .canvas { position: relative; overflow: hidden; display: grid; place-items: center; padding: 36px 20px 12px; min-height: 0; }
+  .canvas svg { width: 100%; height: 100%; }
+  .stage { height: 100vh; }
+  .canvas .caption { position: absolute; left: 22px; top: 16px; font-size: 13px; color: var(--pencil); }
+  .canvas .caption b { color: var(--ink); font-weight: 700; }
+
+  .results {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+    border-top: 1px solid var(--grout); background: var(--tile);
+  }
+  .res { display: grid; grid-template-columns: auto 1fr; gap: 16px; padding: 16px 20px; align-items: center; container-type: inline-size; }
+  .res + .res { border-left: 1px solid var(--grout); }
+
+  /* the one bold element: result rendered as a glazed cobalt tile */
+  .big {
+    position: relative;
+    width: 140px; aspect-ratio: 1;
+    background: var(--cobalt);
+    color: #fff;
+    border-radius: 4px;
+    padding: 14px;
+    display: grid; align-content: space-between;
+    box-shadow: 0 0 0 4px var(--grout), inset 0 -10px 18px rgba(0,0,0,.14), inset 0 8px 14px rgba(255,255,255,.08);
+  }
+  .big .what { font-size: 13px; color: #C9D2F0; }
+  .big .num {
+    font-size: 42px; font-weight: 800; line-height: .9;
+    font-variation-settings: "wdth" 125;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .big .num small { font-size: 13px; font-weight: 600; font-variation-settings: "wdth" 100; margin-left: 4px; letter-spacing: 0; }
+  .big .pk { font-size: 15px; font-weight: 600; }
+  .res.floor .big { background: var(--ink); }
+
+  .facts { display: grid; grid-template-columns: auto auto; gap: 4px 16px; font-size: 13px; align-content: center; margin: 0; }
+  .facts dt { color: var(--pencil); white-space: nowrap; }
+  .facts dd { white-space: nowrap; }
+  .facts dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+  .facts .diff { color: var(--pencil); font-weight: 500; }
+  .res .warn { grid-column: 1 / -1; margin-top: 0; }
+
+  .batch { grid-column: 1 / -1; font-size: 12px; color: var(--pencil); padding: 0 22px 12px; }
+
+  @media (max-width: 1000px) {
+    .app { grid-template-columns: 1fr; height: auto; }
+    .stage { min-height: 100vh; }
+    .results { grid-template-columns: 1fr; }
+    .res + .res { border-left: 0; border-top: 1px solid var(--grout); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= FORM ================= -->
+  <aside class="form" aria-label="Dane pomieszczenia">
+    <div class="brand">
+      <h1>Planner płytek</h1>
+      <div class="file">
+        <button class="btn ghost">Importuj</button>
+        <button class="btn ghost">Eksportuj</button>
+      </div>
+    </div>
+
+    <section class="step">
+      <h2><span class="n">1</span>Pomieszczenie</h2>
+      <div class="shapes" role="group" aria-label="Kształt">
+        <button class="shape" aria-pressed="false"><svg viewBox="0 0 44 34"><path d="M4 4h36v26H4z"/></svg>Prostokąt</button>
+        <button class="shape" aria-pressed="true"><svg viewBox="0 0 44 34"><path d="M4 4h22v12h14v14H4z"/></svg>Litera L</button>
+        <button class="shape" aria-pressed="false"><svg viewBox="0 0 44 34"><path d="M4 4h36v11H28v15H16V15H4z"/></svg>Litera T</button>
+      </div>
+      <div class="dims">
+        <div class="schema">
+          <svg viewBox="0 0 100 90" aria-label="Schemat wymiarów L">
+            <path d="M12 10h46v34h30v36H12z" fill="#fff" stroke="#22272B" stroke-width="1.5"/>
+            <g font-size="9" font-family="Archivo" fill="#1E3A9E" font-weight="700">
+              <text x="46" y="88" text-anchor="middle">A</text>
+              <text x="4" y="48">B</text>
+              <text x="71" y="40" text-anchor="middle">C</text>
+              <text x="62" y="28">D</text>
+            </g>
+            <g font-size="7" font-family="Archivo" fill="#69737A">
+              <text x="35" y="8" text-anchor="middle">Ś1</text>
+              <text x="61" y="22">Ś2</text>
+              <text x="72" y="52" text-anchor="middle">Ś3</text>
+              <text x="90" y="64">Ś4</text>
+              <text x="50" y="76" text-anchor="middle">Ś5</text>
+              <text x="14" y="46">Ś6</text>
+            </g>
+          </svg>
+        </div>
+        <div class="grid2">
+          <label class="f">A szerokość<span class="in"><input value="320"><span class="u">cm</span></span></label>
+          <label class="f">B głębokość<span class="in"><input value="260"><span class="u">cm</span></span></label>
+          <label class="f">C wycięcie<span class="in"><input value="120"><span class="u">cm</span></span></label>
+          <label class="f">D wycięcie<span class="in"><input value="110"><span class="u">cm</span></span></label>
+          <label class="f">Wysokość<span class="in"><input value="250"><span class="u">cm</span></span></label>
+          <label class="f">Wycięcie w<span class="in"><select><option>prawym górnym</option><option>lewym górnym</option><option>prawym dolnym</option><option>lewym dolnym</option></select></span></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="step">
+      <h2><span class="n">2</span>Ściany</h2>
+      <div class="walls" role="group" aria-label="Wybierz ścianę" id="walls"></div>
+      <label class="toggle"><input type="checkbox" checked> Kładziemy płytki na tej ścianie</label>
+      <div class="grid2">
+        <label class="f">Wysokość okładziny<span class="in"><input value="210"><span class="u">cm</span></span></label>
+        <label class="f">Długość ściany<span class="in"><input value="320" disabled><span class="u">cm</span></span></label>
+      </div>
+
+      <div class="opening">
+        <header>Drzwi <button class="x" aria-label="Usuń otwór">Usuń</button></header>
+        <div class="grid3">
+          <label class="f">Szerokość<span class="in"><input value="80"><span class="u">cm</span></span></label>
+          <label class="f">Wysokość<span class="in"><input value="205"><span class="u">cm</span></span></label>
+          <label class="f">Od lewej<span class="in"><input value="30"><span class="u">cm</span></span></label>
+          <label class="f">Od podłogi<span class="in"><input value="0" disabled><span class="u">cm</span></span></label>
+          <label class="f">Ościeże<span class="in"><input value="12"><span class="u">cm</span></span></label>
+        </div>
+        <label class="toggle" style="margin:8px 0 0"><input type="checkbox" checked> Ościeże w płytkach</label>
+      </div>
+
+      <div class="opening">
+        <header>Okno <button class="x" aria-label="Usuń otwór">Usuń</button></header>
+        <div class="grid3">
+          <label class="f">Szerokość<span class="in"><input value="90"><span class="u">cm</span></span></label>
+          <label class="f">Wysokość<span class="in"><input value="120"><span class="u">cm</span></span></label>
+          <label class="f">Od lewej<span class="in err"><input value="240"><span class="u">cm</span></span></label>
+          <label class="f">Od podłogi<span class="in"><input value="110"><span class="u">cm</span></span></label>
+          <label class="f">Ościeże<span class="in"><input value="20"><span class="u">cm</span></span></label>
+        </div>
+        <p class="warn">Okno wystaje 10 cm poza ścianę (240 + 90 &gt; 320). Zmniejsz „Od lewej” do 230 cm lub mniej.</p>
+      </div>
+
+      <div class="add">
+        <button class="btn">Dodaj drzwi</button>
+        <button class="btn">Dodaj okno</button>
+      </div>
+    </section>
+
+    <section class="step">
+      <h2><span class="n">3</span>Płytki</h2>
+      <div class="seg full" role="group" aria-label="Powierzchnia">
+        <button aria-pressed="true">Ściany</button>
+        <button aria-pressed="false">Podłoga</button>
+      </div>
+      <div class="patterns" role="group" aria-label="Układ">
+        <button class="pattern" aria-pressed="true">
+          <svg viewBox="0 0 90 40"><rect width="90" height="40" fill="#CDD2D1"/><g fill="#fff"><rect x="1" y="1" width="28" height="13"/><rect x="31" y="1" width="28" height="13"/><rect x="61" y="1" width="28" height="13"/><rect x="1" y="16" width="28" height="13"/><rect x="31" y="16" width="28" height="13"/><rect x="61" y="16" width="28" height="13"/><rect x="1" y="31" width="28" height="13"/><rect x="31" y="31" width="28" height="13"/><rect x="61" y="31" width="28" height="13"/></g></svg>
+          Prosto
+        </button>
+        <button class="pattern" aria-pressed="false">
+          <svg viewBox="0 0 90 40"><rect width="90" height="40" fill="#CDD2D1"/><g fill="#fff" transform="rotate(45 45 20)"><rect x="5" y="-20" width="18" height="18"/><rect x="25" y="-20" width="18" height="18"/><rect x="45" y="-20" width="18" height="18"/><rect x="65" y="-20" width="18" height="18"/><rect x="5" y="0" width="18" height="18"/><rect x="25" y="0" width="18" height="18"/><rect x="45" y="0" width="18" height="18"/><rect x="65" y="0" width="18" height="18"/><rect x="5" y="20" width="18" height="18"/><rect x="25" y="20" width="18" height="18"/><rect x="45" y="20" width="18" height="18"/><rect x="65" y="20" width="18" height="18"/><rect x="5" y="40" width="18" height="18"/><rect x="25" y="40" width="18" height="18"/><rect x="45" y="40" width="18" height="18"/></g></svg>
+          Karo
+        </button>
+        <button class="pattern" aria-pressed="false">
+          <svg viewBox="0 0 90 40" id="hb-swatch"></svg>
+          Jodełka
+        </button>
+      </div>
+      <div class="grid3">
+        <label class="f">Szerokość<span class="in"><input value="30"><span class="u">cm</span></span></label>
+        <label class="f">Wysokość<span class="in"><input value="60"><span class="u">cm</span></span></label>
+        <label class="f">Fuga<span class="in"><input value="2"><span class="u">mm</span></span></label>
+        <label class="f">Start<span class="in"><select><option>od środka</option><option>od lewego narożnika</option></select></span></label>
+        <label class="f">Obrót<span class="in"><select><option>pionowo</option><option>poziomo</option></select></span></label>
+        <label class="f">Szt. w paczce<span class="in"><input value="8"><span class="u">szt</span></span></label>
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        <label class="f">Zapas (z powierzchni)<span class="in"><input value="10"><span class="u">%</span></span></label>
+        <label class="f">Na stłuczki (z ułożenia)<span class="in"><input value="5"><span class="u">%</span></span></label>
+      </div>
+      <p class="hint">Dla układu prostego zwykle 5–10 %. W małych łazienkach bierz górną granicę.</p>
+
+      <div class="photo">
+        <div class="swatch" aria-hidden="true">+</div>
+        <div>
+          <button class="btn">Wgraj zdjęcie płytki</button>
+          <p class="hint">Potem zaznaczysz na zdjęciu jedną płytkę.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="step">
+      <h2><span class="n">4</span>Wygląd</h2>
+      <div class="colors">
+        <label class="color"><input type="color" value="#ffffff"> Płytka</label>
+        <label class="color"><input type="color" value="#cdd2d1"> Fuga</label>
+        <label class="color"><input type="color" value="#e8e1d6"> Ściana</label>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ================= STAGE ================= -->
+  <main class="stage">
+    <div class="stage-bar">
+      <div class="viewnav" role="group" aria-label="Widok">
+        <div class="seg">
+          <button aria-pressed="false" data-view="iso">Widok 3D</button>
+          <button aria-pressed="true" data-view="wall">Ściana</button>
+          <button aria-pressed="false" data-view="floor">Podłoga</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#fff"></i>Cała płytka</span>
+        <span><i style="background:#DCE2F2"></i>Docinka</span>
+        <span><i style="background:#fff;border:2px solid #C2841A"></i>Wąski pasek</span>
+        <span><i style="background:#e8e1d6"></i>Ściana bez płytek</span>
+      </div>
+    </div>
+
+    <div class="canvas" id="canvas">
+      <div class="caption" id="caption"></div>
+      <svg id="view" viewBox="0 0 800 560" role="img" aria-label="Rysunek"></svg>
+    </div>
+
+    <section class="results" aria-label="Wynik">
+      <div class="res">
+        <div class="big">
+          <span class="what">Ściany</span>
+          <span class="num">172<small>szt.</small></span>
+          <span class="pk">22 paczki</span>
+        </div>
+        <dl class="facts">
+          <dt>Do kupienia</dt><dd>31,0 m²</dd>
+          <dt>Powierzchnia netto</dt><dd>26,84 m²</dd>
+          <dt>Z ułożenia</dt><dd>164 szt.</dd>
+          <dt class="diff">w tym docinanych</dt><dd class="diff">47</dd>
+          <dt class="diff">ościeża</dt><dd class="diff">9</dd>
+          <dt>Z powierzchni (+10 %)</dt><dd>162 szt.</dd>
+          <dt>Różnica metod</dt><dd>+10 szt. (+6 %)</dd>
+        </dl>
+        <p class="warn">Ś4: przy prawej krawędzi pasek 7 cm. Ustaw start „od lewego narożnika”, żeby go uniknąć.</p>
+      </div>
+      <div class="res floor">
+        <div class="big">
+          <span class="what">Podłoga</span>
+          <span class="num">49<small>szt.</small></span>
+          <span class="pk">9 paczek</span>
+        </div>
+        <dl class="facts">
+          <dt>Do kupienia</dt><dd>7,8 m²</dd>
+          <dt>Powierzchnia netto</dt><dd>7,00 m²</dd>
+          <dt>Z ułożenia</dt><dd>46 szt.</dd>
+          <dt class="diff">w tym docinanych</dt><dd class="diff">18</dd>
+          <dt>Z powierzchni (+15 %)</dt><dd>46 szt.</dd>
+          <dt>Różnica metod</dt><dd>+3 szt. (+7 %)</dd>
+        </dl>
+      </div>
+      <p class="batch">Kup całość z jednej partii produkcyjnej. Kolejna dostawa może mieć inny odcień.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ---- mockup data ---- */
+const walls = [
+  { id: "Ś1", len: 200, on: true },
+  { id: "Ś2", len: 110, on: true },
+  { id: "Ś3", len: 120, on: true },
+  { id: "Ś4", len: 150, on: true },
+  { id: "Ś5", len: 320, on: true },
+  { id: "Ś6", len: 260, on: false },
+];
+let current = 4; // Ś5 shown by default
+const WALL_COLOR = "#e8e1d6", GROUT = "#CDD2D1", CUT = "#DCE2F2", OCHRE = "#C2841A";
+const svg = document.getElementById("view");
+const caption = document.getElementById("caption");
+const NS = "http://www.w3.org/2000/svg";
+const el = (n, a = {}, p = svg) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+
+/* ---- wall chips ---- */
+const wallsBox = document.getElementById("walls");
+walls.forEach((w, i) => {
+  const b = document.createElement("button");
+  b.className = "wall-chip" + (w.on ? "" : " off");
+  b.innerHTML = `${w.id}<small>${w.len} cm</small>`;
+  b.setAttribute("aria-pressed", i === current);
+  b.onclick = () => { current = i; [...wallsBox.children].forEach((c, j) => c.setAttribute("aria-pressed", j === i)); setView("wall"); };
+  wallsBox.appendChild(b);
+});
+
+/* ---- herringbone swatch ---- */
+(() => {
+  const s = document.getElementById("hb-swatch");
+  el("rect", { width: 90, height: 40, fill: GROUT }, s);
+  const L = 16, W = 8, g = 1;
+  for (let k = -6; k < 12; k++) for (let j = -2; j < 6; j++) {
+    const x = k * W + j * 0, y = k * W * -1 + j * (L + W) * 1;
+    el("rect", { x: x * 1 + 20 + j * 0, y: y + 30, width: L - g, height: W - g, fill: "#fff", transform: `translate(${k * W} 0)` }, s);
+    el("rect", { x: x + 20 + L, y: y + 30 - L + W, width: W - g, height: L - g, fill: "#fff", transform: `translate(${k * W} 0)` }, s);
+  }
+})();
+
+/* ---- wall elevation ---- */
+function drawWall() {
+  svg.innerHTML = "";
+  const w = walls[current];
+  const H = 250, tileH = 210, tw = 30, th = 60, g = 0.5;
+  const pad = 60, scale = Math.min((800 - 2 * pad) / w.len, (560 - 2 * pad) / H);
+  const X = x => pad + x * scale + (800 - 2 * pad - w.len * scale) / 2;
+  const Y = y => 560 - pad - y * scale;
+  caption.innerHTML = `<b>${w.id}</b> · rzut od środka pomieszczenia · ${w.len} × ${H} cm`;
+
+  el("rect", { x: X(0), y: Y(H), width: w.len * scale, height: H * scale, fill: WALL_COLOR });
+  if (!w.on) {
+    el("text", { x: 400, y: 290, "text-anchor": "middle", "font-size": 15, fill: "#69737A", "font-family": "Archivo" }).textContent = "Na tej ścianie nie kładziesz płytek";
+    return;
+  }
+  // openings (only demo on Ś5)
+  const openings = current === 4 ? [{ x: 30, y: 0, w: 80, h: 205 }, { x: 200, y: 110, w: 90, h: 120 }] : current === 3 ? [] : [];
+  const clip = el("clipPath", { id: "wallclip" });
+  const mask = el("mask", { id: "holes" });
+  el("rect", { x: 0, y: 0, width: 800, height: 560, fill: "#fff" }, mask);
+  openings.forEach(o => el("rect", { x: X(o.x), y: Y(o.y + o.h), width: o.w * scale, height: o.h * scale, fill: "#000" }, mask));
+  el("rect", { x: X(0), y: Y(tileH), width: w.len * scale, height: tileH * scale }, clip);
+
+  const g1 = el("g", { "clip-path": "url(#wallclip)", mask: "url(#holes)" });
+  el("rect", { x: X(0), y: Y(tileH), width: w.len * scale, height: tileH * scale, fill: GROUT }, g1);
+  // center horizontally
+  const cols = Math.ceil(w.len / tw) + 2;
+  const offset = (w.len - Math.floor(w.len / tw) * tw) / 2 - tw;
+  for (let c = 0; c < cols; c++) for (let r = 0; r * th < tileH; r++) {
+    const x0 = offset + c * tw, y0 = r * th;
+    const x1 = Math.max(0, x0), x2 = Math.min(w.len, x0 + tw), y2 = Math.min(tileH, y0 + th);
+    if (x2 <= x1) continue;
+    const cutByOpening = openings.some(o => x0 < o.x + o.w && x0 + tw > o.x && y0 < o.y + o.h && y0 + th > o.y && !(x0 >= o.x && x0 + tw <= o.x + o.w && y0 >= o.y && y0 + th <= o.y + o.h));
+    const cut = x1 > x0 || x2 < x0 + tw || y2 < y0 + th || cutByOpening;
+    const narrow = (x2 - x1) < tw / 3;
+    el("rect", { x: X(x0) + g * scale, y: Y(y0 + th) + g * scale, width: tw * scale - 2 * g * scale, height: th * scale - 2 * g * scale, fill: cut ? CUT : "#fff" }, g1);
+    if (narrow) el("rect", { x: X(x1) + 1, y: Y(Math.min(y0 + th, tileH)) + 1, width: (x2 - x1) * scale - 2, height: (Math.min(y0 + th, tileH) - y0) * scale - 2, fill: "none", stroke: OCHRE, "stroke-width": 2 });
+  }
+  // openings outlines + reveals
+  openings.forEach(o => {
+    el("rect", { x: X(o.x), y: Y(o.y + o.h), width: o.w * scale, height: o.h * scale, fill: "#F4F6F6", stroke: "#22272B", "stroke-width": 1.5 });
+    const d = 6 * scale * 0.6;
+    el("rect", { x: X(o.x) + d, y: Y(o.y + o.h) + d, width: o.w * scale - 2 * d, height: o.h * scale - (o.y === 0 ? d : 2 * d), fill: "#fff", stroke: "#CDD2D1" });
+    el("text", { x: X(o.x + o.w / 2), y: Y(o.y + o.h / 2), "text-anchor": "middle", "font-size": 12, fill: "#69737A", "font-family": "Archivo" }).textContent = o.y === 0 ? "drzwi 80 × 205" : "okno 90 × 120";
+  });
+  // tiling height line
+  el("line", { x1: X(0) - 8, x2: X(w.len) + 8, y1: Y(tileH), y2: Y(tileH), stroke: "#1E3A9E", "stroke-dasharray": "4 3" });
+  el("text", { x: X(w.len) + 12, y: Y(tileH) + 4, "font-size": 12, fill: "#1E3A9E", "font-family": "Archivo", "font-weight": 600 }).textContent = `${tileH} cm`;
+  el("rect", { x: X(0), y: Y(H), width: w.len * scale, height: H * scale, fill: "none", stroke: "#22272B", "stroke-width": 1.5 });
+  // dimension
+  el("line", { x1: X(0), x2: X(w.len), y1: Y(0) + 24, y2: Y(0) + 24, stroke: "#69737A" });
+  el("text", { x: X(w.len / 2), y: Y(0) + 40, "text-anchor": "middle", "font-size": 12, fill: "#69737A", "font-family": "Archivo" }).textContent = `${w.len} cm`;
+}
+
+/* ---- floor plan (L, straight 30×60) ---- */
+function drawFloor() {
+  svg.innerHTML = "";
+  caption.innerHTML = `<b>Podłoga</b> · rzut z góry · płytka 60 × 60, karo`;
+  const A = 320, B = 260, C = 120, D = 110, s = 1.55, ox = 400 - A * s / 2, oy = 280 - B * s / 2;
+  const P = (x, y) => `${ox + x * s},${oy + y * s}`;
+  const poly = [P(0,0), P(A-C,0), P(A-C,D), P(A,D), P(A,B), P(0,B)].join(" ");
+  const cp = el("clipPath", { id: "floorclip" }); el("polygon", { points: poly }, cp);
+  const g1 = el("g", { "clip-path": "url(#floorclip)" });
+  el("polygon", { points: poly, fill: GROUT }, g1);
+  const t = 60, d = t * Math.SQRT2, cx = A / 2, cy = B / 2;
+  for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) {
+    const x = cx + (i - j) * d / 2, y = cy + (i + j) * d / 2, h = d / 2 - 0.6;
+    const pts = [P(x, y - h), P(x + h, y), P(x, y + h), P(x - h, y)].join(" ");
+    const inside = x - h >= 0 && x + h <= A && y - h >= 0 && y + h <= B && !(x + h > A - C && y - h < D);
+    el("polygon", { points: pts, fill: inside ? "#fff" : CUT }, g1);
+  }
+  el("polygon", { points: poly, fill: "none", stroke: "#22272B", "stroke-width": 2 });
+  [["Ś1", (A-C)/2, -10], ["Ś2", A-C+10, D/2], ["Ś3", A-C/2, D-10], ["Ś4", A+10, (D+B)/2], ["Ś5", A/2, B+18], ["Ś6", -26, B/2]]
+    .forEach(([n, x, y]) => el("text", { x: ox + x * s, y: oy + y * s, "font-size": 12, fill: "#69737A", "font-family": "Archivo", "text-anchor": "start" }).textContent = n);
+}
+
+/* ---- isometric preview (stand-in for the Three.js view) ---- */
+function drawIso() {
+  svg.innerHTML = "";
+  caption.innerHTML = `<b>Widok 3D</b> · przeciągnij, żeby obrócić · kółko, żeby przybliżyć`;
+  const A = 320, B = 260, C = 120, D = 110, H = 250, tileH = 210, c = Math.cos(Math.PI / 6), k = 0.92;
+  const ox = 400 - (A - B) / 2 * c * k, oy = 280 - ((A + B) * 0.5 * k - H * k) / 2;
+  const iso = (x, y, z) => [ox + (x - y) * c * k, oy + (x + y) * 0.5 * k - z * k];
+  const pts = arr => arr.map(p => iso(...p).join(",")).join(" ");
+  const inCut = (x, y) => x >= A - C && y >= B - D;
+  // floor (L: cut-out in the corner nearest the viewer)
+  el("polygon", { points: pts([[0,0,0],[A,0,0],[A,B-D,0],[A-C,B-D,0],[A-C,B,0],[0,B,0]]), fill: GROUT });
+  for (let x = 0; x < A; x += 60) for (let y = 0; y < B; y += 30) {
+    if (inCut(x + 1, y + 1)) continue;
+    const x2 = Math.min(A, x + 60), y2 = Math.min(B, y + 30);
+    const xe = inCut(x2 - 1, y + 1) ? A - C : x2, ye = inCut(x + 1, y2 - 1) ? B - D : y2;
+    el("polygon", { points: pts([[x+.6,y+.6,0],[xe-.6,y+.6,0],[xe-.6,ye-.6,0],[x+.6,ye-.6,0]]), fill: "#F7F8F8" });
+  }
+  // the two far walls; walls facing the camera are hidden
+  const wall = (fn, len, shade) => {
+    el("polygon", { points: pts([fn(0,0), fn(len,0), fn(len,H), fn(0,H)]), fill: WALL_COLOR });
+    el("polygon", { points: pts([fn(0,0), fn(len,0), fn(len,tileH), fn(0,tileH)]), fill: GROUT });
+    for (let u = 0; u < len; u += 30) for (let z = 0; z < tileH; z += 60) {
+      const u2 = Math.min(len, u + 30) - .6, z2 = Math.min(tileH, z + 60) - .6;
+      el("polygon", { points: pts([fn(u+.6,z+.6), fn(u2,z+.6), fn(u2,z2), fn(u+.6,z2)]), fill: shade });
+    }
+    el("polygon", { points: pts([fn(0,0), fn(len,0), fn(len,H), fn(0,H)]), fill: "none", stroke: "#22272B" });
+  };
+  wall((u, z) => [u, 0, z], A, "#FFFFFF");
+  wall((u, z) => [0, u, z], B, "#EEF1F1");
+  // window on the back wall, door on the left wall
+  el("polygon", { points: pts([[200,0,110],[290,0,110],[290,0,230],[200,0,230]]), fill: "#BFD0E6", stroke: "#22272B" });
+  el("polygon", { points: pts([[0,40,0],[0,120,0],[0,120,205],[0,40,205]]), fill: "#9AA3A8", stroke: "#22272B" });
+  el("line", { x1: iso(0,0,tileH)[0], y1: iso(0,0,tileH)[1], x2: iso(A,0,tileH)[0], y2: iso(A,0,tileH)[1], stroke: "#1E3A9E", "stroke-dasharray": "4 3" });
+}
+
+function setView(v) {
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
+  ({ wall: drawWall, floor: drawFloor, iso: drawIso })[v]();
+}
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
+setView("wall");
+</script>
+</body>
+</html>

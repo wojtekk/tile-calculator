@@ -9,7 +9,7 @@ import type { OpeningCut, WallSurface } from "./areas";
 import type { Poly, Shape, TileSettings } from "./types";
 
 const door = (x: number, width: number, height: number): OpeningCut =>
-  ({ openingId: "d", type: "door", x, sill: 0, width, height, area: width * height });
+  ({ openingId: "d", type: "door", x, sill: 0, width, height, area: width * height, tiledHeight: height });
 
 const wall = (length: number, tileHeight: number, cuts: OpeningCut[] = []): WallSurface =>
   ({ id: "A", length, tiled: true, tileHeight, gross: length * tileHeight, cuts, zones: [], hasTiles: true, strips: [], revealArea: 0, net: 0 });
@@ -45,7 +45,7 @@ describe("straight layout on walls", () => {
   it("Review Focus 2: door 60x240 at the left edge gives 32 whole, no cuts", () =>
     expect(run(300, 240, t(30, 60, 0), [door(0, 60, 240)])).toMatchObject({ whole: 32, cut: 0 }));
   it("window touching the wall end creates no phantom pieces", () => {
-    const win: OpeningCut = { openingId: "w", type: "window", x: 240, sill: 60, width: 60, height: 120, area: 7200 };
+    const win: OpeningCut = { openingId: "w", type: "window", x: 240, sill: 60, width: 60, height: 120, area: 7200, tiledHeight: 120 };
     expect(run(300, 240, t(30, 60, 0), [win])).toMatchObject({ whole: 36, cut: 0 });
   });
   it("rotation 90 swaps tile sides", () => {

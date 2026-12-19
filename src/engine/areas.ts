@@ -1,12 +1,14 @@
-import type { Opening, Project, WallId } from "./types";
+import type { MultiPoly, Opening, Project, WallId } from "./types";
 import { bboxOf, floorArea, neighbours, outline, wallSegments } from "./shape";
 import { isCutting, openingX } from "./openings";
-import { area } from "./geom";
+import { area, intersect, rect, union } from "./geom";
 import { wallRegion } from "./regions";
 import { m2, round1 } from "./format";
 
 export interface RevealStrip { openingId: string; kind: "side" | "top" | "sill"; length: number; depth: number }
-export interface OpeningCut { openingId: string; type: Opening["type"]; x: number; sill: number; width: number; height: number; area: number }
+export interface OpeningCut { openingId: string; type: Opening["type"]; x: number; sill: number; width: number; height: number; area: number;
+  /** Height of the part that removes tiles (area / width); equals `height` unless a wall with zones clips the cut. */
+  tiledHeight: number }
 /** `tiled` is the wall switch; `hasTiles` = `tiled` or at least one tiled zone. `zones` are tiled zones clipped to the wall
  *  and room height (their `area` is what they add beyond the base); `cuts` hold only cutting elements. */
 export interface WallSurface { id: WallId; length: number; tiled: boolean; hasTiles: boolean; tileHeight: number; gross: number;
@@ -38,7 +40,7 @@ export function surfaceReport(p: Project): SurfaceReport {
       const x0 = Math.max(0, x), width = Math.min(seg.length, x + o.width) - x0;
       if (hIn <= 0 || width <= 0) continue;
       const overBase = ws.tiled ? Math.max(0, Math.min(top, ws.tileHeight) - o.sill) : 0;
-      zones.push({ openingId: o.id, type: "zone", x: x0, sill: o.sill, width, height: hIn, area: width * (hIn - overBase) });
+      zones.push({ openingId: o.id, type: "zone", x: x0, sill: o.sill, width, height: hIn, area: width * (hIn - overBase), tiledHeight: hIn });
       if (o.revealDepth > 0) {
         const depth = o.revealDepth;
         strips.push({ openingId: o.id, kind: "side", length: hIn, depth }, { openingId: o.id, kind: "side", length: hIn, depth });
@@ -53,14 +55,19 @@ export function surfaceReport(p: Project): SurfaceReport {
 
     // With tiled zones a cut can reach above tileHeight (it may cut a zone there).
     const cutTop = zones.length > 0 ? roomHeight : ws.tileHeight;
+    let tiledUnion: MultiPoly = ws.tiled ? [rect(0, 0, seg.length, ws.tileHeight)] : [];
+    for (const z of zones) tiledUnion = union(tiledUnion, [rect(z.x, z.sill, z.width, z.height)]);
     const cuts: OpeningCut[] = [];
     for (const o of ws.openings) {
       if (!isCutting(o)) continue;
       const top = round1(o.sill + o.height);
       const hIn = Math.min(top, cutTop) - o.sill;
       if (hIn <= 0) continue;
-      cuts.push({ openingId: o.id, type: o.type, x: openingX(o, seg.length, left), sill: o.sill,
-        width: o.width, height: hIn, area: o.width * hIn });
+      const x = openingX(o, seg.length, left);
+      // With zones only the part overlapping tiled surface (base or zones) is actually removed.
+      const cutArea = zones.length > 0 ? area(intersect(tiledUnion, rect(x, o.sill, o.width, hIn))) : o.width * hIn;
+      cuts.push({ openingId: o.id, type: o.type, x, sill: o.sill, width: o.width, height: hIn, area: cutArea,
+        tiledHeight: zones.length > 0 ? cutArea / o.width : hIn });
       const hTile = Math.min(top, ws.tileHeight) - o.sill;
       if (!ws.tiled || hTile <= 0) continue;
       stripsOf(o, hTile, top, ws.tileHeight, o.type === "window" || (o.type === "zone" && o.sill > 0));
@@ -111,7 +118,7 @@ export function listRows(r: SurfaceReport): ListRow[] {
     }
     for (const c of w.cuts) {
       const label = c.type === "door" ? "drzwi" : c.type === "window" ? "okno" : "strefa";
-      rows.push({ kind: "sub", name: `− ${label}`, size: `${num(c.width)} × ${num(c.height)}`, area: "−" + m2(c.area) });
+      rows.push({ kind: "sub", name: `− ${label}`, size: `${num(c.width)} × ${num(c.tiledHeight)}`, area: "−" + m2(c.area) });
       stripRow(w, c.openingId, label);
     }
     if (w.net !== w.gross || !w.tiled) rows.push({ kind: "sub", name: "netto", size: "", area: m2(w.net) });

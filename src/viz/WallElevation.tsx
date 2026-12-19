@@ -46,7 +46,7 @@ export const WallElevation = memo(function WallElevation({ wall, layout, roomHei
           <g key={c.openingId}>
             <rect x={X(c.x)} y={Y(c.sill + c.height)} width={c.width * sc} height={c.height * sc} fill={OPENING_FILL} stroke={INK} strokeWidth={1.5} />
             <text x={X(c.x + c.width / 2)} y={Y(c.sill + c.height / 2)} textAnchor="middle" fontSize={12} fill={PENCIL} fontFamily={FONT}>
-              {c.type === "door" ? "drzwi" : c.type === "window" ? "okno" : "strefa"} {cm(c.width)} × {cm(c.height)}
+              {c.type === "door" ? "drzwi" : c.type === "window" ? "okno" : "strefa"} {cm(c.width)} × {cm(c.tiledHeight)}
             </text>
             <text x={X(c.x + c.width / 2)} y={Y(c.sill + c.height / 2) + 15} textAnchor="middle" fontSize={11} fill={PENCIL} fontFamily={FONT}>
               od lewej {cm(c.x)}, od podłogi {cm(c.sill)}

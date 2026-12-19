@@ -142,6 +142,18 @@ describe("surfaceReport: zones", () => {
     expect(w.net).toBe(300 * 120 + 100 * 80 - 80 * 200);
   });
 
+  it("door elsewhere on a wall with a zone shows only the tiled part and rows sum to netto", () => {
+    const d = { ...newOpening("door", "D"), width: 80, height: 200, offset: 150 };
+    const z = zone({ width: 100, height: 200, offset: 0 });
+    const r = surfaceReport(rectWith(120, 300, [d, z]));
+    const rows = listRows(r);
+    expect(r.walls[0].cuts[0].area).toBe(80 * 120);
+    expect(rows).toContainEqual({ kind: "sub", name: "− drzwi", size: "80 × 120", area: "−0,96" });
+    expect(rows).toContainEqual({ kind: "sub", name: "+ strefa", size: "100 × 200", area: "+0,80" });
+    expect(rows).toContainEqual({ kind: "sub", name: "netto", size: "", area: "3,44" });
+    expect(r.walls[0].net).toBeCloseTo(300 * 120 + 100 * 80 - 80 * 120, 5);
+  });
+
   it("two overlapping tiled zones: area of the union", () => {
     const w = wallA(rectWith(0.1, 260, [zone({ width: 100, height: 200, offset: 0 }), zone({ width: 100, height: 200, offset: 50 })]));
     expect(w.net).toBeCloseTo(150 * 200 + 300 * 0.1 - 150 * 0.1, 5);

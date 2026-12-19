@@ -136,3 +136,28 @@ describe("reveal grid origin", () => {
     for (const u of inner) expect(near(mod(u), mod(origin)) || near(mod(u), mod(origin + w))).toBe(true);
   });
 });
+
+describe("reveal grid origin, start from the top", () => {
+  const win = { ...newOpening("window", "D"), width: 80, height: 60, sill: 80, revealDepth: 15, tiledReveal: true, offset: 70 };
+
+  it("jamb tile joints sit on the wall's vertical grid lines when the wall starts from the top", () => {
+    const p = project(true, [win]);
+    p.wallTiles = { ...p.wallTiles, a: 40, b: 25, startV: "top" };
+    p.layoutRules = offRules();
+    const { h, g } = tileDims(p.wallTiles), pitch = h + g;
+    const oy = computeLayout(p).walls.A.origin![1];
+    const mod = (v: number) => ((v % pitch) + pitch) % pitch;
+    const near = (a: number, b: number) => Math.min(Math.abs(a - b), pitch - Math.abs(a - b)) < 1e-3;
+    // precondition: the vertical grid is shifted away from the floor, so the test cannot pass vacuously
+    expect(near(mod(oy), 0)).toBe(false);
+
+    const room = buildRoom(p, computeLayout(p), null, 0.65);
+    const node = (room.userData.room as RoomData).nodes.find(n => n.id === "A")!;
+    const mesh = node.tiled.children.find((c): c is THREE.Mesh =>
+      c instanceof THREE.Mesh && (c.material as THREE.MeshBasicMaterial).vertexColors === true)!;
+    const pos = mesh.geometry.getAttribute("position");
+    const ys = Array.from({ length: pos.count }, (_, i) => pos.getY(i)).filter(y => y > 80.5 && y < 119.5);
+    expect(ys.length).toBeGreaterThan(0);
+    for (const y of ys) expect(near(mod(y), mod(oy)) || near(mod(y), mod(oy + h))).toBe(true);
+  });
+});

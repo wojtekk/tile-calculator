@@ -173,7 +173,7 @@ function tileMesh(ctx: Ctx, sl: SurfaceLayout, t: TileSettings, lift: (p: Pt) =>
  * tiles stop at the wall's tile height.
  */
 function addReveal(m: Mesher, o: Opening, x0: number, p: Project, seg: Segment, tH: number, tiled: boolean,
-  frame: { at(u: number, z: number): V3; out: V3; dir: V3 }, H: number, uOrigin: number) {
+  frame: { at(u: number, z: number): V3; out: V3; dir: V3 }, H: number, uOrigin: number, vOrigin: number) {
   const { at, out, dir } = frame;
   const x1 = x0 + o.width, z0 = o.sill, z1 = Math.min(o.sill + o.height, H), d = o.revealDepth;
   const pane = Math.max(d, 0.3);
@@ -194,8 +194,8 @@ function addReveal(m: Mesher, o: Opening, x0: number, p: Project, seg: Segment, 
   const topFace = o.type === "zone" && z1 >= H ? [] : [
     { f: flat(z1), n: down, s0: x0, s1: x1, size: tw, origin: uOrigin, to: z1 <= tH ? x1 : x0, shade: 0.8 }];
   const faces = [
-    { f: jamb(x0), n: dir, s0: z0, s1: z1, size: th, origin: 0, to: Math.min(z1, tH), shade: 0.93 },
-    { f: jamb(x1), n: neg(dir), s0: z0, s1: z1, size: th, origin: 0, to: Math.min(z1, tH), shade: 0.86 },
+    { f: jamb(x0), n: dir, s0: z0, s1: z1, size: th, origin: vOrigin, to: Math.min(z1, tH), shade: 0.93 },
+    { f: jamb(x1), n: neg(dir), s0: z0, s1: z1, size: th, origin: vOrigin, to: Math.min(z1, tH), shade: 0.86 },
     ...topFace,
     ...(o.type === "window" || (o.type === "zone" && z0 > 0) ? [{ f: flat(z0), n: up, s0: x0, s1: x1, size: tw, origin: uOrigin, to: z0 < tH ? x1 : x0, shade: 1 }] : []),
   ];
@@ -251,10 +251,10 @@ function wallNode(ctx: Ctx, seg: Segment, wl: SurfaceLayout | undefined): WallNo
   }
   const reveal = new Mesher(true);
   const frame = { at, out, dir };
-  const uOrigin = wl?.origin?.[0] ?? 0;
-  for (const h of cutting) addReveal(reveal, h.o, h.x, p, seg, ws.tileHeight, revealsTiled, frame, H, uOrigin);
+  const uOrigin = wl?.origin?.[0] ?? 0, vOrigin = wl?.origin?.[1] ?? 0;
+  for (const h of cutting) addReveal(reveal, h.o, h.x, p, seg, ws.tileHeight, revealsTiled, frame, H, uOrigin, vOrigin);
   for (const r of recessed) {
-    addReveal(reveal, { ...r.o, width: r.z.width, height: r.z.height, sill: r.z.sill }, r.z.x, p, seg, H, true, frame, H, uOrigin);
+    addReveal(reveal, { ...r.o, width: r.z.width, height: r.z.height, sill: r.z.sill }, r.z.x, p, seg, H, true, frame, H, uOrigin, vOrigin);
   }
   if (!reveal.empty) {
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });

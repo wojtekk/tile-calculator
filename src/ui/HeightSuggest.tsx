@@ -18,7 +18,7 @@ export function HeightSuggest({ tileHeight, roomHeight, tiles, onPick }: Props) 
   }
   return (
     <p className="suggest">
-      Górny rząd to pas {formatNumber(hint.strip)} cm. Bez docinania w pionie:
+      {tiles.startV === "top" ? "Dolny" : "Górny"} rząd to pas {formatNumber(hint.strip)} cm. Bez docinania w pionie:
       {chipHeights(hint, roomHeight).map(v => (
         <button key={v} type="button" className="chip" onClick={() => onPick(v)}>{formatNumber(v)} cm</button>
       ))}

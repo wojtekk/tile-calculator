@@ -210,6 +210,31 @@
 
   .batch { grid-column: 1 / -1; font-size: 12px; color: var(--pencil); padding: 0 22px 12px; }
 
+
+  .schema { position: relative; }
+  .schema svg { display: block; width: 100%; height: auto; }
+  .wallplan svg { display: block; width: 100%; height: 120px; }
+  .rotate {
+    position: absolute; right: 4px; top: 4px;
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 1px solid var(--grout); background: var(--tile); color: var(--cobalt);
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+  }
+  .rotate:hover { border-color: var(--cobalt); }
+  .rotate svg { width: 14px; height: 14px; }
+  .wallplan { background: var(--glaze); border-radius: var(--radius-m); padding: 6px 8px; margin-bottom: 10px; }
+  .wallplan .edge-hit { stroke: transparent; stroke-width: 14; cursor: pointer; }
+  .wallplan .edge-hit:hover + .edge { stroke: var(--cobalt); }
+  .wall-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .wall-head b { font-size: 15px; }
+  .wall-head span { color: var(--pencil); font-size: 12px; }
+  .suggest { margin: 8px 0 0; font-size: 12px; color: var(--pencil); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .suggest .chip { font: inherit; font-size: 12px; cursor: pointer; border: 1px solid var(--cobalt); color: var(--cobalt); background: var(--tile); border-radius: 999px; padding: 2px 9px; }
+  .suggest .chip:hover { background: #E6EAF6; }
+  .suggest.ok { color: #2F6B3A; }
+  .canvas.iso svg { cursor: grab; touch-action: none; }
+  .canvas.iso svg:active { cursor: grabbing; }
+
   @media (max-width: 1000px) {
     .app { grid-template-columns: 1fr; height: auto; }
     .stage { min-height: 100vh; }
@@ -235,49 +260,28 @@
     <section class="step">
       <h2><span class="n">1</span>Pomieszczenie</h2>
       <div class="shapes" role="group" aria-label="Kształt">
-        <button class="shape" aria-pressed="false"><svg viewBox="0 0 44 34"><path d="M4 4h36v26H4z"/></svg>Prostokąt</button>
-        <button class="shape" aria-pressed="true"><svg viewBox="0 0 44 34"><path d="M4 4h22v12h14v14H4z"/></svg>Litera L</button>
-        <button class="shape" aria-pressed="false"><svg viewBox="0 0 44 34"><path d="M4 4h36v11H28v15H16V15H4z"/></svg>Litera T</button>
+        <button class="shape" data-shape="rect" aria-pressed="false"><svg viewBox="0 0 44 34"><path d="M4 4h36v26H4z"/></svg>Prostokąt</button>
+        <button class="shape" data-shape="L" aria-pressed="true"><svg viewBox="0 0 44 34"><path d="M4 4h22v12h14v14H4z"/></svg>Litera L</button>
+        <button class="shape" data-shape="T" aria-pressed="false"><svg viewBox="0 0 44 34"><path d="M4 4h36v11H28v15H16V15H4z"/></svg>Litera T</button>
       </div>
       <div class="dims">
         <div class="schema">
-          <svg viewBox="0 0 100 90" aria-label="Schemat wymiarów L">
-            <path d="M12 10h46v34h30v36H12z" fill="#fff" stroke="#22272B" stroke-width="1.5"/>
-            <g font-size="9" font-family="Archivo" fill="#1E3A9E" font-weight="700">
-              <text x="46" y="88" text-anchor="middle">A</text>
-              <text x="4" y="48">B</text>
-              <text x="71" y="40" text-anchor="middle">C</text>
-              <text x="62" y="28">D</text>
-            </g>
-            <g font-size="7" font-family="Archivo" fill="#69737A">
-              <text x="35" y="8" text-anchor="middle">Ś1</text>
-              <text x="61" y="22">Ś2</text>
-              <text x="72" y="52" text-anchor="middle">Ś3</text>
-              <text x="90" y="64">Ś4</text>
-              <text x="50" y="76" text-anchor="middle">Ś5</text>
-              <text x="14" y="46">Ś6</text>
-            </g>
-          </svg>
+          <svg id="schema" viewBox="0 0 110 100" aria-label="Schemat wymiarów"></svg>
+          <button class="rotate" id="rotate" title="Obróć o 90°" aria-label="Obróć kształt o 90°">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M13 2.5v3h-3"/></svg>
+          </button>
         </div>
-        <div class="grid2">
-          <label class="f">A szerokość<span class="in"><input value="320"><span class="u">cm</span></span></label>
-          <label class="f">B głębokość<span class="in"><input value="260"><span class="u">cm</span></span></label>
-          <label class="f">C wycięcie<span class="in"><input value="120"><span class="u">cm</span></span></label>
-          <label class="f">D wycięcie<span class="in"><input value="110"><span class="u">cm</span></span></label>
-          <label class="f">Wysokość<span class="in"><input value="250"><span class="u">cm</span></span></label>
-          <label class="f">Wycięcie w<span class="in"><select><option>prawym górnym</option><option>lewym górnym</option><option>prawym dolnym</option><option>lewym dolnym</option></select></span></label>
-        </div>
+        <div class="grid2" id="dimfields"></div>
       </div>
     </section>
 
     <section class="step">
       <h2><span class="n">2</span>Ściany</h2>
-      <div class="walls" role="group" aria-label="Wybierz ścianę" id="walls"></div>
-      <label class="toggle"><input type="checkbox" checked> Kładziemy płytki na tej ścianie</label>
-      <div class="grid2">
-        <label class="f">Wysokość okładziny<span class="in"><input value="210"><span class="u">cm</span></span></label>
-        <label class="f">Długość ściany<span class="in"><input value="320" disabled><span class="u">cm</span></span></label>
-      </div>
+      <div class="wallplan"><svg id="wallplan" viewBox="0 0 300 150" aria-label="Plan ścian — kliknij ścianę"></svg></div>
+      <div class="wall-head"><b id="wall-name">Ś5</b><span id="wall-len">320 cm</span></div>
+      <label class="toggle"><input type="checkbox" id="wall-on" checked> Kładziemy płytki na tej ścianie</label>
+      <label class="f" style="max-width:170px">Płytki do wysokości<span class="in"><input id="tile-to" value="210"><span class="u">cm</span></span></label>
+      <p class="suggest" id="suggest"></p>
 
       <div class="opening">
         <header>Drzwi <button class="x" aria-label="Usuń otwór">Usuń</button></header>
@@ -424,162 +428,277 @@
 </div>
 
 <script>
-/* ---- mockup data ---- */
-const walls = [
-  { id: "Ś1", len: 200, on: true },
-  { id: "Ś2", len: 110, on: true },
-  { id: "Ś3", len: 120, on: true },
-  { id: "Ś4", len: 150, on: true },
-  { id: "Ś5", len: 320, on: true },
-  { id: "Ś6", len: 260, on: false },
-];
-let current = 4; // Ś5 shown by default
-const WALL_COLOR = "#e8e1d6", GROUT = "#CDD2D1", CUT = "#DCE2F2", OCHRE = "#C2841A";
-const svg = document.getElementById("view");
-const caption = document.getElementById("caption");
 const NS = "http://www.w3.org/2000/svg";
-const el = (n, a = {}, p = svg) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const WALL_COLOR = "#e8e1d6", GROUT = "#CDD2D1", CUT = "#DCE2F2", OCHRE = "#C2841A", COBALT = "#1E3A9E", INK = "#22272B", PENCIL = "#69737A";
+const el = (n, a = {}, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const $ = id => document.getElementById(id);
 
-/* ---- wall chips ---- */
-const wallsBox = document.getElementById("walls");
-walls.forEach((w, i) => {
-  const b = document.createElement("button");
-  b.className = "wall-chip" + (w.on ? "" : " off");
-  b.innerHTML = `${w.id}<small>${w.len} cm</small>`;
-  b.setAttribute("aria-pressed", i === current);
-  b.onclick = () => { current = i; [...wallsBox.children].forEach((c, j) => c.setAttribute("aria-pressed", j === i)); setView("wall"); };
-  wallsBox.appendChild(b);
-});
+/* ---------------- state ---------------- */
+const S = {
+  shape: "L", rot: 0,
+  dims: { A: 320, B: 260, C: 120, D: 110, E: 100 },
+  H: 250, current: null, view: "wall",
+  off: new Set([5]), tileTo: {},
+  tile: { w: 30, h: 60, g: 0.2 },
+  az: 0.65,
+};
+const DIM_FIELDS = {
+  rect: [["A", "A szerokość"], ["B", "B głębokość"]],
+  L: [["A", "A szerokość"], ["B", "B głębokość"], ["C", "C szer. wcięcia"], ["D", "D głęb. wcięcia"]],
+  T: [["A", "A szer. belki"], ["B", "B głęb. belki"], ["C", "C szer. trzonu"], ["D", "D dł. trzonu"], ["E", "E odsunięcie"]],
+};
+// which edge carries which dimension letter (edges keep identity under rotation)
+const LETTERS = { rect: { 0: "A", 3: "B" }, L: { 4: "A", 5: "B", 2: "C", 1: "D" }, T: { 0: "A", 7: "B", 4: "C", 5: "D", 6: "E" } };
 
-/* ---- herringbone swatch ---- */
+/* ---------------- geometry ---------------- */
+function basePoly() {
+  const { A, B, C, D, E } = S.dims;
+  if (S.shape === "rect") return [[0,0],[A,0],[A,B],[0,B]];
+  if (S.shape === "L") return [[0,0],[A-C,0],[A-C,D],[A,D],[A,B],[0,B]];
+  return [[0,0],[A,0],[A,B],[E+C,B],[E+C,B+D],[E,B+D],[E,B],[0,B]];
+}
+function poly() { // rotated by S.rot × 90° clockwise, normalised to origin
+  let p = basePoly();
+  for (let r = 0; r < S.rot; r++) p = p.map(([x, y]) => [-y, x]);
+  const mx = Math.min(...p.map(q => q[0])), my = Math.min(...p.map(q => q[1]));
+  return p.map(([x, y]) => [x - mx, y - my]);
+}
+function walls() {
+  const p = poly();
+  return p.map((a, i) => {
+    const b = p[(i + 1) % p.length], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+    return { i, id: "Ś" + (i + 1), a, b, len: Math.round(len), out: [dy / len, -dx / len] };
+  });
+}
+const demoWall = () => { const w = walls(); return w.reduce((m, x) => x.len > m.len ? x : m, w[0]).i; };
+const tileTo = i => S.tileTo[i] ?? 210;
+const inPoly = (x, y, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, yi] = p[i], [xj, yj] = p[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+const openingsOf = i => i === demoWall() ? [{ type: "door", x: 30, y: 0, w: 80, h: 205 }, { type: "window", x: 200, y: 110, w: 90, h: 120 }] : [];
+
+/* ---------------- plan drawing (schema + wall picker + floor) ---------------- */
+function fit(p, W, Hh, pad) {
+  const mx = Math.max(...p.map(q => q[0])), my = Math.max(...p.map(q => q[1]));
+  const k = Math.min((W - 2 * pad) / mx, (Hh - 2 * pad) / my);
+  const ox = (W - mx * k) / 2, oy = (Hh - my * k) / 2;
+  return { k, P: ([x, y]) => [ox + x * k, oy + y * k] };
+}
+function drawPlan(svg, { W, H, pad, mode }) {
+  svg.innerHTML = "";
+  const p = poly(), ws = walls(), { P } = fit(p, W, H, pad);
+  const pts = p.map(q => P(q).join(",")).join(" ");
+  el("polygon", { points: pts, fill: "#fff" }, svg);
+  ws.forEach(w => {
+    const [x1, y1] = P(w.a), [x2, y2] = P(w.b);
+    const mid = [(x1 + x2) / 2 + w.out[0] * 9, (y1 + y2) / 2 + w.out[1] * 9 + 3];
+    if (mode === "schema") {
+      el("line", { x1, y1, x2, y2, stroke: INK, "stroke-width": 1.5 }, svg);
+      const L = LETTERS[S.shape][w.i];
+      if (L) el("text", { x: mid[0], y: mid[1], "text-anchor": "middle", "font-size": 9, "font-weight": 700, fill: COBALT, "font-family": "Archivo" }, svg).textContent = L;
+    } else {
+      const sel = w.i === S.current, off = S.off.has(w.i);
+      const hit = el("line", { x1, y1, x2, y2, class: "edge-hit" }, svg);
+      el("line", { x1, y1, x2, y2, class: "edge", stroke: sel ? COBALT : off ? "#A9B1B5" : INK, "stroke-width": sel ? 5 : 2, "stroke-dasharray": off && !sel ? "4 3" : "none", "stroke-linecap": "round", "pointer-events": "none" }, svg);
+      const t = el("text", { x: mid[0], y: mid[1], "text-anchor": "middle", "font-size": 11, "font-weight": sel ? 700 : 500, fill: sel ? COBALT : PENCIL, "font-family": "Archivo", style: "cursor:pointer" }, svg);
+      t.textContent = w.id;
+      const pick = () => { S.current = w.i; render(); };
+      hit.addEventListener("click", pick); t.addEventListener("click", pick);
+      el("title", {}, hit).textContent = `${w.id} · ${w.len} cm`;
+    }
+  });
+}
+
+/* ---------------- form sync ---------------- */
+function renderDims() {
+  const box = $("dimfields"); box.innerHTML = "";
+  const fields = [...DIM_FIELDS[S.shape], ["H", "Wysokość"]];
+  fields.forEach(([k, label]) => {
+    const l = document.createElement("label"); l.className = "f";
+    l.innerHTML = `${label}<span class="in"><input value="${k === "H" ? S.H : S.dims[k]}"><span class="u">cm</span></span>`;
+    l.querySelector("input").addEventListener("input", e => { const v = parseFloat(e.target.value); if (v > 0) { if (k === "H") S.H = v; else S.dims[k] = v; render(); } });
+    box.appendChild(l);
+  });
+}
+function suggestHeight() {
+  const out = $("suggest"), h = tileTo(S.current), row = S.tile.h + S.tile.g;
+  const n = Math.floor((h + S.tile.g) / row), rest = h - n * row;
+  if (rest < 1) { out.className = "suggest ok"; out.textContent = `Same całe rzędy (${n}) — bez docinania w pionie.`; return; }
+  const down = Math.round(n * row - S.tile.g), up = Math.round((n + 1) * row - S.tile.g);
+  out.className = "suggest";
+  out.innerHTML = `Górny rząd to pas ${Math.round(rest)} cm. Bez docinania w pionie:`;
+  [down, up].filter(v => v > 0 && v <= S.H).forEach(v => {
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = `${v} cm`;
+    b.onclick = () => { S.tileTo[S.current] = v; render(); }; out.appendChild(b);
+  });
+}
+function renderWallForm() {
+  const w = walls()[S.current];
+  $("wall-name").textContent = w.id; $("wall-len").textContent = `${w.len} cm`;
+  $("wall-on").checked = !S.off.has(w.i);
+  $("tile-to").value = tileTo(w.i);
+  suggestHeight();
+  document.querySelectorAll(".opening").forEach(o => o.style.display = w.i === demoWall() ? "" : "none");
+}
+$("wall-on").addEventListener("change", e => { e.target.checked ? S.off.delete(S.current) : S.off.add(S.current); render(); });
+$("tile-to").addEventListener("input", e => { const v = parseFloat(e.target.value); if (v > 0) { S.tileTo[S.current] = Math.min(v, S.H); suggestHeight(); drawView(); } });
+$("rotate").addEventListener("click", () => { S.rot = (S.rot + 1) % 4; render(); });
+document.querySelectorAll("[data-shape]").forEach(b => b.addEventListener("click", () => {
+  S.shape = b.dataset.shape; S.rot = 0; S.off = new Set(); S.current = null;
+  document.querySelectorAll("[data-shape]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  renderDims(); render();
+}));
+
+/* ---------------- views ---------------- */
+const view = $("view"), caption = $("caption");
+
+function drawWall() {
+  view.innerHTML = "";
+  const w = walls()[S.current], H = S.H, tH = tileTo(w.i), { w: tw, h: th, g } = S.tile;
+  const pad = 60, sc = Math.min((800 - 2 * pad) / w.len, (560 - 2 * pad) / H);
+  const X = x => pad + x * sc + (800 - 2 * pad - w.len * sc) / 2, Y = y => 560 - pad - y * sc;
+  caption.innerHTML = `<b>${w.id}</b> · rzut od środka pomieszczenia · ${w.len} × ${H} cm`;
+  el("rect", { x: X(0), y: Y(H), width: w.len * sc, height: H * sc, fill: WALL_COLOR }, view);
+  if (S.off.has(w.i)) {
+    el("rect", { x: X(0), y: Y(H), width: w.len * sc, height: H * sc, fill: "none", stroke: INK, "stroke-width": 1.5 }, view);
+    el("text", { x: 400, y: 290, "text-anchor": "middle", "font-size": 15, fill: PENCIL, "font-family": "Archivo" }, view).textContent = "Na tej ścianie nie kładziesz płytek";
+    return;
+  }
+  const ops = openingsOf(w.i);
+  const clip = el("clipPath", { id: "wallclip" }, view);
+  el("rect", { x: X(0), y: Y(tH), width: w.len * sc, height: tH * sc }, clip);
+  const mask = el("mask", { id: "holes" }, view);
+  el("rect", { x: 0, y: 0, width: 800, height: 560, fill: "#fff" }, mask);
+  ops.forEach(o => el("rect", { x: X(o.x), y: Y(o.y + o.h), width: o.w * sc, height: o.h * sc, fill: "#000" }, mask));
+  const g1 = el("g", { "clip-path": "url(#wallclip)", mask: "url(#holes)" }, view);
+  el("rect", { x: X(0), y: Y(tH), width: w.len * sc, height: tH * sc, fill: GROUT }, g1);
+  const offset = (w.len - Math.floor(w.len / tw) * tw) / 2 - tw;
+  for (let c = 0; c < Math.ceil(w.len / tw) + 2; c++) for (let r = 0; r * th < tH; r++) {
+    const x0 = offset + c * tw, y0 = r * th, x1 = Math.max(0, x0), x2 = Math.min(w.len, x0 + tw), y2 = Math.min(tH, y0 + th);
+    if (x2 <= x1) continue;
+    const byOp = ops.some(o => x0 < o.x + o.w && x0 + tw > o.x && y0 < o.y + o.h && y0 + th > o.y);
+    const cut = x1 > x0 || x2 < x0 + tw || y2 < y0 + th || byOp;
+    el("rect", { x: X(x0) + g * sc, y: Y(y0 + th) + g * sc, width: (tw - 2 * g) * sc, height: (th - 2 * g) * sc, fill: cut ? CUT : "#fff" }, g1);
+    if (x2 - x1 < tw / 3) el("rect", { x: X(x1) + 1, y: Y(y2) + 1, width: (x2 - x1) * sc - 2, height: (y2 - y0) * sc - 2, fill: "none", stroke: OCHRE, "stroke-width": 2 }, view);
+  }
+  ops.forEach(o => {
+    el("rect", { x: X(o.x), y: Y(o.y + o.h), width: o.w * sc, height: o.h * sc, fill: "#F4F6F6", stroke: INK, "stroke-width": 1.5 }, view);
+    el("text", { x: X(o.x + o.w / 2), y: Y(o.y + o.h / 2), "text-anchor": "middle", "font-size": 12, fill: PENCIL, "font-family": "Archivo" }, view).textContent = o.type === "door" ? `drzwi ${o.w} × ${o.h}` : `okno ${o.w} × ${o.h}`;
+  });
+  el("line", { x1: X(0) - 8, x2: X(w.len) + 8, y1: Y(tH), y2: Y(tH), stroke: COBALT, "stroke-dasharray": "4 3" }, view);
+  el("text", { x: X(w.len) + 12, y: Y(tH) + 4, "font-size": 12, fill: COBALT, "font-family": "Archivo", "font-weight": 600 }, view).textContent = `płytki do ${tH} cm`;
+  el("rect", { x: X(0), y: Y(H), width: w.len * sc, height: H * sc, fill: "none", stroke: INK, "stroke-width": 1.5 }, view);
+  el("line", { x1: X(0), x2: X(w.len), y1: Y(0) + 24, y2: Y(0) + 24, stroke: PENCIL }, view);
+  el("text", { x: X(w.len / 2), y: Y(0) + 40, "text-anchor": "middle", "font-size": 12, fill: PENCIL, "font-family": "Archivo" }, view).textContent = `${w.len} cm`;
+}
+
+function drawFloor() {
+  view.innerHTML = "";
+  caption.innerHTML = `<b>Podłoga</b> · rzut z góry · płytka 60 × 60, karo`;
+  const p = poly(), { P } = fit(p, 800, 560, 70);
+  const pts = p.map(q => P(q).join(",")).join(" ");
+  const cp = el("clipPath", { id: "floorclip" }, view); el("polygon", { points: pts }, cp);
+  const g1 = el("g", { "clip-path": "url(#floorclip)" }, view);
+  el("polygon", { points: pts, fill: GROUT }, g1);
+  const mx = Math.max(...p.map(q => q[0])), my = Math.max(...p.map(q => q[1]));
+  const d = 60 * Math.SQRT2, cx = mx / 2, cy = my / 2, n = Math.ceil(Math.max(mx, my) / d) + 2;
+  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
+    const x = cx + (i - j) * d / 2, y = cy + (i + j) * d / 2, h = d / 2 - 0.6;
+    const v = [[x, y - h], [x + h, y], [x, y + h], [x - h, y]];
+    const inside = v.every(([a, b]) => inPoly(a, b, p));
+    el("polygon", { points: v.map(q => P(q).join(",")).join(" "), fill: inside ? "#fff" : CUT }, g1);
+  }
+  el("polygon", { points: pts, fill: "none", stroke: INK, "stroke-width": 2 }, view);
+  walls().forEach(w => {
+    const [x1, y1] = P(w.a), [x2, y2] = P(w.b);
+    el("text", { x: (x1 + x2) / 2 + w.out[0] * 16, y: (y1 + y2) / 2 + w.out[1] * 16 + 4, "text-anchor": "middle", "font-size": 12, fill: PENCIL, "font-family": "Archivo" }, view).textContent = w.id;
+  });
+}
+
+/* 3D: orbit around the room; walls whose outer side faces the camera are hidden */
+function drawIso() {
+  view.innerHTML = "";
+  caption.innerHTML = `<b>Widok 3D</b> · przeciągnij w poziomie, żeby obrócić · ściany od strony kamery są ukryte`;
+  const p = poly(), ws = walls(), H = S.H, { w: tw, h: th } = S.tile;
+  const mx = Math.max(...p.map(q => q[0])), my = Math.max(...p.map(q => q[1])), cx = mx / 2, cy = my / 2;
+  const ca = Math.cos(S.az), sa = Math.sin(S.az), el35 = 0.58, ce = Math.cos(el35), se = Math.sin(el35);
+  const rot = (x, y) => { const dx = x - cx, dy = y - cy; return [dx * ca - dy * sa, dx * sa + dy * ca]; };
+  // fit the projected room (floor + wall tops) into the canvas
+  const raw = (x, y, z) => { const [u, v] = rot(x, y); return [u, v * se - z * ce]; };
+  const ext = p.flatMap(([x, y]) => [raw(x, y, 0), raw(x, y, H)]);
+  const [x0, x1] = [Math.min(...ext.map(e => e[0])), Math.max(...ext.map(e => e[0]))];
+  const [y0, y1] = [Math.min(...ext.map(e => e[1])), Math.max(...ext.map(e => e[1]))];
+  const k = Math.min(720 / (x1 - x0), 470 / (y1 - y0));
+  const prj = (x, y, z) => { const [a, b] = raw(x, y, z); return [400 + (a - (x0 + x1) / 2) * k, 300 + (b - (y0 + y1) / 2) * k]; };
+  const pts = arr => arr.map(q => prj(...q).join(",")).join(" ");
+  // floor
+  const fp = pts(p.map(([x, y]) => [x, y, 0]));
+  const cp = el("clipPath", { id: "isofloor" }, view); el("polygon", { points: fp }, cp);
+  const gf = el("g", { "clip-path": "url(#isofloor)" }, view);
+  el("polygon", { points: fp, fill: GROUT }, gf);
+  for (let x = 0; x < mx; x += 60) for (let y = 0; y < my; y += 30)
+    el("polygon", { points: pts([[x + .7, y + .7, 0], [x + 59.3, y + .7, 0], [x + 59.3, y + 29.3, 0], [x + .7, y + 29.3, 0]]), fill: "#F7F8F8" }, gf);
+  el("polygon", { points: fp, fill: "none", stroke: INK }, view);
+  // walls: keep the ones whose outward normal points away from the camera (+v is toward camera)
+  const visible = ws.map(w => ({ w, nv: w.out[0] * sa + w.out[1] * ca, depth: rot((w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2)[1] }))
+    .filter(o => o.nv < -0.02).sort((a, b) => a.depth - b.depth);
+  visible.forEach(({ w, nv }) => {
+    const dir = [(w.a[0] - w.b[0]) / w.len, (w.a[1] - w.b[1]) / w.len]; // u measured from the wall's left edge seen from inside (= b)
+    const at = (u, z) => [w.b[0] + dir[0] * u, w.b[1] + dir[1] * u, z];
+    const tH = tileTo(w.i), shade = Math.round(255 - 14 * Math.abs(w.out[0] * ca - w.out[1] * sa));
+    el("polygon", { points: pts([at(0, 0), at(w.len, 0), at(w.len, H), at(0, H)]), fill: WALL_COLOR }, view);
+    if (!S.off.has(w.i)) {
+      el("polygon", { points: pts([at(0, 0), at(w.len, 0), at(w.len, tH), at(0, tH)]), fill: GROUT }, view);
+      for (let u = 0; u < w.len; u += tw) for (let z = 0; z < tH; z += th) {
+        const u2 = Math.min(w.len, u + tw) - .6, z2 = Math.min(tH, z + th) - .6;
+        el("polygon", { points: pts([at(u + .6, z + .6), at(u2, z + .6), at(u2, z2), at(u + .6, z2)]), fill: `rgb(${shade},${shade + 0},${shade})` }, view);
+      }
+    }
+    openingsOf(w.i).forEach(o => el("polygon", { points: pts([at(o.x, o.y), at(o.x + o.w, o.y), at(o.x + o.w, o.y + o.h), at(o.x, o.y + o.h)]), fill: o.type === "door" ? "#9AA3A8" : "#BFD0E6", stroke: INK }, view));
+    const sel = w.i === S.current;
+    el("polygon", { points: pts([at(0, 0), at(w.len, 0), at(w.len, H), at(0, H)]), fill: "none", stroke: sel ? COBALT : INK, "stroke-width": sel ? 2.5 : 1 }, view);
+    const [lx, ly] = prj(...at(w.len / 2, H));
+    el("text", { x: lx, y: ly - 8, "text-anchor": "middle", "font-size": 12, fill: sel ? COBALT : PENCIL, "font-weight": sel ? 700 : 500, "font-family": "Archivo" }, view).textContent = w.id;
+  });
+}
+
+function drawView() {
+  $("canvas").classList.toggle("iso", S.view === "iso");
+  ({ wall: drawWall, floor: drawFloor, iso: drawIso })[S.view]();
+}
+function setView(v) {
+  S.view = v;
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
+  drawView();
+}
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
+
+// drag to orbit
+let drag = null;
+view.addEventListener("pointerdown", e => { if (S.view !== "iso") return; drag = e.clientX; view.setPointerCapture(e.pointerId); });
+view.addEventListener("pointermove", e => { if (drag === null) return; S.az += (e.clientX - drag) * 0.01; drag = e.clientX; drawIso(); });
+view.addEventListener("pointerup", () => drag = null);
+
+function render() {
+  const n = walls().length;
+  if (S.current === null || S.current >= n) S.current = demoWall();
+  drawPlan($("schema"), { W: 110, H: 100, pad: 16, mode: "schema" });
+  drawPlan($("wallplan"), { W: 300, H: 150, pad: 22, mode: "walls" });
+  renderWallForm();
+  drawView();
+}
+/* herringbone swatch */
 (() => {
-  const s = document.getElementById("hb-swatch");
+  const s = $("hb-swatch");
   el("rect", { width: 90, height: 40, fill: GROUT }, s);
   const L = 16, W = 8, g = 1;
   for (let k = -6; k < 12; k++) for (let j = -2; j < 6; j++) {
-    const x = k * W + j * 0, y = k * W * -1 + j * (L + W) * 1;
-    el("rect", { x: x * 1 + 20 + j * 0, y: y + 30, width: L - g, height: W - g, fill: "#fff", transform: `translate(${k * W} 0)` }, s);
+    const x = k * W, y = -k * W + j * (L + W);
+    el("rect", { x: x + 20, y: y + 30, width: L - g, height: W - g, fill: "#fff", transform: `translate(${k * W} 0)` }, s);
     el("rect", { x: x + 20 + L, y: y + 30 - L + W, width: W - g, height: L - g, fill: "#fff", transform: `translate(${k * W} 0)` }, s);
   }
 })();
 
-/* ---- wall elevation ---- */
-function drawWall() {
-  svg.innerHTML = "";
-  const w = walls[current];
-  const H = 250, tileH = 210, tw = 30, th = 60, g = 0.5;
-  const pad = 60, scale = Math.min((800 - 2 * pad) / w.len, (560 - 2 * pad) / H);
-  const X = x => pad + x * scale + (800 - 2 * pad - w.len * scale) / 2;
-  const Y = y => 560 - pad - y * scale;
-  caption.innerHTML = `<b>${w.id}</b> · rzut od środka pomieszczenia · ${w.len} × ${H} cm`;
-
-  el("rect", { x: X(0), y: Y(H), width: w.len * scale, height: H * scale, fill: WALL_COLOR });
-  if (!w.on) {
-    el("text", { x: 400, y: 290, "text-anchor": "middle", "font-size": 15, fill: "#69737A", "font-family": "Archivo" }).textContent = "Na tej ścianie nie kładziesz płytek";
-    return;
-  }
-  // openings (only demo on Ś5)
-  const openings = current === 4 ? [{ x: 30, y: 0, w: 80, h: 205 }, { x: 200, y: 110, w: 90, h: 120 }] : current === 3 ? [] : [];
-  const clip = el("clipPath", { id: "wallclip" });
-  const mask = el("mask", { id: "holes" });
-  el("rect", { x: 0, y: 0, width: 800, height: 560, fill: "#fff" }, mask);
-  openings.forEach(o => el("rect", { x: X(o.x), y: Y(o.y + o.h), width: o.w * scale, height: o.h * scale, fill: "#000" }, mask));
-  el("rect", { x: X(0), y: Y(tileH), width: w.len * scale, height: tileH * scale }, clip);
-
-  const g1 = el("g", { "clip-path": "url(#wallclip)", mask: "url(#holes)" });
-  el("rect", { x: X(0), y: Y(tileH), width: w.len * scale, height: tileH * scale, fill: GROUT }, g1);
-  // center horizontally
-  const cols = Math.ceil(w.len / tw) + 2;
-  const offset = (w.len - Math.floor(w.len / tw) * tw) / 2 - tw;
-  for (let c = 0; c < cols; c++) for (let r = 0; r * th < tileH; r++) {
-    const x0 = offset + c * tw, y0 = r * th;
-    const x1 = Math.max(0, x0), x2 = Math.min(w.len, x0 + tw), y2 = Math.min(tileH, y0 + th);
-    if (x2 <= x1) continue;
-    const cutByOpening = openings.some(o => x0 < o.x + o.w && x0 + tw > o.x && y0 < o.y + o.h && y0 + th > o.y && !(x0 >= o.x && x0 + tw <= o.x + o.w && y0 >= o.y && y0 + th <= o.y + o.h));
-    const cut = x1 > x0 || x2 < x0 + tw || y2 < y0 + th || cutByOpening;
-    const narrow = (x2 - x1) < tw / 3;
-    el("rect", { x: X(x0) + g * scale, y: Y(y0 + th) + g * scale, width: tw * scale - 2 * g * scale, height: th * scale - 2 * g * scale, fill: cut ? CUT : "#fff" }, g1);
-    if (narrow) el("rect", { x: X(x1) + 1, y: Y(Math.min(y0 + th, tileH)) + 1, width: (x2 - x1) * scale - 2, height: (Math.min(y0 + th, tileH) - y0) * scale - 2, fill: "none", stroke: OCHRE, "stroke-width": 2 });
-  }
-  // openings outlines + reveals
-  openings.forEach(o => {
-    el("rect", { x: X(o.x), y: Y(o.y + o.h), width: o.w * scale, height: o.h * scale, fill: "#F4F6F6", stroke: "#22272B", "stroke-width": 1.5 });
-    const d = 6 * scale * 0.6;
-    el("rect", { x: X(o.x) + d, y: Y(o.y + o.h) + d, width: o.w * scale - 2 * d, height: o.h * scale - (o.y === 0 ? d : 2 * d), fill: "#fff", stroke: "#CDD2D1" });
-    el("text", { x: X(o.x + o.w / 2), y: Y(o.y + o.h / 2), "text-anchor": "middle", "font-size": 12, fill: "#69737A", "font-family": "Archivo" }).textContent = o.y === 0 ? "drzwi 80 × 205" : "okno 90 × 120";
-  });
-  // tiling height line
-  el("line", { x1: X(0) - 8, x2: X(w.len) + 8, y1: Y(tileH), y2: Y(tileH), stroke: "#1E3A9E", "stroke-dasharray": "4 3" });
-  el("text", { x: X(w.len) + 12, y: Y(tileH) + 4, "font-size": 12, fill: "#1E3A9E", "font-family": "Archivo", "font-weight": 600 }).textContent = `${tileH} cm`;
-  el("rect", { x: X(0), y: Y(H), width: w.len * scale, height: H * scale, fill: "none", stroke: "#22272B", "stroke-width": 1.5 });
-  // dimension
-  el("line", { x1: X(0), x2: X(w.len), y1: Y(0) + 24, y2: Y(0) + 24, stroke: "#69737A" });
-  el("text", { x: X(w.len / 2), y: Y(0) + 40, "text-anchor": "middle", "font-size": 12, fill: "#69737A", "font-family": "Archivo" }).textContent = `${w.len} cm`;
-}
-
-/* ---- floor plan (L, straight 30×60) ---- */
-function drawFloor() {
-  svg.innerHTML = "";
-  caption.innerHTML = `<b>Podłoga</b> · rzut z góry · płytka 60 × 60, karo`;
-  const A = 320, B = 260, C = 120, D = 110, s = 1.55, ox = 400 - A * s / 2, oy = 280 - B * s / 2;
-  const P = (x, y) => `${ox + x * s},${oy + y * s}`;
-  const poly = [P(0,0), P(A-C,0), P(A-C,D), P(A,D), P(A,B), P(0,B)].join(" ");
-  const cp = el("clipPath", { id: "floorclip" }); el("polygon", { points: poly }, cp);
-  const g1 = el("g", { "clip-path": "url(#floorclip)" });
-  el("polygon", { points: poly, fill: GROUT }, g1);
-  const t = 60, d = t * Math.SQRT2, cx = A / 2, cy = B / 2;
-  for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) {
-    const x = cx + (i - j) * d / 2, y = cy + (i + j) * d / 2, h = d / 2 - 0.6;
-    const pts = [P(x, y - h), P(x + h, y), P(x, y + h), P(x - h, y)].join(" ");
-    const inside = x - h >= 0 && x + h <= A && y - h >= 0 && y + h <= B && !(x + h > A - C && y - h < D);
-    el("polygon", { points: pts, fill: inside ? "#fff" : CUT }, g1);
-  }
-  el("polygon", { points: poly, fill: "none", stroke: "#22272B", "stroke-width": 2 });
-  [["Ś1", (A-C)/2, -10], ["Ś2", A-C+10, D/2], ["Ś3", A-C/2, D-10], ["Ś4", A+10, (D+B)/2], ["Ś5", A/2, B+18], ["Ś6", -26, B/2]]
-    .forEach(([n, x, y]) => el("text", { x: ox + x * s, y: oy + y * s, "font-size": 12, fill: "#69737A", "font-family": "Archivo", "text-anchor": "start" }).textContent = n);
-}
-
-/* ---- isometric preview (stand-in for the Three.js view) ---- */
-function drawIso() {
-  svg.innerHTML = "";
-  caption.innerHTML = `<b>Widok 3D</b> · przeciągnij, żeby obrócić · kółko, żeby przybliżyć`;
-  const A = 320, B = 260, C = 120, D = 110, H = 250, tileH = 210, c = Math.cos(Math.PI / 6), k = 0.92;
-  const ox = 400 - (A - B) / 2 * c * k, oy = 280 - ((A + B) * 0.5 * k - H * k) / 2;
-  const iso = (x, y, z) => [ox + (x - y) * c * k, oy + (x + y) * 0.5 * k - z * k];
-  const pts = arr => arr.map(p => iso(...p).join(",")).join(" ");
-  const inCut = (x, y) => x >= A - C && y >= B - D;
-  // floor (L: cut-out in the corner nearest the viewer)
-  el("polygon", { points: pts([[0,0,0],[A,0,0],[A,B-D,0],[A-C,B-D,0],[A-C,B,0],[0,B,0]]), fill: GROUT });
-  for (let x = 0; x < A; x += 60) for (let y = 0; y < B; y += 30) {
-    if (inCut(x + 1, y + 1)) continue;
-    const x2 = Math.min(A, x + 60), y2 = Math.min(B, y + 30);
-    const xe = inCut(x2 - 1, y + 1) ? A - C : x2, ye = inCut(x + 1, y2 - 1) ? B - D : y2;
-    el("polygon", { points: pts([[x+.6,y+.6,0],[xe-.6,y+.6,0],[xe-.6,ye-.6,0],[x+.6,ye-.6,0]]), fill: "#F7F8F8" });
-  }
-  // the two far walls; walls facing the camera are hidden
-  const wall = (fn, len, shade) => {
-    el("polygon", { points: pts([fn(0,0), fn(len,0), fn(len,H), fn(0,H)]), fill: WALL_COLOR });
-    el("polygon", { points: pts([fn(0,0), fn(len,0), fn(len,tileH), fn(0,tileH)]), fill: GROUT });
-    for (let u = 0; u < len; u += 30) for (let z = 0; z < tileH; z += 60) {
-      const u2 = Math.min(len, u + 30) - .6, z2 = Math.min(tileH, z + 60) - .6;
-      el("polygon", { points: pts([fn(u+.6,z+.6), fn(u2,z+.6), fn(u2,z2), fn(u+.6,z2)]), fill: shade });
-    }
-    el("polygon", { points: pts([fn(0,0), fn(len,0), fn(len,H), fn(0,H)]), fill: "none", stroke: "#22272B" });
-  };
-  wall((u, z) => [u, 0, z], A, "#FFFFFF");
-  wall((u, z) => [0, u, z], B, "#EEF1F1");
-  // window on the back wall, door on the left wall
-  el("polygon", { points: pts([[200,0,110],[290,0,110],[290,0,230],[200,0,230]]), fill: "#BFD0E6", stroke: "#22272B" });
-  el("polygon", { points: pts([[0,40,0],[0,120,0],[0,120,205],[0,40,205]]), fill: "#9AA3A8", stroke: "#22272B" });
-  el("line", { x1: iso(0,0,tileH)[0], y1: iso(0,0,tileH)[1], x2: iso(A,0,tileH)[0], y2: iso(A,0,tileH)[1], stroke: "#1E3A9E", "stroke-dasharray": "4 3" });
-}
-
-function setView(v) {
-  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
-  ({ wall: drawWall, floor: drawFloor, iso: drawIso })[v]();
-}
-document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
-setView("wall");
+renderDims();
+render();
 </script>
 </body>
 </html>

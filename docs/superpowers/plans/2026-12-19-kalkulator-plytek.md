@@ -521,17 +521,22 @@ expect(buy(10, { ...W, perPack: null }).packs).toBeNull();
 
 **Files:**
 - Create: `src/state/reducer.ts`, `src/state/storage.ts`, `src/state/schema.ts`
+- Modify: `src/engine/types.ts`, `src/engine/defaults.ts` (domyślna wysokość płytek, spec 5.1–5.2) oraz literały `WallSettings` w istniejących testach, jeśli `tsc` ich wymaga
 - Test: `src/state/state.test.ts`
 
 **Interfaces:**
 - Consumes: `defaults.ts`, `newOpening`, `neighbours`, `wallIds`.
+- Zmiana modelu (silnik dalej czyta tylko `WallSettings.tileHeight`, zawsze rozwiązaną wartość):
+  - `Project.defaultTileHeight: number` — w `defaultProject()` 232;
+  - `WallSettings.customHeight: boolean` — `true`, gdy ściana ma własną wysokość; `defaultWalls` daje `false`.
 - Produces:
 
 ```ts
 type Action =
   | { type: "setShapeKind"; kind: ShapeKind } | { type: "setDim"; key: string; value: number }
   | { type: "setRoomHeight"; value: number } | { type: "rotate" }
-  | { type: "setWall"; wallId: WallId; patch: Partial<Omit<WallSettings, "openings">> }
+  | { type: "setDefaultTileHeight"; value: number } | { type: "resetWallHeight"; wallId: WallId }
+  | { type: "setWall"; wallId: WallId; patch: Partial<Omit<WallSettings, "openings" | "customHeight">> }
   | { type: "addOpening"; wallId: WallId; openingType: Opening["type"] }
   | { type: "updateOpening"; wallId: WallId; openingId: string; patch: Partial<Opening> }
   | { type: "removeOpening"; wallId: WallId; openingId: string }
@@ -546,7 +551,10 @@ exportJson(p: Project): string                       // {"app":"planner-plytek",
 importJson(text: string): { ok: true; project: Project } | { ok: false; message: string }
 ```
 - Reguły:
-  - `setShapeKind` ustawia `dims = DEFAULT_DIMS[kind]`, `rotation 0` i `walls = defaultWalls(kind, roomHeight)`. Ustawienia płytek zostają.
+  - `setShapeKind` ustawia `dims = DEFAULT_DIMS[kind]`, `rotation 0` i `walls = defaultWalls(kind, defaultTileHeight)`. Ustawienia płytek i `defaultTileHeight` zostają.
+  - `setDefaultTileHeight` ustawia `defaultTileHeight` i `tileHeight` każdej ściany z `customHeight: false`. Ściany z `customHeight: true` zostają bez zmian.
+  - `setWall` z `tileHeight` ustawia `customHeight = tileHeight !== defaultTileHeight` (wpisanie wartości równej domyślnej znów wiąże ścianę z domyślną).
+  - `resetWallHeight` ustawia na ścianie `customHeight: false` i `tileHeight = defaultTileHeight`.
   - `rotate` zmienia tylko `shape.rotation` (+90 mod 360).
   - `setTiles` ze zmianą `pattern` ustawia `wastePct = WASTE_BY_PATTERN[pattern]`.
   - `updateOpening` z `type: "door"` wymusza `sill = 0`.
@@ -559,7 +567,8 @@ importJson(text: string): { ok: true; project: Project } | { ok: false; message:
 
 - [ ] **Step 1: Napisz testy**
   - `rotate` czterokrotnie: `walls` i otwory są identyczne jak na starcie (`toEqual`), `rotation` 0.
-  - `setShapeKind("T")`: 8 ścian, każda bez otworów, `tileHeight === 269`. `wallTiles` bez zmian.
+  - `setShapeKind("T")`: 8 ścian, każda bez otworów, `tileHeight === 232`, `customHeight === false`. `wallTiles` bez zmian.
+  - Domyślna i nadpisanie: `setWall("A",{tileHeight:200})` daje A `200/customHeight true`. Potem `setDefaultTileHeight(240)`: A dalej 200, B 240. `resetWallHeight("A")`: A 240, `customHeight false`. `setWall("B",{tileHeight:240})` zostawia B `customHeight false`.
   - `setTiles({pattern:"herringbone"})` daje `wastePct 20`.
   - `addOpening("A","door")` daje `sill 0, tiledReveal false, fromWall "F"`. `addOpening("A","window")` daje `tiledReveal true`.
   - **Review Focus 1:** `setRoomHeight(2)`, a potem `setRoomHeight(269)`: wszystkie `tileHeight` dalej 232.
@@ -599,11 +608,13 @@ importJson(text: string): { ok: true; project: Project } | { ok: false; message:
   - Eksport pobiera plik `planner-plytek.json`.
   - Błąd importu pokazujemy pod nagłówkiem, a obecny projekt zostaje nietknięty.
 - Krok 1: kształt (□ / L / T), schemat z literami (wpisywane pogrubione kobaltem, wyliczane szare), ikona ⟳ obrotu i pola wymiarów z `inputDims` plus „Wysokość pomieszczenia”.
+  - Pod nim pole „Płytki do wysokości (domyślnie)” (`setDefaultTileHeight`) z tą samą podpowiedzią `heightHint` co przy ścianie; przyciski podpowiedzi ustawiają domyślną. Gdy wartość > wysokość pomieszczenia, pole ma klasę `invalid` i komunikat `"Wysokość płytek nie może przekraczać wysokości pomieszczenia."`.
 - Krok 2:
   - Klikalny planik (`WallPicker`, edge-hit jak w makiecie). Nad formularzem `Ściana E · 148 cm`.
   - Pole „Kładziemy płytki” i pole „Płytki do wysokości”, pod nim podpowiedź z `heightHint`:
     - `"Górny rząd to pas 52 cm. Bez docinania w pionie:"` z przyciskami `[179,8 cm] [239,8 cm]`;
     - albo `"Same całe rzędy (4) — bez docinania w pionie."`.
+  - Przy polu „Płytki do wysokości”: gdy `customHeight: false`, szary dopisek `domyślna`; gdy `true`, przycisk-link `Przywróć domyślną (232 cm)` (liczba z `defaultTileHeight`, format pl-PL) wysyłający `resetWallHeight`.
   - `OpeningCard`, zgodnie ze spec 5.3:
     - nagłówek z typem i ikoną kosza (`aria-label="Usuń otwór"`);
     - pola Szer., Wys., `Od ściany [F▾]` z odległością, Osadzenie (dla drzwi niewidoczne), `Ościeże` (`title="Głębokość ościeża"`);

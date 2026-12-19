@@ -63,6 +63,7 @@ Użytkownik wybiera kształt i wpisuje jego wymiary przy schematycznym rysunku z
 - **L** (6 ścian `A`–`F`, wycięcie w prawym dolnym narożniku w położeniu 0°): wpisujemy `A` szerokość, `F` głębokość, `C` szerokość wycięcia, `D` głębokość wycięcia (`C < A`, `D < F`); wyliczane `B = F − D`, `E = A − C`.
 - **T** (8 ścian `A`–`H`, trzon w dół): wpisujemy `A` szerokość belki, `B` głębokość belki, `E` szerokość trzonu, `D` długość trzonu, `G` odsunięcie trzonu od lewej (domyślnie wyśrodkowany); wyliczane `H = B`, `F = D`, `C = A − G − E`.
 - **Wysokość pomieszczenia** (bez litery, żeby nie myliła się ze ścianą `H` w T) — wspólna; potrzebna do 3D i jako górny limit wysokości płytek.
+- **Płytki do wysokości (domyślnie)** — wspólna domyślna wysokość płytek dla ścian (cm, od podłogi, max wysokość pomieszczenia). Ściany idą za nią, dopóki użytkownik nie wpisze na ścianie innej wartości. Pod polem ta sama podpowiedź „Bez docinania w pionie” co przy ścianie (5.2). *(Decyzja użytkownika: domyślna wysokość + nadpisanie na ścianie.)*
 
 - **Obrót:** mała ikonka ⟳ w rogu schematu obraca kształt o 90° zgodnie z ruchem wskazówek zegara (0°/90°/180°/270°), dla każdego kształtu, także prostokąta. Obrót zastępuje wybór narożnika wycięcia; ma pomóc użytkownikowi zobaczyć plan tak, jak wygląda jego mieszkanie. Litery ścian obracają się razem z kształtem. Lustrzane L to obrót z zamienionymi szerokością i głębokością, więc osobny przycisk odbicia nie jest potrzebny *(moja decyzja)*.
 
@@ -70,12 +71,12 @@ Przy nazwie ściany w formularzu podana jest jej długość („Ściana E · 320
 
 Walidacja: wszystkie wymiary > 0, wycięcie/trzon mniejsze od obrysu; przy błędzie pole jest oznaczone, a wynik nie jest liczony.
 
-**Domyślny projekt** (wartości użytkownika, ładowane przy pierwszym uruchomieniu): kształt L, `A` 178, `F` 283, `C` 30, `D` 127 (wyliczane `B` 156, `E` 148), wysokość pomieszczenia 269, płytki do wysokości 232 na wszystkich ścianach. Drzwi 71 × 206 na ścianie `E`, 0 cm od ściany `F`, ościeże 0. Okno 83 × 71, ościeże 18, na ścianie `A`, 58 cm od ściany `F`, górna krawędź na 232 (od podłogi 161).
+**Domyślny projekt** (wartości użytkownika, ładowane przy pierwszym uruchomieniu): kształt L, `A` 178, `F` 283, `C` 30, `D` 127 (wyliczane `B` 156, `E` 148), wysokość pomieszczenia 269, domyślne płytki do wysokości 232 (wszystkie ściany idą za domyślną). Drzwi 71 × 206 na ścianie `E`, 0 cm od ściany `F`, ościeże 0. Okno 83 × 71, ościeże 18, na ścianie `A`, 58 cm od ściany `F`, górna krawędź na 232 (od podłogi 161).
 *Otwarte:* użytkownik zmierzył też `B` 152 i `E` 151, ale te pomiary nie domykają obrysu (`C + E` = 181 ≠ `A` 178, `B + D` = 279 ≠ `F` 283). Przy 4 wpisywanych wymiarach program wylicza `B` 156 i `E` 148.
 
 ### 5.2 Ściana
 - `kładziemy płytki` (tak/nie, domyślnie tak),
-- `płytki do wysokości` (cm, od podłogi; domyślnie = wysokość pomieszczenia, max wysokość pomieszczenia) — tak brzmi etykieta pola,
+- `płytki do wysokości` (cm, od podłogi; domyślnie = „Płytki do wysokości (domyślnie)” z kroku 1, max wysokość pomieszczenia) — tak brzmi etykieta pola. Wpisanie innej wartości niż domyślna nadpisuje ją dla tej ściany: przy polu pojawia się przycisk „Przywróć domyślną (232 cm)”, a zmiana domyślnej nie rusza już tej ściany. Ściana idąca za domyślną ma przy polu dopisek „domyślna”. Wpisanie z powrotem wartości równej domyślnej znów wiąże ścianę z domyślną,
 - **podpowiedź pod polem:** program liczy, ile zostaje na górny rząd przy wysokości rzędu `wysokość płytki + fuga`. Gdy górny rząd jest docinany, pokazuje np. „Górny rząd to pas 29 cm. Bez docinania w pionie: [180 cm] [241 cm]” — przyciski ustawiają najbliższą wysokość w dół i w górę z samych całych rzędów (wariant w górę tylko gdy nie przekracza wysokości pomieszczenia). Gdy zostaje mniej niż 1 cm — „Same całe rzędy (n)”. Podpowiedź uwzględnia orientację płytki na ścianach (dla jodełki i karo — pomijana) *(moja decyzja)*,
 - lista otworów.
 

@@ -76,9 +76,25 @@ describe("buildRoom zones", () => {
     }
   });
 
-  it("a recess with sill 0 has no sill face, one with sill > 0 has", () => {
-    const floor = wallA(project(false, [zone({ height: 100, revealDepth: 8, tiledReveal: false })]));
-    const raised = wallA(project(false, [zone({ height: 100, sill: 50, revealDepth: 8, tiledReveal: false })]));
-    expect(raised.total).toBeGreaterThan(floor.total);
+  it("a recess with sill 0 has no sill face, one with sill > 0 has (reveal mesh only)", () => {
+    // reveal mesh = meshes[3] (paint, grout, tiles, reveal) on a tiled wall; untiled zone, bare strips only (tiledReveal false): back + 2 jambs + top [+ sill]
+    const floor = wallA(project(true, [zone({ tiled: false, height: 100, revealDepth: 8, tiledReveal: false })]));
+    const raised = wallA(project(true, [zone({ tiled: false, height: 100, sill: 50, revealDepth: 8, tiledReveal: false })]));
+    expect(floor.verts(floor.meshes[3])).toBe(6 * 4);
+    expect(raised.verts(raised.meshes[3])).toBe(6 * 5);
+  });
+
+  it("mixed wall: tiles outside a recess stay on the wall plane, tiles inside sit at the recess depth", () => {
+    const p = project(true, [zone({ offset: 50, width: 100, height: 200, revealDepth: 10 })]); // crosses tileHeight 120
+    const { meshes } = wallA(p);
+    const pos = meshes[2].geometry.getAttribute("position");
+    const node = (buildRoom(p, computeLayout(p), null, 0.65).userData.room as RoomData).nodes.find(n => n.id === "A")!;
+    const [ox, oy] = node.seg.out;
+    const depths = Array.from({ length: pos.count }, (_, i) => (pos.getX(i) - node.seg.a[0]) * ox + (pos.getZ(i) - node.seg.a[1]) * oy);
+    const inside = depths.filter(d => d > 1), outside = depths.filter(d => d <= 1);
+    expect(inside.length).toBeGreaterThan(0);
+    expect(outside.length).toBeGreaterThan(0);
+    for (const d of inside) expect(d).toBeCloseTo(9.9, 5);
+    for (const d of outside) expect(d).toBeCloseTo(-0.1, 5);
   });
 });

@@ -27,7 +27,7 @@ export function Step({ title, summary, open = true, onToggle, children }: Props)
       <h2>
         <button type="button" className="step-toggle" aria-expanded={open} onClick={onToggle}>
           <span className="n">
-            <svg viewBox="0 0 20 20" className={open ? "caret" : "caret closed"} aria-hidden="true"><path d="M5 7.5h10L10 13.5z" fill="currentColor" /></svg>
+            <svg viewBox="0 0 20 20" className={open ? "caret" : "caret closed"} aria-hidden="true"><path d="M5 7h10L10 13z" fill="currentColor" /></svg>
           </span>{title}
           {!open && summary && <span className="sum">{summary}</span>}
         </button>

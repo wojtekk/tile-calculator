@@ -218,11 +218,15 @@ label.f { display: grid; gap: 3px; font-size: 12px; color: var(--pencil); }
 .band .num small { font-size: 13px; font-weight: 600; font-variation-settings: "wdth" 100; margin-left: 4px; letter-spacing: 0; }
 .band .pk { font-size: 14px; font-weight: 600; }
 
-.chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 10px 20px; }
-.chip { min-width: 0; font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--glaze); border: 1px solid var(--grout); overflow-wrap: anywhere; }
-.chip span { color: var(--pencil); }
-.chip b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.chip.diff span, .chip.diff b { font-weight: 500; }
+/* key | value, two columns per surface; each .fact row is transparent to the grid */
+.facts-grid { display: grid; grid-template-columns: max-content 1fr; column-gap: 16px; margin: 0; padding: 6px 20px 10px; font-size: 13px; }
+.facts-grid .fact { display: contents; }
+.facts-grid dt, .facts-grid dd { margin: 0; padding: 5px 0; border-bottom: 1px solid var(--grout); overflow-wrap: anywhere; }
+.facts-grid .fact:last-child dt, .facts-grid .fact:last-child dd { border-bottom: 0; }
+.facts-grid dt { color: var(--pencil); }
+.facts-grid dd { display: flex; align-items: center; gap: 8px; }
+.facts-grid b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.facts-grid .diff dt, .facts-grid .diff b { font-weight: 500; }
 .msgs .warn { margin: 0; padding: 0 20px 10px; }
 
 .facts .cost { color: var(--ink); font-weight: 700; }

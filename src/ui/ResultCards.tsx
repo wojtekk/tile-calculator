@@ -8,7 +8,7 @@ import { diffText, glueText, groutText, packsText } from "./resultText";
 const m2Text = (cm2: number): string => `${m2(cm2)} m²`;
 
 function Chip({ label, children, muted, help }: { label: string; children: React.ReactNode; muted?: boolean; help?: React.ReactNode }) {
-  return <li className={"chip" + (muted ? " diff" : "")}><span>{label}</span> <b>{children}</b>{help}</li>;
+  return <div className={"fact" + (muted ? " diff" : "")}><dt>{label}</dt><dd><b>{children}</b>{help}</dd></div>;
 }
 
 function Card({ surface, title, res, look, wastePct, breakagePct }:
@@ -34,7 +34,7 @@ function Card({ surface, title, res, look, wastePct, breakagePct }:
           <span className="pk">{buy.packs !== null ? packsText(buy.packs) : ""}</span>
         </span>
       </div>
-      <ul className="chips">
+      <dl className="facts-grid">
         <Chip label="Do kupienia">{m2Text(buy.m2 * 1e4)}</Chip>
         {chem && <Chip label="Klej">{glueText(chem.bags, chem.glueKg)}</Chip>}
         {chem && <Chip label="Fuga">{groutText(chem.packs, chem.groutKg)}</Chip>}
@@ -45,7 +45,7 @@ function Card({ surface, title, res, look, wastePct, breakagePct }:
         {res.revealTiles > 0 && <Chip label="Ościeża" muted>{res.revealTiles}</Chip>}
         <Chip label={`Z powierzchni (+${wastePct} %)`}>{res.areaPcs} szt.</Chip>
         <Chip label="Różnica metod" help={<HelpButton section="results" label="Pomoc: różnica między metodami" />}>{diffText(res.diffPcs, res.diffPct)}</Chip>
-      </ul>
+      </dl>
       <div className="msgs">{res.warnings.map(w => <p key={w} className="warn">{w}</p>)}</div>
     </div>
   );

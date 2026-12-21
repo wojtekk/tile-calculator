@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { m2, parseNumber, plN, round1, zl } from "./format";
+import { parseNumber, round1 } from "./format";
 
 describe("format", () => {
   it("parseNumber", () => {
@@ -13,19 +13,5 @@ describe("format", () => {
   });
   it("round1", () => {
     expect(round1(179.80000001)).toBe(179.8);
-  });
-  it("m2", () => {
-    expect(m2(198929)).toBe("19,89");
-  });
-  it("zl", () => {
-    expect(zl(10516).replace(/\s/g, " ")).toBe("10 516 zł");
-  });
-  it("plN", () => {
-    expect(["1", "22", "7", "12"].map((n) => plN(+n, "paczka", "paczki", "paczek"))).toEqual([
-      "paczka",
-      "paczki",
-      "paczek",
-      "paczek",
-    ]);
   });
 });

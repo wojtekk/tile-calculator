@@ -4,16 +4,16 @@ import { round1 } from "./format";
 const WALL_COUNT: Record<ShapeKind, number> = { rect: 4, L: 6, T: 8 };
 
 const DIM_FIELDS: Record<ShapeKind, [WallId, string][]> = {
-  rect: [["A", "szerokość"], ["B", "głębokość"]],
-  L: [["A", "szerokość"], ["F", "głębokość"], ["C", "szer. wcięcia"], ["D", "głęb. wcięcia"]],
-  T: [["A", "szer. belki"], ["B", "głęb. belki"], ["E", "szer. trzonu"], ["D", "dł. trzonu"], ["G", "odsunięcie trzonu"]],
+  rect: [["A", "dims.width"], ["B", "dims.depth"]],
+  L: [["A", "dims.width"], ["F", "dims.depth"], ["C", "dims.notchWidth"], ["D", "dims.notchDepth"]],
+  T: [["A", "dims.beamWidth"], ["B", "dims.beamDepth"], ["E", "dims.stemWidth"], ["D", "dims.stemLength"], ["G", "dims.stemOffset"]],
 };
 
 export const wallIds = (kind: ShapeKind): WallId[] =>
   Array.from({ length: WALL_COUNT[kind] }, (_, i) => String.fromCharCode(65 + i));
 
-export const inputDims = (kind: ShapeKind): { id: WallId; label: string }[] =>
-  DIM_FIELDS[kind].map(([id, label]) => ({ id, label }));
+export const inputDims = (kind: ShapeKind): { id: WallId; labelKey: string }[] =>
+  DIM_FIELDS[kind].map(([id, labelKey]) => ({ id, labelKey }));
 
 function basePoly(shape: Shape): Ring {
   const d = shape.dims;

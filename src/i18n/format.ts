@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -33,4 +34,9 @@ export function useFmt(currency: string): Fmt {
   const { i18n } = useTranslation();
   const lang = i18n.resolvedLanguage ?? i18n.language;
   return useMemo(() => makeFmt(lang, currency), [lang, currency]);
+}
+
+/** Formatters for the current language, for code outside React components (not reactive to a language change). */
+export function currentFmt(currency = "PLN"): Fmt {
+  return makeFmt(i18n.resolvedLanguage ?? i18n.language, currency);
 }

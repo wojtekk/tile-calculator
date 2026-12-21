@@ -1,8 +1,8 @@
 import { surfaceReport } from "../engine/areas";
-import { m2 } from "../engine/format";
 import type { Layout } from "../engine/results";
 import type { Project, WallId } from "../engine/types";
 import type { Issue } from "../engine/validate";
+import { currentFmt } from "../i18n/format";
 import type { Action } from "../state/reducer";
 import { formatNumber } from "./NumberField";
 import { Step, type StepFold } from "./Step";
@@ -17,6 +17,7 @@ interface Props extends StepFold { project: Project; issues: Issue[]; layout: La
 /** Section title: the picked surface, its size (a wall: length × room height; the floor: outline) and tiled area. */
 export function surfaceTitle(project: Project, picked: Picked): { name: string; dims: string } {
   const r = surfaceReport(project);
+  const m2 = currentFmt().m2;
   const dims = (w: number, h: number) => `${formatNumber(w)} × ${formatNumber(h)} cm`;
   if (picked === "floor") return { name: "Podłoga", dims: `${dims(r.floorBox.w, r.floorBox.h)} · ${m2(r.floor)} m²` };
   const wall = r.walls.find(w => w.id === picked);

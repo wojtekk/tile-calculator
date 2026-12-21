@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { parseNumber, round1 } from "../engine/format";
+import { currentFmt, useFmt } from "../i18n/format";
 
-/** Number as shown to the user: pl-PL decimal comma, no grouping, at most one decimal place. */
-export const formatNumber = (v: number): string =>
-  v.toLocaleString("pl-PL", { maximumFractionDigits: 1, useGrouping: false });
+/** Number as shown to the user: decimal separator of the current language, no grouping, at most one decimal place. */
+export const formatNumber = (v: number): string => currentFmt().num(v);
 
 export type Commit = { ok: true; value: number | null } | { ok: false };
 
@@ -30,9 +30,10 @@ interface Props {
 /** Keeps its own text while focused; only a valid number (or null when allowed) reaches `onChange`. */
 export function NumberField({ value, onChange, unit, min = 0, allowEmpty = false, invalid = false, disabled = false,
   ariaLabel }: Props) {
+  const fmt = useFmt("PLN").num;
   const [text, setText] = useState("");
   const [focused, setFocused] = useState(false);
-  const shown = focused ? text : value === null ? "" : formatNumber(value);
+  const shown = focused ? text : value === null ? "" : fmt(value);
   const bad = !focused ? false : !commitText(text, min, allowEmpty).ok;
   return (
     <span className={"in" + (invalid || bad ? " invalid" : "")}>
@@ -42,7 +43,7 @@ export function NumberField({ value, onChange, unit, min = 0, allowEmpty = false
         disabled={disabled}
         aria-label={ariaLabel}
         aria-invalid={invalid || bad || undefined}
-        onFocus={() => { setText(value === null ? "" : formatNumber(value)); setFocused(true); }}
+        onFocus={() => { setText(value === null ? "" : fmt(value)); setFocused(true); }}
         onBlur={() => setFocused(false)}
         onChange={e => {
           setText(e.target.value);

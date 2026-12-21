@@ -40,7 +40,7 @@ export function RoomStep({ project, issues, dispatch, open, onToggle }: Props) {
       </div>
       <div className="grid2">
           {inputDims(shape.kind).map(d => (
-            <label key={d.id} className="f"><span><b>{d.id}</b> {d.label}</span>
+            <label key={d.id} className="f"><span><b>{d.id}</b> {t(d.labelKey)}</span>
               <NumberField value={shape.dims[d.id]} unit="cm" min={0.1} invalid={bad(d.id)}
                 onChange={v => { if (v !== null) dispatch({ type: "setDim", key: d.id, value: v }); }} />
             </label>

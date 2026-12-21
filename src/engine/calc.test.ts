@@ -73,18 +73,17 @@ describe("costTable", () => {
   test("ściany", () => {
     const s = t.sections[0];
     expect(s.surface).toBe("wall");
-    expect(s.title).toBe("Ściany");
     expect(s.rows.map(x => x.value)).toEqual([7553, 350, 35]);
     expect(s.total).toBe(7938);
-    expect(s.rows[0]).toMatchObject({ label: "Płytki", qty: "22 paczki · 62,94 m²", price: "120 zł/m²" });
-    expect(s.rows[1]).toMatchObject({ label: "Klej", qty: "5 worków po 25 kg", price: "70 zł/worek" });
-    expect(s.rows[2]).toMatchObject({ label: "Fuga", qty: "1 opakowanie po 2 kg", price: "35 zł/op." });
+    expect(s.rows[0]).toMatchObject({ item: "tiles", qty: 22, unit: "packs", unitPrice: 120, value: 7553 });
+    expect(s.rows[0].m2).toBeCloseTo(62.94, 2);
+    expect(s.rows[1]).toMatchObject({ item: "glue", qty: 5, unit: "bags", kgPer: 25, unitPrice: 70 });
+    expect(s.rows[2]).toMatchObject({ item: "grout", qty: 1, unit: "packsChem", kgPer: 2, unitPrice: 35 });
   });
   test("podłoga bez ceny płytek", () => {
     const s = t.sections[1];
-    expect(s.title).toBe("Podłoga");
     expect(s.rows[0].value).toBeNull();
-    expect(s.rows[0].price).toBe("—");
+    expect(s.rows[0].unitPrice).toBeNull();
     expect(s.total).toBe(175);
   });
   test("suma całości", () => expect(t.total).toBe(7938 + 140 + 35));
@@ -96,7 +95,7 @@ describe("costTable", () => {
   test("bez kleju i fugi — brak wierszy", () => {
     const off = { ...p.wallTiles, chem: { ...p.wallTiles.chem, on: false } };
     const z = costTable({ ...r, walls: surf(off, 172, 198929) }, { ...p, wallTiles: off });
-    expect(z.sections[0].rows.map(x => x.label)).toEqual(["Płytki"]);
+    expect(z.sections[0].rows.map(x => x.item)).toEqual(["tiles"]);
   });
   test("powierzchnia bez wyniku: sekcja „nie policzono”, suma całości to null", () => {
     const issue = { scope: "wall" as const, msg: { key: "errors.openingOutside" } };

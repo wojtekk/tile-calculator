@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useFmt } from "../i18n/format";
 import type { Pattern, Project, Surface, TileSettings } from "../engine/types";
 import type { Issue } from "../engine/validate";
 import type { Action } from "../state/reducer";
@@ -54,6 +55,7 @@ interface Props { project: Project; issues: Issue[]; layout: Layout; surface: Su
 /** Tile size, layout, waste, price, glue and grout, and the look of one surface (all walls share one set). */
 export function TilesFields({ project, issues, layout, surface, dispatch }: Props) {
   const { t: tr } = useTranslation();
+  const f = useFmt(project.currency);
   const t: TileSettings = surface === "wall" ? project.wallTiles : project.floorTiles;
   const mine = issues.filter(i => i.scope === "tiles" && i.surface === surface);
   const bad = (field: string) => mine.some(i => i.field === field);
@@ -63,7 +65,7 @@ export function TilesFields({ project, issues, layout, surface, dispatch }: Prop
   // Each field commits only a valid number; `null` (empty) is accepted only where the setting is optional.
   const num = (key: "a" | "b" | "grout" | "wastePct" | "breakagePct" | "cutMargin") => (v: number | null) => { if (v !== null) setTiles({ [key]: v }); };
   const chemNum = (key: "thickness" | "gluePerM2" | "bagKg" | "packKg") => (v: number | null) => { if (v !== null) setChem({ [key]: v }); };
-  const note = packNote(t);
+  const note = packNote(tr, f, t);
   return (
     <>
       <div className="patterns" role="group" aria-label="Układ">
@@ -115,7 +117,7 @@ export function TilesFields({ project, issues, layout, surface, dispatch }: Prop
           <NumberField value={t.perPack} unit="szt" min={1} allowEmpty invalid={bad("perPack")}
             onChange={v => setTiles({ perPack: v === null ? null : Math.round(v) })} /></label>
       </div>
-      <p className="hint">{wasteHint(t.pattern)}</p>
+      <p className="hint">{wasteHint(tr, t.pattern)}</p>
       {t.pattern === "straight" && <p className="hint">Szerokość cięcia i zapas na nierówną krawędź. Gdy resztka płytki jest większa niż inny docinek plus ten zapas, liczymy ją ponownie.</p>}
       <div className="grid2" style={{ marginTop: 8 }}>
         <label className="f">Cena
@@ -142,7 +144,7 @@ export function TilesFields({ project, issues, layout, surface, dispatch }: Prop
               <label className="f">Cena opakowania
                 <NumberField value={t.chem.packPrice} unit="zł" min={0} allowEmpty onChange={v => setChem({ packPrice: v })} /></label>
             </div>
-            <p className="hint">{glueHint(t.a, t.b)}</p>
+            <p className="hint">{glueHint(tr, f, t.a, t.b)}</p>
           </>
         )}
       </div>

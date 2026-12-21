@@ -6,7 +6,7 @@ import type { Msg, Project, Surface } from "./types";
 export interface CostRow {
   item: "tiles" | "glue" | "grout";
   qty: number;
-  unit: "packs" | "pcs" | "bags" | "packsChem";
+  unit: "packs" | "pcs" | "bags" | "chemPacks";
   /** Tiles only: area to buy in m². */
   m2?: number;
   /** Glue and grout only: kg in one bag / pack. */
@@ -44,7 +44,7 @@ export function costTable(r: Results, p: Project): { sections: CostSection[]; to
       rows.push(
         { item: "glue", qty: res.chem.bags, unit: "bags", kgPer: t.chem.bagKg,
           unitPrice: unitPrice(t.chem.bagPrice), value: value(res.chem.bags, t.chem.bagPrice) },
-        { item: "grout", qty: res.chem.packs, unit: "packsChem", kgPer: t.chem.packKg,
+        { item: "grout", qty: res.chem.packs, unit: "chemPacks", kgPer: t.chem.packKg,
           unitPrice: unitPrice(t.chem.packPrice), value: value(res.chem.packs, t.chem.packPrice) },
       );
     }

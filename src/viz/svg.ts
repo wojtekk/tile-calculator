@@ -32,9 +32,6 @@ const ringPath = (f: Frame, ring: Ring): string => "M" + ring.map(p => pt(f, p))
 /** SVG path data for a polygon (outline plus holes; draw with fill-rule evenodd). */
 export const polyPath = (f: Frame, poly: Poly): string => poly.map(r => ringPath(f, r)).join("");
 
-/** "59,8" style number, as shown in labels. */
-export const cm = (v: number): string => String(round1(v)).replace(".", ",");
-
 /** Label position `gap` px outside the edge a-b; `out` is the outward unit normal in screen axes (y down). */
 export function edgeLabel(a: Pt, b: Pt, out: Pt, gap: number): Pt {
   return [(a[0] + b[0]) / 2 + out[0] * gap, (a[1] + b[1]) / 2 + out[1] * gap];

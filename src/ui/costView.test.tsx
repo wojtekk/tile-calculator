@@ -37,6 +37,16 @@ describe("CostView", () => {
     expect(h).not.toContain("worek");
   });
 
+  it("renders the grout row with its pack unit, not a raw key", async () => {
+    const p = priced();
+    const withGrout = { ...p, wallTiles: { ...p.wallTiles, chem: { ...p.wallTiles.chem, packKg: 2, packPrice: 35 } } };
+    expect(html(withGrout)).toMatch(/\d+ opakowa(nie|nia|ń) po 2 kg/);
+    expect(html(withGrout)).not.toContain("units.");
+    await i18n.changeLanguage("en");
+    expect(html(withGrout)).toMatch(/\d+ packs? of 2 kg/);
+    expect(html(withGrout)).not.toContain("units.");
+  });
+
   it("marks only the last list row as the grand total", () => {
     const h = renderToStaticMarkup(<ListView report={surfaceReport(defaultProject())} />);
     expect(h.match(/class="total"/g)).toHaveLength(1);

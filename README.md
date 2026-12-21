@@ -29,7 +29,7 @@ Ikona koła zębatego w nagłówku otwiera ustawienia: **język** (polski, Engli
 Teksty interfejsu są w plikach `public/locales/<kod>.js` (`pl.js`, `en.js`). Po budowaniu trafiają do `dist/locales/` pod tymi samymi nazwami, bez hasha. Każdy plik to zwykły skrypt, który wpisuje się do `window.PLANNER_LOCALES`.
 
 - **Poprawienie tekstu w gotowym `dist/`:** otwórz `dist/locales/pl.js` lub `en.js` w edytorze, zmień tekst po prawej stronie klucza i odśwież stronę. Przebudowa nie jest potrzebna. Nie zmieniaj kluczy, zmiennych `{{...}}` ani znaczników `<b>...</b>`.
-- **Dodanie języka:** skopiuj `en.js` do `<kod>.js` (np. `de.js`), zmień kod w ostatniej linii nagłówka (`window.PLANNER_LOCALES.<kod>`), pole `name` i teksty, a w `index.html` dodaj `<script src="./locales/<kod>.js"></script>` obok pozostałych skryptów językowych. Liczbę mnogą zapisuje się końcówkami `_one`, `_few`, `_many`, `_other` (angielski potrzebuje `_one` i `_other`, polski `_one`, `_few`, `_many`). Brakujący klucz pokazuje się po angielsku.
+- **Dodanie języka:** skopiuj `en.js` do `<kod>.js` (np. `de.js`), zmień kod w ostatniej linii nagłówka (`window.PLANNER_LOCALES.<kod>`), pole `name` i teksty, a potem dodaj `<script src="./locales/<kod>.js"></script>` obok pozostałych skryptów językowych: pracując w zbudowanym `dist/`, w `dist/index.html`; w projekcie źródłowym w `index.html` (i zbuduj ponownie). Liczbę mnogą zapisuje się końcówkami `_one`, `_few`, `_many`, `_other` (angielski potrzebuje `_one` i `_other`, polski `_one`, `_few`, `_many`). Brakujący klucz pokazuje się po angielsku.
 - **Testy:** `npm test` sprawdza, czy każdy język ma te same klucze, zmienne i znaczniki co polski, oraz że w angielskim interfejsie nie ma polskich tekstów.
 
 ## Gdzie zapisują się dane

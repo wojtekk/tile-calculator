@@ -31,6 +31,13 @@ describe("ResultCards: pasek w kolorze płytek", () => {
     expect(h).not.toMatch(/class="big/);
   });
 
+  it("procenty z przecinkiem dziesiętnym w podpowiedziach", () => {
+    const { p, results } = setup(q => ({ ...q, wallTiles: { ...q.wallTiles, wastePct: 7.5, breakagePct: 2.5 } }));
+    const h = html(p, results);
+    expect(h).toContain("Z powierzchni (+7,5 %)");
+    expect(h).toContain("+ 2,5 % na stłuczki");
+  });
+
   it("bez chemii nie ma plakietek Klej i Fuga", () => {
     const { p, results } = setup(q => ({ ...q,
       wallTiles: { ...q.wallTiles, chem: { ...q.wallTiles.chem, on: false } },

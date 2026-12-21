@@ -78,7 +78,7 @@ describe("costTable", () => {
     expect(s.rows[0]).toMatchObject({ item: "tiles", qty: 22, unit: "packs", unitPrice: 120, value: 7553 });
     expect(s.rows[0].m2).toBeCloseTo(62.94, 2);
     expect(s.rows[1]).toMatchObject({ item: "glue", qty: 5, unit: "bags", kgPer: 25, unitPrice: 70 });
-    expect(s.rows[2]).toMatchObject({ item: "grout", qty: 1, unit: "packsChem", kgPer: 2, unitPrice: 35 });
+    expect(s.rows[2]).toMatchObject({ item: "grout", qty: 1, unit: "chemPacks", kgPer: 2, unitPrice: 35 });
   });
   test("podłoga bez ceny płytek", () => {
     const s = t.sections[1];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cm, edgeLabel, fitFrame, mergePieces, polyPath } from "./svg";
+import { edgeLabel, fitFrame, mergePieces, polyPath } from "./svg";
 
 const pad = { l: 10, r: 10, t: 10, b: 10 };
 
@@ -32,10 +32,6 @@ describe("polyPath", () => {
 });
 
 describe("labels", () => {
-  it("formats cm with a decimal comma", () => {
-    expect(cm(59.8)).toBe("59,8");
-    expect(cm(232)).toBe("232");
-  });
   it("offsets the label outward from the edge midpoint", () => {
     expect(edgeLabel([0, 0], [100, 0], [0, -1], 16)).toEqual([50, -16]);
   });

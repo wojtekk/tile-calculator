@@ -40,7 +40,11 @@ function userText(): string {
   for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n.textContent ?? "");
   return [...nodes, ...attrs, ...options].join("\n");
 }
+// Raw i18n keys ("units.chemPacks_other") show up when a key is missing; prefixes come from the loaded resources.
+const keyPrefixes = [...new Set(Object.keys(window.PLANNER_LOCALES!.pl.translation).map(k => k.split(".")[0]))];
+const RAW_KEY = new RegExp(`\\b(${keyPrefixes.join("|")})\\.[A-Za-z]`);
 function expectEnglish(text: string) {
+  expect(text.match(RAW_KEY)?.[0] ?? null, "raw i18n key").toBeNull();
   expect(text.match(DIACRITICS)?.[0] ?? null, "diacritic").toBeNull();
   expect(text.match(POLISH_WORDS)?.[0] ?? null, "Polish word").toBeNull();
 }

@@ -32,7 +32,7 @@ function Card({ surface, title, res, look, wastePct, breakagePct, f }:
       <div className="band" style={style}>
         <span className="what">{title}</span>
         <span className="count">
-          <span className="num" title={t("results.breakageTitle", { pct: breakagePct })}>{res.layoutTotal}<small>{t("units.pcsShort")}</small></span>
+          <span className="num" title={t("results.breakageTitle", { pct: f.num(breakagePct) })}>{res.layoutTotal}<small>{t("units.pcsShort")}</small></span>
           <span className="pk">{buy.packs !== null ? packsText(t, buy.packs) : ""}</span>
         </span>
       </div>
@@ -45,7 +45,7 @@ function Card({ surface, title, res, look, wastePct, breakagePct, f }:
         <Chip label={t("results.wholeCut")} muted>{res.whole} / {res.cut}</Chip>
         {res.fromOffcuts > 0 && <Chip label={t("results.fromOffcuts")} muted>{res.fromOffcuts}</Chip>}
         {res.revealTiles > 0 && <Chip label={t("results.reveals")} muted>{res.revealTiles}</Chip>}
-        <Chip label={t("results.fromArea", { pct: wastePct })}>{t("units.pcs", { count: res.areaPcs })}</Chip>
+        <Chip label={t("results.fromArea", { pct: f.num(wastePct) })}>{t("units.pcs", { count: res.areaPcs })}</Chip>
         <Chip label={t("results.diffLabel")} help={<HelpButton section="results" label={t("results.diffHelp")} />}>{diffText(t, res.diffPcs, res.diffPct)}</Chip>
       </dl>
       <div className="msgs">{res.warnings.map(w => <p key={msgId(w)} className="warn">{t(w.key, w.params ?? {})}</p>)}</div>

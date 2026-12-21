@@ -7,7 +7,7 @@ import type { Project, ShapeKind } from "../engine/types";
 import type { Action } from "../state/reducer";
 import { HeightSuggest } from "./HeightSuggest";
 import { SHAPE_PATHS } from "./icons";
-import { NumberField } from "./NumberField";
+import { formatNumber, NumberField } from "./NumberField";
 import { Step, type StepFold } from "./Step";
 
 const SHAPES: { kind: ShapeKind; labelKey: string }[] = [
@@ -18,7 +18,7 @@ const SHAPES: { kind: ShapeKind; labelKey: string }[] = [
 export function roomSummary({ shape }: Project): string {
   const [a, b] = inputDims(shape.kind);
   const kind = i18n.t(SHAPES.find(s => s.kind === shape.kind)?.labelKey ?? "room.shapeRect");
-  return i18n.t("room.summary", { kind, a: shape.dims[a.id], b: shape.dims[b.id], h: shape.roomHeight });
+  return i18n.t("room.summary", { kind, a: formatNumber(shape.dims[a.id]), b: formatNumber(shape.dims[b.id]), h: formatNumber(shape.roomHeight) });
 }
 
 interface Props extends StepFold { project: Project; issues: Issue[]; dispatch(a: Action): void }

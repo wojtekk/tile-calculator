@@ -38,6 +38,12 @@ export function initI18n(opts: { lng?: string } = {}): I18n {
     nonExplicitSupportedLngs: true,
     interpolation: { escapeValue: false },
     lng: opts.lng,
+    // Development only: a key missing in every language (the fallback included) is reported in the console.
+    ...(import.meta.env.DEV ? {
+      saveMissing: true,
+      missingKeyHandler: (lngs: readonly string[], _ns: string, key: string) =>
+        console.warn(`[i18n] missing key "${key}" (${lngs.join(", ")})`),
+    } : {}),
     detection: {
       order: ["localStorage", "navigator"],
       lookupLocalStorage: LANG_KEY,

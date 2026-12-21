@@ -39,6 +39,11 @@ describe("podsumowania zwiniętych sekcji", () => {
   it("pomieszczenie: kształt, dwa wymiary i wysokość", () => {
     expect(roomSummary(p)).toBe("Litera L, 178×283, h 269");
   });
+  it("pomieszczenie: liczby z przecinkiem dziesiętnym", () => {
+    const q = { ...p, shape: { ...p.shape, dims: { ...p.shape.dims, A: 250.5 }, roomHeight: 260.5 } };
+    expect(roomSummary(q)).toContain("250,5");
+    expect(roomSummary(q)).toContain("h 260,5");
+  });
 });
 
 describe("tytuł sekcji Powierzchnia", () => {

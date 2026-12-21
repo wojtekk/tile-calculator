@@ -298,6 +298,13 @@ select.from { font: inherit; font-weight: 700; color: var(--cobalt); border: 0; 
 .tool:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 1px; }
 .tool svg { width: 20px; height: 20px; }
 
+/* settings: cogwheel button with a panel aligned to its right edge */
+.settings { position: relative; }
+.settings-panel { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; background: var(--tile); border: 1px solid var(--grout); border-radius: var(--radius-m); padding: 12px 14px; display: grid; gap: 10px; min-width: 220px; box-shadow: 0 4px 16px rgba(34, 39, 43, 0.18); }
+.settings-panel label { display: grid; gap: 4px; font-size: 13px; color: var(--pencil); }
+.settings-panel select { font: inherit; color: var(--ink); padding: 4px 6px; border: 1px solid var(--grout); border-radius: var(--radius-s); background: var(--tile); }
+.settings-panel select:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 1px; }
+
 /* result cards: long labels wrap instead of overflowing a narrow stage */
 
 /* tile photo crop */

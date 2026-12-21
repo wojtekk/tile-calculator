@@ -66,3 +66,13 @@ describe("resources", () => {
     ]);
   });
 });
+
+describe("setLanguage storage failure", () => {
+  it("still changes the language when localStorage throws", () => {
+    const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("quota"); });
+    try {
+      expect(() => setLanguage("en")).not.toThrow();
+      expect(i18n.resolvedLanguage).toBe("en");
+    } finally { spy.mockRestore(); }
+  });
+});

@@ -59,6 +59,8 @@ export function App() {
       <aside className="form" aria-label="Dane pomieszczenia">
         <div className="pin">
           <Header
+            currency={project.currency}
+            onCurrency={currency => dispatch({ type: "setCurrency", currency })}
             errors={[importError, saveError].filter((m): m is string => m !== null)}
             onImport={onImport}
             onExport={() => downloadJson(exportJson(project))}

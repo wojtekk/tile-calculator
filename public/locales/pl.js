@@ -12,5 +12,8 @@ window.PLANNER_LOCALES.pl = {
   name: "Polski",
   translation: {
     "app.title": "Planner płytek",
+    "settings.title": "Ustawienia",
+    "settings.language": "Język",
+    "settings.currency": "Waluta",
   },
 };

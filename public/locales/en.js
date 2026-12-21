@@ -12,5 +12,8 @@ window.PLANNER_LOCALES.en = {
   name: "English",
   translation: {
     "app.title": "Tile Planner",
+    "settings.title": "Settings",
+    "settings.language": "Language",
+    "settings.currency": "Currency",
   },
 };

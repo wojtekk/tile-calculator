@@ -57,4 +57,8 @@ export const HelpIcon = () => (
   <svg {...toolbar}><circle cx="11" cy="11" r="8" /><path d="M8.6 8.6a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.2.9-1.2 1.7M11 15.4v.1" /></svg>
 );
 
+export const SettingsIcon = () => (
+  <svg {...toolbar}><circle cx="11" cy="11" r="2.8" /><path d="M11 2.5v2.2M11 17.3v2.2M2.5 11h2.2M17.3 11h2.2M5 5l1.6 1.6M15.4 15.4 17 17M17 5l-1.6 1.6M6.6 15.4 5 17" /></svg>
+);
+
 export const SHAPE_PATHS = { rect: "M4 4h36v26H4z", L: "M4 4h22v12h14v14H4z", T: "M4 4h36v11H28v15H16V15H4z" } as const;

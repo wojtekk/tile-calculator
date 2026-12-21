@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 export type Fmt = {
@@ -7,11 +8,19 @@ export type Fmt = {
   unitPrice(v: number): string;
 };
 
+const formats = new Map<string, Intl.NumberFormat>();
+
+function cached(key: string, make: () => Intl.NumberFormat): Intl.NumberFormat {
+  let f = formats.get(key);
+  if (!f) { f = make(); formats.set(key, f); }
+  return f;
+}
+
 export function makeFmt(lang: string, currency: string): Fmt {
   const number = (min: number, max: number) =>
-    new Intl.NumberFormat(lang, { useGrouping: false, minimumFractionDigits: min, maximumFractionDigits: max });
+    cached(`n|${lang}|${min}|${max}`, () => new Intl.NumberFormat(lang, { useGrouping: false, minimumFractionDigits: min, maximumFractionDigits: max }));
   const cur = (min: number, max: number) =>
-    new Intl.NumberFormat(lang, { style: "currency", currency, minimumFractionDigits: min, maximumFractionDigits: max });
+    cached(`c|${lang}|${currency}|${min}|${max}`, () => new Intl.NumberFormat(lang, { style: "currency", currency, minimumFractionDigits: min, maximumFractionDigits: max }));
   return {
     num: (v, maxFrac = 1) => number(0, maxFrac).format(v),
     m2: (cm2) => number(2, 2).format(cm2 / 10000),
@@ -22,5 +31,6 @@ export function makeFmt(lang: string, currency: string): Fmt {
 
 export function useFmt(currency: string): Fmt {
   const { i18n } = useTranslation();
-  return makeFmt(i18n.language, currency);
+  const lang = i18n.resolvedLanguage ?? i18n.language;
+  return useMemo(() => makeFmt(lang, currency), [lang, currency]);
 }

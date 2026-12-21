@@ -53,5 +53,9 @@ export function availableLanguages(): { code: string; name: string }[] {
 
 export function setLanguage(code: string): void {
   void i18n.changeLanguage(code);
-  localStorage.setItem(LANG_KEY, code);
+  try {
+    localStorage.setItem(LANG_KEY, code);
+  } catch {
+    // Storage unavailable (private mode, quota): the language still changes for this session.
+  }
 }

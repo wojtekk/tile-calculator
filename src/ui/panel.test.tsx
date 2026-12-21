@@ -5,7 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { App } from "../App";
 import { defaultProject } from "../engine/defaults";
-import { roomSummary } from "./RoomStep";
+import i18n from "i18next";
+import { RoomStep, roomSummary } from "./RoomStep";
 import { Step } from "./Step";
 import { surfaceTitle } from "./SurfaceStep";
 
@@ -95,5 +96,19 @@ describe("panel w App", () => {
     expect(host.querySelector(".wall-line")).toBeNull();
     act(() => root.unmount());
     host.remove();
+  });
+});
+
+describe("RoomStep: domyślna wysokość płytek ponad pomieszczeniem", () => {
+  const html = () => {
+    const p = defaultProject();
+    p.defaultTileHeight = p.shape.roomHeight + 10;
+    return renderToStaticMarkup(<RoomStep project={p} issues={[]} dispatch={() => {}} open onToggle={() => {}} />);
+  };
+
+  it("pokazuje komunikat z klucza w PL i w EN", async () => {
+    expect(html()).toContain("Wysokość płytek nie może przekraczać wysokości pomieszczenia.");
+    await i18n.changeLanguage("en");
+    expect(html()).toContain("The tile height cannot exceed the room height.");
   });
 });

@@ -12,7 +12,6 @@ import { Step, type StepFold } from "./Step";
 const SHAPES: { kind: ShapeKind; label: string }[] = [
   { kind: "rect", label: "Prostokąt" }, { kind: "L", label: "Litera L" }, { kind: "T", label: "Litera T" },
 ];
-const TOO_HIGH = "Wysokość płytek nie może przekraczać wysokości pomieszczenia.";
 
 /** Collapsed header line: shape, the two main dimensions, room height. */
 export function roomSummary({ shape }: Project): string {
@@ -56,7 +55,7 @@ export function RoomStep({ project, issues, dispatch, open, onToggle }: Props) {
           </label>
       </div>
       {uniqueMsgs(shapeIssues.map(i => i.msg)).map(m => <p key={msgId(m)} className="warn shape-issues">{t(m.key, m.params ?? {})}</p>)}
-      {defaultTooHigh && <p className="warn">{TOO_HIGH}</p>}
+      {defaultTooHigh && <p className="warn">{t("errors.tileHeightAboveRoom")}</p>}
       <HeightSuggest tileHeight={defaultTileHeight} roomHeight={shape.roomHeight} tiles={project.wallTiles}
         onPick={v => dispatch({ type: "setDefaultTileHeight", value: v })} />
     </Step>

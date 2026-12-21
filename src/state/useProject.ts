@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
+import { detectCurrency } from "../config/currencies";
 import { defaultProject } from "../engine/defaults";
 import { computeLayout, computeResults } from "../engine/results";
 import { loadProject, saveProject } from "./storage";
@@ -10,7 +11,7 @@ export const SAVE_FAILED_MESSAGE =
   "Nie udało się zapisać projektu w pamięci przeglądarki. Wyeksportuj go do pliku JSON.";
 
 export function useProject() {
-  const [project, dispatch] = useReducer(reducer, undefined, () => loadProject() ?? defaultProject());
+  const [project, dispatch] = useReducer(reducer, undefined, () => loadProject() ?? defaultProject(detectCurrency(typeof navigator === "undefined" ? [] : navigator.languages ?? [])));
   const layout = useMemo(() => computeLayout(project), [project]);
   const results = useMemo(() => computeResults(project, layout), [project, layout]);
   const [saveError, setSaveError] = useState<string | null>(null);

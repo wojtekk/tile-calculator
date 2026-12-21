@@ -1,3 +1,4 @@
+import { isCurrency } from "../config/currencies";
 import { DEFAULT_DIMS, offRules, RULES_BY_SURFACE } from "../engine/defaults";
 import { wallIds } from "../engine/shape";
 import type { Project, RuleState, Surface } from "../engine/types";
@@ -75,5 +76,5 @@ export function parseProject(x: unknown): Project | null {
   }
   const project = x as unknown as Project;
   const withMargin = (t: Project["wallTiles"]) => ({ ...t, cutMargin: t.cutMargin ?? 1 });
-  return { ...project, wallTiles: withMargin(project.wallTiles), floorTiles: withMargin(project.floorTiles), layoutRules, entryDoorId: (x.entryDoorId as string | null | undefined) ?? null };
+  return { ...project, currency: isCurrency(x.currency) ? x.currency : "PLN", wallTiles: withMargin(project.wallTiles), floorTiles: withMargin(project.floorTiles), layoutRules, entryDoorId: (x.entryDoorId as string | null | undefined) ?? null };
 }

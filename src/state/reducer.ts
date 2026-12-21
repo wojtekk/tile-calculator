@@ -1,3 +1,4 @@
+import type { CurrencyCode } from "../config/currencies";
 import { DEFAULT_DIMS, defaultProject, defaultWalls, WASTE_BY_PATTERN } from "../engine/defaults";
 import { newOpening } from "../engine/openings";
 import { neighbours } from "../engine/shape";
@@ -18,7 +19,7 @@ export type Action =
   | { type: "setRule"; surface: Surface; id: RuleId; on: boolean }
   | { type: "moveRule"; surface: Surface; id: RuleId; dir: -1 | 1 }
   | { type: "setEntryDoor"; id: string | null }
-  | { type: "setWallColor"; color: string } | { type: "replace"; project: Project } | { type: "reset" };
+  | { type: "setWallColor"; color: string } | { type: "setCurrency"; currency: CurrencyCode } | { type: "replace"; project: Project } | { type: "reset" };
 
 const tilesKey = (s: Surface) => (s === "wall" ? "wallTiles" : "floorTiles") as "wallTiles" | "floorTiles";
 
@@ -86,9 +87,11 @@ export function reducer(p: Project, a: Action): Project {
       return { ...p, entryDoorId: a.id };
     case "setWallColor":
       return { ...p, wallColor: a.color };
+    case "setCurrency":
+      return { ...p, currency: a.currency };
     case "replace":
       return a.project;
     case "reset":
-      return defaultProject();
+      return defaultProject(p.currency);
   }
 }

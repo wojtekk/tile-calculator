@@ -1,3 +1,4 @@
+import type { CurrencyCode } from "../config/currencies";
 export type WallId = string;
 export type ShapeKind = "rect" | "L" | "T";
 export type Rotation = 0 | 90 | 180 | 270;
@@ -22,7 +23,7 @@ export interface TileSettings { a: number; b: number; grout: number; pattern: Pa
 export type RuleId = "doorWall" | "noNarrow" | "viewAxis" | "wallsMatchFloor";
 export interface RuleState { id: RuleId; on: boolean }
 export interface LayoutRules { floor: RuleState[]; wall: RuleState[] }
-export interface Project { version: 1; shape: Shape; defaultTileHeight: number; walls: Record<WallId, WallSettings>;
+export interface Project { version: 1; currency: CurrencyCode; shape: Shape; defaultTileHeight: number; walls: Record<WallId, WallSettings>;
   wallTiles: TileSettings; floorTiles: TileSettings; wallColor: string;
   layoutRules: LayoutRules; entryDoorId: string | null }
 export interface Segment { id: WallId; a: Pt; b: Pt; length: number; out: Pt }

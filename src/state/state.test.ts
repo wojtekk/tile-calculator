@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_PRICES } from "../config/currencies";
 import { defaultProject, defaultRules, offRules, WASTE_BY_PATTERN } from "../engine/defaults";
 import { newOpening } from "../engine/openings";
 import { reducer } from "./reducer";
@@ -324,5 +325,42 @@ describe("layout rules", () => {
     expect(r.layoutRules.floor).toEqual([{ id: "viewAxis", on: true }, { id: "doorWall", on: false },
       { id: "noNarrow", on: false }]);
     expect(r.layoutRules.wall).toEqual(offRules().wall);
+  });
+});
+
+describe("currency", () => {
+  const parse = (patch: Record<string, unknown>) => {
+    const raw = JSON.parse(JSON.stringify(start())) as Record<string, unknown>;
+    delete raw.currency;
+    return parseProject({ ...raw, ...patch });
+  };
+  it("missing currency reads as PLN with prices unchanged", () => {
+    const r = parse({})!;
+    expect(r.currency).toBe("PLN");
+    expect(r.wallTiles.pricePerM2).toBe(120);
+    expect(r.wallTiles.chem.bagPrice).toBe(70);
+  });
+  it("unknown currency reads as PLN", () => {
+    expect(parse({ currency: "JPY" })!.currency).toBe("PLN");
+  });
+  it("setCurrency changes only currency", () => {
+    const p = reducer(start(), { type: "setCurrency", currency: "EUR" });
+    expect(p.currency).toBe("EUR");
+    expect(p.wallTiles.pricePerM2).toBe(120);
+    expect(p.floorTiles.pricePerM2).toBe(120);
+    expect(p.wallTiles.chem.bagPrice).toBe(70);
+    expect(p.wallTiles.chem.packPrice).toBe(35);
+    expect({ ...p, currency: "PLN" }).toEqual(start());
+  });
+  it("reset keeps the currency and uses its default prices", () => {
+    const p = reducer(reducer(start(), { type: "setCurrency", currency: "SEK" }), { type: "reset" });
+    expect(p.currency).toBe("SEK");
+    expect(p.floorTiles.pricePerM2).toBe(DEFAULT_PRICES.SEK.pricePerM2);
+    expect(p.wallTiles.chem.bagPrice).toBe(DEFAULT_PRICES.SEK.bagPrice);
+    expect(p.floorTiles.chem.packPrice).toBe(DEFAULT_PRICES.SEK.packPrice);
+  });
+  it("export then import keeps the currency", () => {
+    const r = importJson(exportJson({ ...start(), currency: "CHF" }));
+    expect(r.ok && r.project.currency).toBe("CHF");
   });
 });

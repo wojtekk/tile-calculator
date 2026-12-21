@@ -1,0 +1,57 @@
+import i18n, { type i18n as I18n } from "i18next";
+import LanguageDetector from "i18next-browser-languagedetector";
+import { initReactI18next } from "react-i18next";
+import type { LocaleFile } from "./window";
+
+export type { LocaleFile };
+
+export const LANG_KEY = "planner-plytek/lang";
+
+let pluginsRegistered = false;
+
+function locales(): Record<string, LocaleFile> {
+  return window.PLANNER_LOCALES ?? {};
+}
+
+function syncDocument() {
+  if (typeof document === "undefined" || !document.documentElement) return;
+  document.documentElement.lang = i18n.language;
+  document.title = i18n.t("app.title");
+}
+
+export function initI18n(opts: { lng?: string } = {}): I18n {
+  if (!pluginsRegistered) {
+    i18n.use(LanguageDetector).use(initReactI18next);
+    i18n.on("languageChanged", syncDocument);
+    pluginsRegistered = true;
+  }
+  const all = locales();
+  const resources = Object.fromEntries(
+    Object.entries(all).map(([code, file]) => [code, { translation: file.translation }]),
+  );
+  i18n.init({
+    initAsync: false,
+    resources,
+    supportedLngs: Object.keys(all),
+    fallbackLng: "en",
+    load: "languageOnly",
+    nonExplicitSupportedLngs: true,
+    interpolation: { escapeValue: false },
+    lng: opts.lng,
+    detection: {
+      order: ["localStorage", "navigator"],
+      lookupLocalStorage: LANG_KEY,
+      caches: [],
+    },
+  });
+  return i18n;
+}
+
+export function availableLanguages(): { code: string; name: string }[] {
+  return Object.entries(locales()).map(([code, file]) => ({ code, name: file.name }));
+}
+
+export function setLanguage(code: string): void {
+  void i18n.changeLanguage(code);
+  localStorage.setItem(LANG_KEY, code);
+}

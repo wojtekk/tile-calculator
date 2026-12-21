@@ -6,11 +6,13 @@ import { computeLayout } from "../engine/results";
 import { newOpening } from "../engine/openings";
 import type { Project, RuleId, RuleState } from "../engine/types";
 import type { Action } from "../state/reducer";
-import { LayoutOptions, RULE_LABELS } from "./LayoutOptions";
+import i18n from "i18next";
+import { LayoutOptions, ruleLabel } from "./LayoutOptions";
 import { OpeningCard } from "./OpeningCard";
 import { TilesFields } from "./TilesStep";
 
 const noop = () => {};
+const RULE_LABELS = (id: RuleId) => ruleLabel(i18n.t, id);
 const floorRules: RuleState[] = [
   { id: "doorWall", on: true }, { id: "noNarrow", on: true }, { id: "viewAxis", on: false }];
 const wallRules: RuleState[] = [{ id: "noNarrow", on: true }, { id: "wallsMatchFloor", on: false }];
@@ -31,10 +33,10 @@ describe("panel Opcje układania", () => {
   it("podłoga: trzy zasady w kolejności, bez zasad ścian", () => {
     const html = render();
     expect(html).toContain("Opcje układania");
-    const at = (["doorWall", "noNarrow", "viewAxis"] as RuleId[]).map(id => html.indexOf(RULE_LABELS[id].replace("<", "&lt;")));
+    const at = (["doorWall", "noNarrow", "viewAxis"] as RuleId[]).map(id => html.indexOf(RULE_LABELS(id).replace("<", "&lt;")));
     expect(at.every(i => i >= 0)).toBe(true);
     expect(at).toEqual([...at].sort((a, b) => a - b));
-    expect(html).not.toContain(RULE_LABELS.wallsMatchFloor);
+    expect(html).not.toContain(RULE_LABELS("wallsMatchFloor"));
     expect(html).toContain("Zacznij od ściany z drzwiami wejściowymi");
     expect(html).toContain("Wyśrodkuj na osi widoku od drzwi");
   });

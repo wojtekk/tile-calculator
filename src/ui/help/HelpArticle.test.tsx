@@ -2,7 +2,9 @@
 import { createRoot } from "react-dom/client";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { RULE_LABELS } from "../LayoutOptions";
+import i18n from "i18next";
+import type { RuleId } from "../../engine/types";
+import { ruleLabel } from "../LayoutOptions";
 import { HelpArticle } from "./HelpArticle";
 import { HelpButton, HelpContext } from "./HelpContext";
 
@@ -25,7 +27,7 @@ describe("HelpArticle", () => {
   it("renders both sections, every rule label and all diagrams", () => {
     mount(<HelpArticle section="top" onClose={() => {}} />);
     const text = document.body.textContent!;
-    for (const label of Object.values(RULE_LABELS)) expect(text).toContain(label);
+    for (const id of ["doorWall", "noNarrow", "viewAxis", "wallsMatchFloor"] as RuleId[]) expect(text).toContain(ruleLabel(i18n.t, id));
     expect(text).toContain("Z powierzchni");
     expect(text).toContain("Z ułożenia");
     expect(document.getElementById("help-methods")).not.toBeNull();

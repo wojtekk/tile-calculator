@@ -57,7 +57,7 @@ export function App() {
   return (
     <HelpContext.Provider value={{ open: setHelp }}>
     <div className="app">
-      <aside className="form" aria-label="Dane pomieszczenia">
+      <aside className="form" aria-label={t("app.formLabel")}>
         <div className="pin">
           <Header
             currency={project.currency}

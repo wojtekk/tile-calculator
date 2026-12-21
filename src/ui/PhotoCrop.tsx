@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { averageColor, fitWithin } from "../viz/photo";
 
 export interface CroppedPhoto { photo: string; color: string }
@@ -25,9 +26,10 @@ export function cropPhoto(img: HTMLImageElement, box: Box, shown: { w: number; h
 }
 
 export function PhotoCrop({ source, onSave, onCancel }: Props) {
+  const { t } = useTranslation();
   const img = useRef<HTMLImageElement>(null);
   const [box, setBox] = useState<Box | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   const drag = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -60,22 +62,22 @@ export function PhotoCrop({ source, onSave, onCancel }: Props) {
     if (!el || !box || !usable) return;
     const r = el.getBoundingClientRect();
     const result = cropPhoto(source, box, { w: r.width, h: r.height });
-    if (result) onSave(result); else setError("Nie udało się przyciąć zdjęcia.");
+    if (result) onSave(result); else setError(true);
   }
 
   return (
     <div className="modal-backdrop" role="presentation">
-      <div className="modal" role="dialog" aria-modal="true" aria-label="Zaznacz jedną płytkę">
-        <h2>Zaznacz jedną płytkę</h2>
-        <p className="hint">Przeciągnij myszą po zdjęciu, żeby obrysować jedną całą płytkę.</p>
+      <div className="modal" role="dialog" aria-modal="true" aria-label={t("photo.title")}>
+        <h2>{t("photo.title")}</h2>
+        <p className="hint">{t("photo.hint")}</p>
         <div className="crop" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-          <img ref={img} src={source.src} alt="Wgrane zdjęcie" draggable={false} />
+          <img ref={img} src={source.src} alt={t("photo.alt")} draggable={false} />
           {box && <div className="crop-box" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />}
         </div>
-        {error && <p className="banner" role="alert">{error}</p>}
+        {error && <p className="banner" role="alert">{t("photo.cropFailed")}</p>}
         <div className="modal-actions">
-          <button type="button" className="btn ghost" onClick={onCancel}>Anuluj</button>
-          <button type="button" className="btn" disabled={!usable} onClick={save}>Użyj zaznaczenia</button>
+          <button type="button" className="btn ghost" onClick={onCancel}>{t("photo.cancel")}</button>
+          <button type="button" className="btn" disabled={!usable} onClick={save}>{t("photo.use")}</button>
         </div>
       </div>
     </div>

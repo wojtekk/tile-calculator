@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { wallSegments } from "../engine/shape";
 import type { Project, WallId } from "../engine/types";
 import { formatNumber } from "./NumberField";
@@ -7,15 +8,16 @@ interface Props { project: Project; selected: WallId | "floor"; onSelect(id: Wal
 
 /** Clickable room plan: each wall and the floor is a hit area; walls without tiles are dashed. */
 export function WallPicker({ project, selected, onSelect }: Props) {
+  const { t } = useTranslation();
   const segs = wallSegments(project.shape);
   const P = fitPlan(segs.map(s => s.a), 200, 200, 24);
   return (
-    <svg viewBox="0 0 200 200" aria-label="Plan ścian — kliknij ścianę">
+    <svg viewBox="0 0 200 200" aria-label={t("plan.label")}>
       <polygon points={segs.map(s => P(s.a).join(",")).join(" ")} fill={selected === "floor" ? "#E8ECF8" : "#fff"}
-        className="floor-hit" role="button" tabIndex={0} aria-label="Podłoga" aria-pressed={selected === "floor"}
+        className="floor-hit" role="button" tabIndex={0} aria-label={t("list.floor")} aria-pressed={selected === "floor"}
         onClick={() => onSelect("floor")}
         onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect("floor"); } }}>
-        <title>Podłoga</title>
+        <title>{t("list.floor")}</title>
       </polygon>
       {segs.filter(s => s.out.every(Number.isFinite)).map(s => {
         const [x1, y1] = P(s.a), [x2, y2] = P(s.b);
@@ -26,9 +28,9 @@ export function WallPicker({ project, selected, onSelect }: Props) {
         return (
           <g key={s.id}>
             <line x1={x1} y1={y1} x2={x2} y2={y2} className="edge-hit" role="button" tabIndex={0}
-              aria-label={`Ściana ${s.id}`} aria-pressed={sel} onClick={pick}
+              aria-label={t("list.wall", { id: s.id })} aria-pressed={sel} onClick={pick}
               onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } }}>
-              <title>{`${s.id} · ${formatNumber(s.length)} cm`}</title>
+              <title>{`${s.id} · ${t("list.lengthCm", { len: formatNumber(s.length) })}`}</title>
             </line>
             <line x1={x1} y1={y1} x2={x2} y2={y2} className="edge" stroke={sel ? "#1E3A9E" : off ? "#A9B1B5" : "#22272B"}
               strokeWidth={sel ? 3.5 : 1.5} strokeDasharray={off && !sel ? "4 3" : "none"} strokeLinecap="round"

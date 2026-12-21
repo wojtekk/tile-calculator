@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { msgId, uniqueMsgs } from "../engine/msg";
 import type { Issue } from "../engine/validate";
@@ -9,15 +10,15 @@ import { SHAPE_PATHS } from "./icons";
 import { NumberField } from "./NumberField";
 import { Step, type StepFold } from "./Step";
 
-const SHAPES: { kind: ShapeKind; label: string }[] = [
-  { kind: "rect", label: "Prostokąt" }, { kind: "L", label: "Litera L" }, { kind: "T", label: "Litera T" },
+const SHAPES: { kind: ShapeKind; labelKey: string }[] = [
+  { kind: "rect", labelKey: "room.shapeRect" }, { kind: "L", labelKey: "room.shapeL" }, { kind: "T", labelKey: "room.shapeT" },
 ];
 
-/** Collapsed header line: shape, the two main dimensions, room height. */
+/** Collapsed header line: shape, the two main dimensions, room height. Text in the current language; the component calling it must subscribe to language changes (RoomStep does). */
 export function roomSummary({ shape }: Project): string {
   const [a, b] = inputDims(shape.kind);
-  const kind = SHAPES.find(s => s.kind === shape.kind)?.label ?? "";
-  return `${kind}, ${shape.dims[a.id]}×${shape.dims[b.id]}, h ${shape.roomHeight}`;
+  const kind = i18n.t(SHAPES.find(s => s.kind === shape.kind)?.labelKey ?? "room.shapeRect");
+  return i18n.t("room.summary", { kind, a: shape.dims[a.id], b: shape.dims[b.id], h: shape.roomHeight });
 }
 
 interface Props extends StepFold { project: Project; issues: Issue[]; dispatch(a: Action): void }
@@ -29,12 +30,12 @@ export function RoomStep({ project, issues, dispatch, open, onToggle }: Props) {
   const bad = (field: string) => shapeIssues.some(i => i.field === field);
   const defaultTooHigh = defaultTileHeight > shape.roomHeight;
   return (
-    <Step title="Pomieszczenie" summary={roomSummary(project)} open={open} onToggle={onToggle}>
-      <div className="shapes" role="group" aria-label="Kształt">
+    <Step title={t("room.title")} summary={roomSummary(project)} open={open} onToggle={onToggle}>
+      <div className="shapes" role="group" aria-label={t("room.shapeGroup")}>
         {SHAPES.map(s => (
           <button key={s.kind} type="button" className="shape" aria-pressed={shape.kind === s.kind}
             onClick={() => { if (shape.kind !== s.kind) dispatch({ type: "setShapeKind", kind: s.kind }); }}>
-            <svg viewBox="0 0 44 34"><path d={SHAPE_PATHS[s.kind]} /></svg>{s.label}
+            <svg viewBox="0 0 44 34"><path d={SHAPE_PATHS[s.kind]} /></svg>{t(s.labelKey)}
           </button>
         ))}
       </div>
@@ -45,11 +46,11 @@ export function RoomStep({ project, issues, dispatch, open, onToggle }: Props) {
                 onChange={v => { if (v !== null) dispatch({ type: "setDim", key: d.id, value: v }); }} />
             </label>
           ))}
-          <label className="f">Wysokość pomieszczenia
+          <label className="f">{t("room.height")}
             <NumberField value={shape.roomHeight} unit="cm" min={0.1} invalid={bad("roomHeight")}
               onChange={v => { if (v !== null) dispatch({ type: "setRoomHeight", value: v }); }} />
           </label>
-          <label className="f">Płytki do wysokości
+          <label className="f">{t("room.tileHeight")}
             <NumberField value={defaultTileHeight} unit="cm" min={0.1} invalid={defaultTooHigh}
               onChange={v => { if (v !== null) dispatch({ type: "setDefaultTileHeight", value: v }); }} />
           </label>

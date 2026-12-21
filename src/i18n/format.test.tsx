@@ -7,6 +7,10 @@ import { type Fmt, makeFmt, useFmt } from "./format";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 describe("makeFmt", () => {
+  it("gives the currency symbol for field units", () => {
+    expect(makeFmt("pl", "PLN").symbol).toBe("zł");
+    expect(makeFmt("en", "GBP").symbol).toBe("£");
+  });
   it("formats m2 with a language-specific separator", () => {
     expect(makeFmt("pl", "PLN").m2(198929)).toBe("19,89");
     expect(makeFmt("en", "PLN").m2(198929)).toBe("19.89");

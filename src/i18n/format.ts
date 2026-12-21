@@ -7,6 +7,8 @@ export type Fmt = {
   m2(cm2: number): string;
   money(v: number): string;
   unitPrice(v: number): string;
+  /** Currency symbol for field units, e.g. "zł" or "£". */
+  symbol: string;
 };
 
 const formats = new Map<string, Intl.NumberFormat>();
@@ -27,6 +29,7 @@ export function makeFmt(lang: string, currency: string): Fmt {
     m2: (cm2) => number(2, 2).format(cm2 / 10000),
     money: (v) => cur(0, 0).format(v),
     unitPrice: (v) => cur(0, 2).format(v),
+    symbol: cur(0, 0).formatToParts(0).find(p => p.type === "currency")?.value ?? currency,
   };
 }
 

@@ -12,14 +12,14 @@ import { OpeningCard } from "./OpeningCard";
 
 interface Props { project: Project; issues: Issue[]; wallId: WallId; dispatch(a: Action): void }
 
-const TYPES: { type: Opening["type"]; label: string; note: string; Icon: () => ReactElement }[] = [
-  { type: "door", label: "Drzwi", note: "bez płytek", Icon: DoorIcon },
-  { type: "window", label: "Okno", note: "płytki wokół", Icon: WindowIcon },
-  { type: "zone", label: "Strefa", note: "osobny wzór", Icon: ZoneIcon },
+const TYPES: { type: Opening["type"]; labelKey: string; noteKey: string; Icon: () => ReactElement }[] = [
+  { type: "door", labelKey: "walls.typeDoor", noteKey: "walls.noteDoor", Icon: DoorIcon },
+  { type: "window", labelKey: "walls.typeWindow", noteKey: "walls.noteWindow", Icon: WindowIcon },
+  { type: "zone", labelKey: "walls.typeZone", noteKey: "walls.noteZone", Icon: ZoneIcon },
 ];
-const typeOf = (o: Opening) => TYPES.find(t => t.type === o.type)!;
+const typeOf = (o: Opening) => TYPES.find(x => x.type === o.type)!;
 
-/** One wall: a "Płytki do [h]" line with a reset to the default height, then its openings as tags that unfold into cards. */
+/** One wall: a "Tiles up to [h]" line with a reset to the default height, then its openings as tags that unfold into cards. */
 export function WallBlock({ project, issues, wallId, dispatch }: Props) {
   const { t } = useTranslation();
   const [picking, setPicking] = useState(false);
@@ -33,7 +33,7 @@ export function WallBlock({ project, issues, wallId, dispatch }: Props) {
     seen.current = ids;
     if (added) { setOpenId(added); setPicking(false); }
   });
-  // Esc backs out of the type picker, like the "Anuluj" button.
+  // Esc backs out of the type picker, like the cancel button.
   useEffect(() => {
     if (!picking) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setPicking(false); };
@@ -53,44 +53,44 @@ export function WallBlock({ project, issues, wallId, dispatch }: Props) {
   return (
     <>
       <div className="tile-line">
-        <label className="toggle" title="Kładziemy płytki na tej ścianie">
-          <input type="checkbox" checked={wall.tiled} aria-label="Kładziemy płytki na tej ścianie"
+        <label className="toggle" title={t("walls.tiledOnWall")}>
+          <input type="checkbox" checked={wall.tiled} aria-label={t("walls.tiledOnWall")}
             onChange={e => dispatch({ type: "setWall", wallId, patch: { tiled: e.target.checked } })} />
-          Płytki do</label>
+          {t("walls.tilesTo")}</label>
         <span className="h-field"><NumberField value={wall.tileHeight} unit="cm" min={0.1} invalid={!!heightIssue}
           onChange={v => { if (v !== null) dispatch({ type: "setWall", wallId, patch: { tileHeight: v } }); }} /></span>
         {wall.customHeight
-          ? <button type="button" className="reset" title="Przywróć wysokość domyślną"
+          ? <button type="button" className="reset" title={t("walls.resetHeight")}
               onClick={() => dispatch({ type: "resetWallHeight", wallId })}>
               <UndoIcon />{formatNumber(project.defaultTileHeight)} cm</button>
-          : <span className="reset-state" title="Wysokość domyślna"><UndoIcon /></span>}
+          : <span className="reset-state" title={t("walls.defaultHeight")}><UndoIcon /></span>}
       </div>
       {heightIssue && <p className="warn">{t(heightIssue.msg.key, heightIssue.msg.params ?? {})}</p>}
       <HeightSuggest tileHeight={wall.tileHeight} roomHeight={roomHeight} tiles={project.wallTiles}
         onPick={v => dispatch({ type: "setWall", wallId, patch: { tileHeight: v } })} />
 
       <div className="op-row">
-        <span className="lbl">Otwory</span>
+        <span className="lbl">{t("walls.openings")}</span>
         <span className="op-tags">
-          {wall.openings.length === 0 && <span className="none">brak</span>}
+          {wall.openings.length === 0 && <span className="none">{t("walls.none")}</span>}
           {wall.openings.map(o => {
-            const { Icon, label } = typeOf(o);
+            const { Icon, labelKey } = typeOf(o);
             return (
               <button key={o.id} type="button" className="op-tag" aria-expanded={o.id === openId}
-                aria-label={`${label} ${formatNumber(o.width)} × ${formatNumber(o.height)}`}
+                aria-label={`${t(labelKey)} ${formatNumber(o.width)} × ${formatNumber(o.height)}`}
                 onClick={() => setOpenId(o.id === openId ? null : o.id)}>
                 <Icon />{formatNumber(o.width)} × {formatNumber(o.height)}</button>
             );
           })}
         </span>
         <button type="button" className="btn link op-add" aria-expanded={picking} onClick={() => setPicking(!picking)}>
-          {picking ? "✕ Anuluj" : "+ Dodaj"}</button>
+          {picking ? t("walls.cancel") : t("walls.add")}</button>
       </div>
       {picking && (
-        <div className="op-pick" role="group" aria-label="Co dodać?">
-          {TYPES.map(({ type, label, note, Icon }) => (
+        <div className="op-pick" role="group" aria-label={t("walls.whatToAdd")}>
+          {TYPES.map(({ type, labelKey, noteKey, Icon }) => (
             <button key={type} type="button" onClick={() => dispatch({ type: "addOpening", wallId, openingType: type })}>
-              <Icon />{label}<small>{note}</small></button>
+              <Icon />{t(labelKey)}<small>{t(noteKey)}</small></button>
           ))}
         </div>
       )}
@@ -104,7 +104,7 @@ export function WallBlock({ project, issues, wallId, dispatch }: Props) {
             onEntryChange={open.type === "door"
               ? on => dispatch({ type: "setEntryDoor", id: on ? open.id : null }) : undefined} />
           {open.type === "door" && !entryPinned && pickedId === open.id &&
-            <p className="hint">Używane jako wejściowe, dopóki nie wskażesz innych drzwi.</p>}
+            <p className="hint">{t("walls.entryHint")}</p>}
         </>
       )}
     </>

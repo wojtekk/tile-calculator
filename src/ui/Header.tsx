@@ -16,12 +16,12 @@ export function Header({ onImport, onExport, onNew, errors, currency, onCurrency
   return (
     <>
       <div className="brand">
-        <h1>Planner płytek</h1>
+        <h1>{t("app.title")}</h1>
         <div className="file">
-          <button type="button" className="tool" title="Importuj projekt z pliku" aria-label="Importuj" onClick={() => file.current?.click()}><ImportIcon /></button>
-          <button type="button" className="tool" title="Eksportuj projekt do pliku" aria-label="Eksportuj" onClick={onExport}><ExportIcon /></button>
-          <button type="button" className="tool" title="Nowy projekt" aria-label="Nowy projekt" onClick={onNew}><NewProjectIcon /></button>
-          <button type="button" className="tool" title="Jak liczymy płytki" aria-label="Pomoc: jak liczymy płytki" onClick={() => open("top")}><HelpIcon /></button>
+          <button type="button" className="tool" title={t("header.importTitle")} aria-label={t("header.importLabel")} onClick={() => file.current?.click()}><ImportIcon /></button>
+          <button type="button" className="tool" title={t("header.exportTitle")} aria-label={t("header.exportLabel")} onClick={onExport}><ExportIcon /></button>
+          <button type="button" className="tool" title={t("header.new")} aria-label={t("header.new")} onClick={onNew}><NewProjectIcon /></button>
+          <button type="button" className="tool" title={t("header.helpTitle")} aria-label={t("header.helpLabel")} onClick={() => open("top")}><HelpIcon /></button>
           <SettingsMenu currency={currency} onCurrency={onCurrency} />
           <input ref={file} type="file" accept="application/json,.json" className="visually-hidden-input"
             onChange={e => {

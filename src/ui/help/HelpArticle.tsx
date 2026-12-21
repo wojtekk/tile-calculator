@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import type { RuleId } from "../../engine/types";
-import { RULE_LABELS } from "../LayoutOptions";
+import { ruleLabel } from "../LayoutOptions";
 import { AreaDiagram, DoorWallDiagram, LayoutDiagram, NoNarrowDiagram, OffcutDiagram, ViewAxisDiagram, WallsMatchFloorDiagram } from "./diagrams";
 import type { HelpSection } from "./HelpContext";
 
@@ -19,6 +20,7 @@ const SCROLL_TO: Record<HelpSection, string | null> = { top: null, options: "hel
 
 /** Modal article: how tiles are counted and how the layout options work. */
 export function HelpArticle({ section, onClose }: { section: HelpSection; onClose(): void }) {
+  const { t } = useTranslation();
   const closeBtn = useRef<HTMLButtonElement>(null);
   const modal = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -73,7 +75,7 @@ export function HelpArticle({ section, onClose }: { section: HelpSection; onClos
           <p>Działają tylko w układzie Prosto. Wyższa opcja na liście ma pierwszeństwo przed niższą.</p>
           {RULES.map(({ id, text, Diagram }) => (
             <figure key={id}><Diagram />
-              <figcaption><b>{RULE_LABELS[id]}.</b> {text}</figcaption>
+              <figcaption><b>{ruleLabel(t, id)}.</b> {text}</figcaption>
             </figure>
           ))}
           <p><b>Start.</b> Gdy żadna opcja nie wyznacza startu, płytki układamy od środka albo od lewego narożnika, zgodnie z polem Start.</p>

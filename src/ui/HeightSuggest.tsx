@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { heightHint, type HeightHint } from "../engine/heightHint";
 import type { TileSettings } from "../engine/types";
 import { formatNumber } from "./NumberField";
@@ -11,14 +12,15 @@ export function chipHeights(hint: HeightHint, roomHeight: number): number[] {
 interface Props { tileHeight: number; roomHeight: number; tiles: TileSettings; onPick(v: number): void }
 
 export function HeightSuggest({ tileHeight, roomHeight, tiles, onPick }: Props) {
+  const { t } = useTranslation();
   const hint = heightHint(tileHeight, roomHeight, tiles);
   if (!hint) return null;
   if (hint.kind === "whole") {
-    return <p className="suggest ok">Same całe rzędy ({hint.rows}) — bez docinania w pionie.</p>;
+    return <p className="suggest ok">{t("suggest.whole", { rows: hint.rows })}</p>;
   }
   return (
     <p className="suggest">
-      {tiles.startV === "top" ? "Dolny" : "Górny"} rząd to pas {formatNumber(hint.strip)} cm. Bez docinania w pionie:
+      {t(tiles.startV === "top" ? "suggest.stripBottom" : "suggest.stripTop", { strip: formatNumber(hint.strip) })}
       {chipHeights(hint, roomHeight).map(v => (
         <button key={v} type="button" className="chip" onClick={() => onPick(v)}>{formatNumber(v)} cm</button>
       ))}

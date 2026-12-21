@@ -1,8 +1,16 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { viteSingleFile } from "vite-plugin-singlefile";
+import { fileProtocol } from "./build/fileProtocol";
 
 export default defineConfig({
   base: "./",
-  plugins: [react(), viteSingleFile()],
+  plugins: [react(), fileProtocol()],
+  build: {
+    rolldownOptions: {
+      output: {
+        format: "iife",
+        codeSplitting: false,
+      },
+    },
+  },
 });

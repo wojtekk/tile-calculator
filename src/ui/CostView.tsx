@@ -21,16 +21,16 @@ export function CostView({ project, results }: { project: Project; results: Resu
   const { sections, total } = costTable(results, project);
   return (
     <>
-      <div className="caption"><b>Kosztorys</b> · ceny podajesz w kroku 3, osobno dla ścian i podłogi</div>
+      <div className="caption"><b>{t("cost.title")}</b> · {t("cost.hint")}</div>
       <div className="list">
         <table>
-          <thead><tr><th>Pozycja</th><th className="n">Ilość</th><th className="n">Cena</th><th className="n">Wartość</th></tr></thead>
+          <thead><tr><th>{t("cost.col.item")}</th><th className="n">{t("cost.col.qty")}</th><th className="n">{t("cost.col.price")}</th><th className="n">{t("cost.col.value")}</th></tr></thead>
           <tbody>
             {sections.flatMap(s => [
               <tr key={s.surface} className="grp"><td>{t(`cost.surface.${s.surface}`)}</td><td></td><td></td><td></td></tr>,
               ...(s.skipped ? [
                 <tr key={s.surface + "skip"} className="sub">
-                  <td>Nie policzono — popraw dane</td><td colSpan={3}>{s.issues.map(m => t(m.key, m.params ?? {})).join(" ")}</td>
+                  <td>{t("cost.skipped")}</td><td colSpan={3}>{s.issues.map(m => t(m.key, m.params ?? {})).join(" ")}</td>
                 </tr>,
               ] : []),
               ...s.rows.map(r => (

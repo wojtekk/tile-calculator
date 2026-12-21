@@ -1,12 +1,16 @@
 import { useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useHelp } from "./help/HelpContext";
+import { msgId } from "../engine/msg";
+import type { Msg } from "../engine/types";
 import type { CurrencyCode } from "../config/currencies";
 import { SettingsMenu } from "./SettingsMenu";
 import { ExportIcon, HelpIcon, ImportIcon, NewProjectIcon } from "./icons";
 
-interface Props { onImport(file: File): void; onExport(): void; onNew(): void; errors: string[]; currency: CurrencyCode; onCurrency(c: CurrencyCode): void }
+interface Props { onImport(file: File): void; onExport(): void; onNew(): void; errors: Msg[]; currency: CurrencyCode; onCurrency(c: CurrencyCode): void }
 
 export function Header({ onImport, onExport, onNew, errors, currency, onCurrency }: Props) {
+  const { t } = useTranslation();
   const file = useRef<HTMLInputElement>(null);
   const { open } = useHelp();
   return (
@@ -27,7 +31,7 @@ export function Header({ onImport, onExport, onNew, errors, currency, onCurrency
             }} />
         </div>
       </div>
-      {errors.map(m => <div key={m} className="banner" role="alert">{m}</div>)}
+      {errors.map(m => <div key={msgId(m)} className="banner" role="alert">{t(m.key, m.params ?? {})}</div>)}
     </>
   );
 }

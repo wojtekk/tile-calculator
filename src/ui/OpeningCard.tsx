@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { msgId } from "../engine/msg";
 import { round1 } from "../engine/format";
 import type { Issue } from "../engine/validate";
 import type { Opening, WallId } from "../engine/types";
@@ -12,6 +14,12 @@ interface Props {
   onRemove(): void;
   entry?: boolean;
   onEntryChange?(on: boolean): void;
+}
+
+/** Its own component so the card stays a plain function (the hook lives here). */
+function IssueNotes({ issues }: { issues: Issue[] }) {
+  const { t } = useTranslation();
+  return <>{issues.map(i => <p key={msgId(i.msg)} className="warn">{t(i.msg.key, i.msg.params ?? {})}</p>)}</>;
 }
 
 export function OpeningCard({ opening: o, neighbours, issues, onChange, onRemove, entry, onEntryChange }: Props) {
@@ -59,7 +67,7 @@ export function OpeningCard({ opening: o, neighbours, issues, onChange, onRemove
         <input type="checkbox" checked={zoneTiled || o.tiledReveal} disabled={zoneTiled || !(o.revealDepth > 0)}
           onChange={e => onChange({ tiledReveal: e.target.checked })} /> Płytki na ościeżu
       </label>
-      {issues.map(i => <p key={i.message} className="warn">{i.message}</p>)}
+      <IssueNotes issues={issues} />
     </div>
   );
 }

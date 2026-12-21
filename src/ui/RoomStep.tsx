@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { msgId, uniqueMsgs } from "../engine/msg";
 import type { Issue } from "../engine/validate";
 import { inputDims } from "../engine/shape";
 import type { Project, ShapeKind } from "../engine/types";
@@ -23,6 +25,7 @@ interface Props extends StepFold { project: Project; issues: Issue[]; dispatch(a
 
 export function RoomStep({ project, issues, dispatch, open, onToggle }: Props) {
   const { shape, defaultTileHeight } = project;
+  const { t } = useTranslation();
   const shapeIssues = issues.filter(i => i.scope === "shape");
   const bad = (field: string) => shapeIssues.some(i => i.field === field);
   const defaultTooHigh = defaultTileHeight > shape.roomHeight;
@@ -52,7 +55,7 @@ export function RoomStep({ project, issues, dispatch, open, onToggle }: Props) {
               onChange={v => { if (v !== null) dispatch({ type: "setDefaultTileHeight", value: v }); }} />
           </label>
       </div>
-      {[...new Set(shapeIssues.map(i => i.message))].map(m => <p key={m} className="warn shape-issues">{m}</p>)}
+      {uniqueMsgs(shapeIssues.map(i => i.msg)).map(m => <p key={msgId(m)} className="warn shape-issues">{t(m.key, m.params ?? {})}</p>)}
       {defaultTooHigh && <p className="warn">{TOO_HIGH}</p>}
       <HeightSuggest tileHeight={defaultTileHeight} roomHeight={shape.roomHeight} tiles={project.wallTiles}
         onPick={v => dispatch({ type: "setDefaultTileHeight", value: v })} />

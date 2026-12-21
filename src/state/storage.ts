@@ -1,8 +1,8 @@
-import type { Project } from "../engine/types";
+import type { Msg, Project } from "../engine/types";
 import { parseProject } from "./schema";
 
 export const STORAGE_KEY = "planner-plytek/project";
-const NOT_A_PROJECT = "To nie jest plik projektu Plannera płytek.";
+const NOT_A_PROJECT: Msg = { key: "errors.notAProject" };
 
 export type SaveResult = { ok: true } | { ok: false; reason: "quota" | "unknown" };
 
@@ -27,14 +27,14 @@ export function loadProject(storage?: Storage): Project | null {
 export const exportJson = (p: Project): string =>
   JSON.stringify({ app: "planner-plytek", version: 1, project: p }, null, 2);
 
-export function importJson(text: string): { ok: true; project: Project } | { ok: false; message: string } {
+export function importJson(text: string): { ok: true; project: Project } | { ok: false; msg: Msg } {
   let data: unknown;
-  try { data = JSON.parse(text); } catch { return { ok: false, message: NOT_A_PROJECT }; }
-  if (typeof data !== "object" || data === null) return { ok: false, message: NOT_A_PROJECT };
+  try { data = JSON.parse(text); } catch { return { ok: false, msg: NOT_A_PROJECT }; }
+  if (typeof data !== "object" || data === null) return { ok: false, msg: NOT_A_PROJECT };
   const d = data as { app?: unknown; version?: unknown; project?: unknown };
-  if (d.app !== "planner-plytek") return { ok: false, message: NOT_A_PROJECT };
+  if (d.app !== "planner-plytek") return { ok: false, msg: NOT_A_PROJECT };
   if (typeof d.version === "number" && d.version > 1)
-    return { ok: false, message: `Plik pochodzi z nowszej wersji aplikacji (wersja ${d.version}).` };
+    return { ok: false, msg: { key: "errors.newerVersion", params: { version: d.version } } };
   const project = d.version === 1 ? parseProject(d.project) : null;
-  return project ? { ok: true, project } : { ok: false, message: NOT_A_PROJECT };
+  return project ? { ok: true, project } : { ok: false, msg: NOT_A_PROJECT };
 }

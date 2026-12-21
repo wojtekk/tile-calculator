@@ -42,10 +42,10 @@ describe("ResultCards: pasek w kolorze płytek", () => {
 
   it("stan błędu zachowuje kolorowy pasek i komunikat", () => {
     const { p, results } = setup();
-    const broken: Results = { ...results, walls: { ok: false, issues: [{ message: "Za mało miejsca" }] } as never };
+    const broken: Results = { ...results, walls: { ok: false, issues: [{ msg: { key: "errors.openingOutside" } }] } as never };
     const h = html(p, broken);
     expect(h).toContain("background:#E9E1D3");
-    expect(h).toContain("Za mało miejsca");
+    expect(h).toContain("Otwór wychodzi poza ścianę.");
   });
 
   it("bez płytek na ościeżu nie ma plakietki ościeża", () => {

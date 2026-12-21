@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { exportJson, importJson } from "./state/storage";
 import { wallIds } from "./engine/shape";
-import type { WallId } from "./engine/types";
+import type { Msg, WallId } from "./engine/types";
 import { useProject } from "./state/useProject";
 import { CostView } from "./ui/CostView";
 import { Header } from "./ui/Header";
@@ -18,8 +19,7 @@ import { HelpArticle } from "./ui/help/HelpArticle";
 import { HelpContext, type HelpSection } from "./ui/help/HelpContext";
 import "./styles.css";
 
-const NEW_PROJECT_PROMPT = "Zacząć nowy projekt? Obecny zostanie zastąpiony domyślnym.";
-const READ_FAILED = "Nie udało się odczytać pliku.";
+const READ_FAILED: Msg = { key: "errors.readFailed" };
 
 function downloadJson(text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
@@ -33,12 +33,13 @@ function downloadJson(text: string) {
 }
 
 export function App() {
+  const { t } = useTranslation();
   const { project, dispatch, layout, results, issues, saveError } = useProject();
   const [view, setView] = useState<StageView>("list");
   const [pickedWall, setPickedWall] = useState<WallId>("A");
   const [floorPicked, setFloorPicked] = useState(false);
   const [openStep, setOpenStep] = useState<"room" | "surface" | null>("room");
-  const [importError, setImportError] = useState<string | null>(null);
+  const [importError, setImportError] = useState<Msg | null>(null);
   const [help, setHelp] = useState<HelpSection | null>(null);
   const ids = wallIds(project.shape.kind);
   const wallId = ids.includes(pickedWall) ? pickedWall : ids[0];
@@ -50,7 +51,7 @@ export function App() {
     try { text = await file.text(); } catch { setImportError(READ_FAILED); return; }
     const r = importJson(text);
     if (r.ok) { setImportError(null); dispatch({ type: "replace", project: r.project }); }
-    else setImportError(r.message);
+    else setImportError(r.msg);
   }
 
   return (
@@ -61,10 +62,10 @@ export function App() {
           <Header
             currency={project.currency}
             onCurrency={currency => dispatch({ type: "setCurrency", currency })}
-            errors={[importError, saveError].filter((m): m is string => m !== null)}
+            errors={[importError, saveError].filter((m): m is Msg => m !== null)}
             onImport={onImport}
             onExport={() => downloadJson(exportJson(project))}
-            onNew={() => { if (window.confirm(NEW_PROJECT_PROMPT)) { setImportError(null); dispatch({ type: "reset" }); } }} />
+            onNew={() => { if (window.confirm(t("prompts.newProject"))) { setImportError(null); dispatch({ type: "reset" }); } }} />
           <PlanSketch project={project} selected={picked} dispatch={dispatch}
             onSelect={id => {
               if (id === "floor") setFloorPicked(true);
@@ -84,7 +85,7 @@ export function App() {
             : view === "wall" ? (wallSurface
               ? <WallElevation wall={wallSurface} layout={layout.walls[wallId]} roomHeight={project.shape.roomHeight}
                   tiles={project.wallTiles} wallColor={project.wallColor} />
-              : <div className="caption">Popraw wymiary pomieszczenia, żeby zobaczyć ścianę.</div>)
+              : <div className="caption">{t("errors.fixDimensions")}</div>)
             : view === "floor" ? <FloorPlan shape={project.shape} layout={layout.floor} tiles={project.floorTiles} />
             : <Scene3D project={project} layout={layout} selected={wallId} />}
         </Stage>

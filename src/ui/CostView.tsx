@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { zl } from "../engine/format";
 import { costTable } from "../engine/cost";
 import type { Results } from "../engine/results";
@@ -7,6 +8,7 @@ const value = (v: number | null): string => (v !== null && v > 0 ? zl(v) : "—"
 
 /** Every priced item per surface, surface subtotals and the grand total; items without a price show "—". */
 export function CostView({ project, results }: { project: Project; results: Results }) {
+  const { t } = useTranslation();
   const { sections, total } = costTable(results, project);
   return (
     <>
@@ -19,7 +21,7 @@ export function CostView({ project, results }: { project: Project; results: Resu
               <tr key={s.surface} className="grp"><td>{s.title}</td><td></td><td></td><td></td></tr>,
               ...(s.skipped ? [
                 <tr key={s.surface + "skip"} className="sub">
-                  <td>Nie policzono — popraw dane</td><td colSpan={3}>{s.issues.join(" ")}</td>
+                  <td>Nie policzono — popraw dane</td><td colSpan={3}>{s.issues.map(m => t(m.key, m.params ?? {})).join(" ")}</td>
                 </tr>,
               ] : []),
               ...s.rows.map(r => (

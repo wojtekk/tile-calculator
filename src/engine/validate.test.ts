@@ -10,8 +10,8 @@ const withA = (openings: Opening[]): Project => {
   p.walls.A.openings = openings;
   return p;
 };
-const OUT = "Otwór wychodzi poza ścianę.";
-const OVERLAP = "Otwory na tej ścianie nachodzą na siebie.";
+const OUT = "errors.openingOutside";
+const OVERLAP = "errors.openingsOverlap";
 
 describe("openingX", () => {
   it("uses offset from the left wall, mirrors otherwise", () => {
@@ -50,21 +50,21 @@ describe("validate", () => {
   it("flags opening outside the wall", () => {
     const issues = validate(withA([win({ width: 83, offset: 100 })]));
     expect(issues).toHaveLength(1);
-    expect(issues[0]).toMatchObject({ scope: "wall", wallId: "A", message: OUT });
+    expect(issues[0]).toMatchObject({ scope: "wall", wallId: "A", msg: { key: OUT } });
   });
 
   const zone = (over: Partial<Opening>): Opening => ({ ...newOpening("zone", "F"), ...over });
-  const TOP = "Strefa wychodzi ponad wysokość pomieszczenia.";
+  const TOP = "errors.zoneAboveRoom";
 
   it("flags a zone sticking out of the wall length", () => {
     const issues = validate(withA([zone({ width: 83, offset: 100 })]));
-    expect(issues.map(i => i.message)).toEqual([OUT]);
+    expect(issues.map(i => i.msg.key)).toEqual([OUT]);
   });
 
   it("flags a zone whose top edge is above room height", () => {
     const h = defaultProject().shape.roomHeight;
     const issues = validate(withA([zone({ sill: 10, height: h })]));
-    expect(issues.map(i => i.message)).toEqual([TOP]);
+    expect(issues.map(i => i.msg.key)).toEqual([TOP]);
     expect(issues[0]).toMatchObject({ scope: "wall", wallId: "A" });
   });
 
@@ -75,30 +75,30 @@ describe("validate", () => {
       zone({ width: 100, offset: 5, sill: 0, height: 150 }),
       zone({ width: 100, offset: 20, sill: 0, height: 150 }),
     ]));
-    expect(issues.filter(i => i.message === OVERLAP)).toEqual([]);
+    expect(issues.filter(i => i.msg.key === OVERLAP)).toEqual([]);
     expect(issues).toEqual([]);
   });
 
   it("untiled zone overlapping a window is an overlap", () => {
     const issues = validate(withA([win({ width: 60, offset: 10 }), zone({ tiled: false, width: 60, offset: 10, sill: 90, height: 50 })]));
-    expect(issues.map(i => i.message)).toEqual([OVERLAP, OVERLAP]);
+    expect(issues.map(i => i.msg.key)).toEqual([OVERLAP, OVERLAP]);
   });
 
   it("two overlapping windows still overlap", () => {
     const issues = validate(withA([win({ width: 60, offset: 10 }), win({ width: 60, offset: 30 })]));
-    expect(issues.map(i => i.message)).toEqual([OVERLAP, OVERLAP]);
+    expect(issues.map(i => i.msg.key)).toEqual([OVERLAP, OVERLAP]);
   });
 
   it("flags opening above room height", () => {
     const issues = validate(withA([win({ sill: 200, height: 100 })]));
-    expect(issues.map(i => i.message)).toEqual([OUT]);
+    expect(issues.map(i => i.msg.key)).toEqual([OUT]);
   });
 
   it("flags overlapping openings on both", () => {
     const a = win({ id: "a", width: 83, offset: 0 }), b = win({ id: "b", width: 50, offset: 50 });
     const issues = validate(withA([a, b]));
     expect(issues).toHaveLength(2);
-    expect(issues.every(i => i.message === OVERLAP)).toBe(true);
+    expect(issues.every(i => i.msg.key === OVERLAP)).toBe(true);
     expect(issues.map(i => i.openingId).sort()).toEqual(["a", "b"]);
   });
 
@@ -120,14 +120,14 @@ describe("validate", () => {
   it("validates openings on untiled walls too", () => {
     const p = withA([win({ width: 83, offset: 100 })]);
     p.walls.A.tiled = false;
-    expect(validate(p).map(i => i.message)).toEqual([OUT]);
+    expect(validate(p).map(i => i.msg.key)).toEqual([OUT]);
   });
 
   it("flags L notch too large", () => {
     const p = defaultProject();
     p.shape.dims.C = 178;
     const issues = validate(p);
-    expect(issues).toEqual([{ scope: "shape", field: "C", message: "Wcięcie musi być mniejsze od obrysu." }]);
+    expect(issues).toEqual([{ scope: "shape", field: "C", msg: { key: "errors.notchSmaller" } }]);
   });
 
   it("flags T stem outside beam", () => {
@@ -136,20 +136,20 @@ describe("validate", () => {
     p.walls = Object.fromEntries(Object.keys(p.walls).map(k => [k, { tiled: true, tileHeight: 232, customHeight: false, openings: [] }]));
     const issues = validate(p);
     expect(issues).toHaveLength(1);
-    expect(issues[0]).toMatchObject({ scope: "shape", message: "Trzon musi mieścić się w belce." });
+    expect(issues[0]).toMatchObject({ scope: "shape", msg: { key: "errors.stemInBeam" } });
   });
 
   it("flags non-positive dims and skips segment checks", () => {
     const p = defaultProject();
     p.shape.dims.A = 0;
     const issues = validate(p);
-    expect(issues).toEqual([{ scope: "shape", field: "A", message: "Wymiar musi być większy od zera." }]);
+    expect(issues).toEqual([{ scope: "shape", field: "A", msg: { key: "errors.dimPositive" } }]);
   });
 
   it("flags room height <= 0", () => {
     const p = defaultProject();
     p.shape.roomHeight = 0;
-    expect(validate(p)).toContainEqual({ scope: "shape", field: "roomHeight", message: "Wymiar musi być większy od zera." });
+    expect(validate(p)).toContainEqual({ scope: "shape", field: "roomHeight", msg: { key: "errors.dimPositive" } });
   });
 
   it("flags tile height above room height on tiled walls only", () => {
@@ -157,7 +157,7 @@ describe("validate", () => {
     p.walls.B.tileHeight = 300;
     const issues = validate(p);
     expect(issues).toEqual([{ scope: "wall", wallId: "B", field: "tileHeight",
-      message: "Wysokość płytek nie może przekraczać wysokości pomieszczenia." }]);
+      msg: { key: "errors.tileHeightAboveRoom" } }]);
     p.walls.B.tiled = false;
     expect(validate(p)).toEqual([]);
   });
@@ -165,7 +165,7 @@ describe("validate", () => {
   it("flags herringbone with square tile", () => {
     const p = defaultProject();
     p.wallTiles.pattern = "herringbone";
-    expect(validate(p)).toEqual([{ scope: "tiles", surface: "wall", message: "Jodełka wymaga płytki prostokątnej." }]);
+    expect(validate(p)).toEqual([{ scope: "tiles", surface: "wall", msg: { key: "errors.herringboneRect" } }]);
   });
 
   it("flags tile dims <= 0 and negative grout", () => {
@@ -175,7 +175,7 @@ describe("validate", () => {
     const issues = validate(p);
     expect(issues).toHaveLength(2);
     expect(issues.every(i => i.scope === "tiles" && i.surface === "floor"
-      && i.message === "Wymiar musi być większy od zera.")).toBe(true);
+      && i.msg.key === "errors.dimPositive")).toBe(true);
     expect(issues.map(i => i.field).sort()).toEqual(["a", "grout"]);
   });
 });

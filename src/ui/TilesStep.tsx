@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import type { Pattern, Project, Surface, TileSettings } from "../engine/types";
 import type { Issue } from "../engine/validate";
 import type { Action } from "../state/reducer";
@@ -6,6 +7,7 @@ import type { Layout } from "../engine/results";
 import { appliedRules } from "../engine/results";
 import { pickEntryDoor } from "../engine/entry";
 import { tileDims } from "../engine/layout";
+import { msgId } from "../engine/msg";
 import { LayoutOptions } from "./LayoutOptions";
 import { LookFields } from "./LookFields";
 import { NumberField } from "./NumberField";
@@ -51,6 +53,7 @@ interface Props { project: Project; issues: Issue[]; layout: Layout; surface: Su
 
 /** Tile size, layout, waste, price, glue and grout, and the look of one surface (all walls share one set). */
 export function TilesFields({ project, issues, layout, surface, dispatch }: Props) {
+  const { t: tr } = useTranslation();
   const t: TileSettings = surface === "wall" ? project.wallTiles : project.floorTiles;
   const mine = issues.filter(i => i.scope === "tiles" && i.surface === surface);
   const bad = (field: string) => mine.some(i => i.field === field);
@@ -74,7 +77,7 @@ export function TilesFields({ project, issues, layout, surface, dispatch }: Prop
           );
         })}
       </div>
-      {mine.map(i => <p key={i.message + (i.field ?? "")} className="warn">{i.message}</p>)}
+      {mine.map(i => <p key={msgId(i.msg) + (i.field ?? "")} className="warn">{tr(i.msg.key, i.msg.params ?? {})}</p>)}
       <div className="grid3">
         <label className="f">Szerokość
           <NumberField value={t.a} unit="cm" min={0.1} invalid={bad("a")} onChange={num("a")} /></label>

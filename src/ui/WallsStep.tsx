@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useTranslation } from "react-i18next";
 import { pickEntryDoor } from "../engine/entry";
 import { neighbours, wallSegments } from "../engine/shape";
 import type { Issue } from "../engine/validate";
@@ -20,6 +21,7 @@ const typeOf = (o: Opening) => TYPES.find(t => t.type === o.type)!;
 
 /** One wall: a "Płytki do [h]" line with a reset to the default height, then its openings as tags that unfold into cards. */
 export function WallBlock({ project, issues, wallId, dispatch }: Props) {
+  const { t } = useTranslation();
   const [picking, setPicking] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const wall = project.walls[wallId];
@@ -63,7 +65,7 @@ export function WallBlock({ project, issues, wallId, dispatch }: Props) {
               <UndoIcon />{formatNumber(project.defaultTileHeight)} cm</button>
           : <span className="reset-state" title="Wysokość domyślna"><UndoIcon /></span>}
       </div>
-      {heightIssue && <p className="warn">{heightIssue.message}</p>}
+      {heightIssue && <p className="warn">{t(heightIssue.msg.key, heightIssue.msg.params ?? {})}</p>}
       <HeightSuggest tileHeight={wall.tileHeight} roomHeight={roomHeight} tiles={project.wallTiles}
         onPick={v => dispatch({ type: "setWall", wallId, patch: { tileHeight: v } })} />
 

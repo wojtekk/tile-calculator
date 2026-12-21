@@ -119,14 +119,14 @@ describe("storage", () => {
   });
 
   it("rejects foreign, broken and newer files", () => {
-    const msg = "To nie jest plik projektu Plannera płytek.";
-    expect(importJson('{"app":"x"}')).toEqual({ ok: false, message: msg });
-    expect(importJson("{zepsute")).toEqual({ ok: false, message: msg });
+    const msg = { key: "errors.notAProject" };
+    expect(importJson('{"app":"x"}')).toEqual({ ok: false, msg });
+    expect(importJson("{zepsute")).toEqual({ ok: false, msg });
     const bad = JSON.parse(exportJson(start()));
     bad.project.walls = { A: bad.project.walls.A };
-    expect(importJson(JSON.stringify(bad))).toEqual({ ok: false, message: msg });
+    expect(importJson(JSON.stringify(bad))).toEqual({ ok: false, msg });
     expect(importJson(JSON.stringify({ app: "planner-plytek", version: 2, project: {} })))
-      .toEqual({ ok: false, message: "Plik pochodzi z nowszej wersji aplikacji (wersja 2)." });
+      .toEqual({ ok: false, msg: { key: "errors.newerVersion", params: { version: 2 } } });
   });
 
   it("rejects numbers that would produce Infinity downstream", () => {

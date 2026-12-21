@@ -71,7 +71,7 @@ describe("computeResults", () => {
     const res = computeResults(q, layout);
     expect(res.walls.ok).toBe(false);
     if (res.walls.ok) return;
-    expect(res.walls.issues.map(i => i.message)).toContain("Jodełka wymaga płytki prostokątnej.");
+    expect(res.walls.issues.map(i => i.msg.key)).toContain("errors.herringboneRect");
     expect(res.floor.ok).toBe(true);
   });
 
@@ -93,7 +93,7 @@ describe("computeResults", () => {
     if (!res.floor.ok) throw new Error("floor not ok");
     expect(res.floor.narrow).toBe(layout.floor!.narrow.length);
     if (res.floor.narrow > 0) {
-      expect(res.floor.warnings).toEqual([`Wąskie paski przy krawędzi (${res.floor.narrow}). Spróbuj zmienić punkt startowy.`]);
+      expect(res.floor.warnings).toEqual([{ key: "results.narrowStrips", params: { count: res.floor.narrow } }]);
     }
     const d = defaultProject();
     d.floorTiles = { ...d.floorTiles, pattern: "diamond" };

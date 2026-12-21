@@ -1,4 +1,6 @@
 import { m2 } from "../engine/format";
+import { useTranslation } from "react-i18next";
+import { msgId, uniqueMsgs } from "../engine/msg";
 import type { Results, SurfaceResult } from "../engine/results";
 import type { Look, Project, Surface } from "../engine/types";
 import { bandStyle } from "./contrast";
@@ -13,14 +15,15 @@ function Chip({ label, children, muted, help }: { label: string; children: React
 
 function Card({ surface, title, res, look, wastePct, breakagePct }:
   { surface: Surface; title: string; res: SurfaceResult; look: Look; wastePct: number; breakagePct: number }) {
+  const { t } = useTranslation();
   const cls = "res" + (surface === "floor" ? " floor" : "");
   const style = bandStyle(look.tileColor);
   if (!res.ok) {
-    const messages = [...new Set(res.issues.map(i => i.message))];
+    const messages = uniqueMsgs(res.issues.map(i => i.msg));
     return (
       <div className={cls}>
         <div className="band" style={style}><span className="what">{title}</span><span className="num">—</span></div>
-        <div className="msgs">{messages.map(m => <p key={m} className="warn">{m}</p>)}</div>
+        <div className="msgs">{messages.map(m => <p key={msgId(m)} className="warn">{t(m.key, m.params ?? {})}</p>)}</div>
       </div>
     );
   }
@@ -46,7 +49,7 @@ function Card({ surface, title, res, look, wastePct, breakagePct }:
         <Chip label={`Z powierzchni (+${wastePct} %)`}>{res.areaPcs} szt.</Chip>
         <Chip label="Różnica metod" help={<HelpButton section="results" label="Pomoc: różnica między metodami" />}>{diffText(res.diffPcs, res.diffPct)}</Chip>
       </dl>
-      <div className="msgs">{res.warnings.map(w => <p key={w} className="warn">{w}</p>)}</div>
+      <div className="msgs">{res.warnings.map(w => <p key={msgId(w)} className="warn">{t(w.key, w.params ?? {})}</p>)}</div>
     </div>
   );
 }

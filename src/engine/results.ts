@@ -1,3 +1,4 @@
+import type { Msg } from "./types";
 import { areaMethod } from "./areaMethod";
 import { buy, chem } from "./chem";
 import { countPieces, narrowPieces, type Piece } from "./count";
@@ -17,7 +18,7 @@ export interface Layout { walls: Record<WallId, SurfaceLayout>; floor: SurfaceLa
 export type SurfaceResult =
   | { ok: true; netCm2: number; whole: number; cut: number; cutTiles: number; fromOffcuts: number; revealTiles: number; layoutSum: number; layoutTotal: number;
       areaPcs: number; diffPcs: number; diffPct: number; buy: ReturnType<typeof buy>;
-      chem: ReturnType<typeof chem> | null; narrow: number; warnings: string[] }
+      chem: ReturnType<typeof chem> | null; narrow: number; warnings: Msg[] }
   | { ok: false; issues: Issue[] };
 export type Results = { walls: SurfaceResult; floor: SurfaceResult };
 
@@ -81,7 +82,7 @@ function surfaceResult(netCm2: number, layouts: SurfaceLayout[], reveal: number,
     ok: true, netCm2, whole, cut, cutTiles, fromOffcuts: cut - cutTiles, revealTiles: reveal, layoutSum, layoutTotal, areaPcs,
     diffPcs: layoutTotal - areaPcs, diffPct: areaPcs > 0 ? ((layoutTotal - areaPcs) / areaPcs) * 100 : 0,
     buy: buy(layoutTotal, t), chem: t.chem.on ? chem(netCm2, t) : null, narrow,
-    warnings: narrow > 0 ? [`Wąskie paski przy krawędzi (${narrow}). Spróbuj zmienić punkt startowy.`] : [],
+    warnings: narrow > 0 ? [{ key: "results.narrowStrips", params: { count: narrow } }] : [],
   };
 }
 

@@ -27,3 +27,6 @@ export interface Project { version: 1; currency: CurrencyCode; shape: Shape; def
   wallTiles: TileSettings; floorTiles: TileSettings; wallColor: string;
   layoutRules: LayoutRules; entryDoorId: string | null }
 export interface Segment { id: WallId; a: Pt; b: Pt; length: number; out: Pt }
+
+/** A message as data: a locale key plus interpolation params. The UI renders it with `t(key, params)`. */
+export type Msg = { key: string; params?: Record<string, string | number> };

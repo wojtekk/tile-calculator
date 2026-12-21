@@ -1,12 +1,13 @@
 import { m2 as fmtM2, plN } from "./format";
 import type { Results } from "./results";
-import type { Project, Surface } from "./types";
+import { uniqueMsgs } from "./msg";
+import type { Msg, Project, Surface } from "./types";
 
 export interface CostRow { label: "Płytki" | "Klej" | "Fuga"; qty: string; price: string; value: number | null }
 export interface CostSection {
   surface: Surface; title: "Ściany" | "Podłoga"; rows: CostRow[]; total: number;
   /** The surface could not be calculated (invalid data): no rows, `issues` says why. */
-  skipped: boolean; issues: string[];
+  skipped: boolean; issues: Msg[];
 }
 
 const pl = (v: number): string => String(v).replace(".", ",");
@@ -22,7 +23,7 @@ export function costTable(r: Results, p: Project): { sections: CostSection[]; to
     ["wall", "Ściany", r.walls, p.wallTiles], ["floor", "Podłoga", r.floor, p.floorTiles],
   ] as const) {
     if (!res.ok) {
-      sections.push({ surface, title, rows: [], total: 0, skipped: true, issues: [...new Set(res.issues.map(i => i.message))] });
+      sections.push({ surface, title, rows: [], total: 0, skipped: true, issues: uniqueMsgs(res.issues.map(i => i.msg)) });
       continue;
     }
     const { packs, m2 } = res.buy;

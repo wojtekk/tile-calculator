@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef } from "react";
+import { Trans } from "react-i18next";
 import * as THREE from "three";
 import type { Layout } from "../engine/results";
 import type { Project, WallId } from "../engine/types";
@@ -150,7 +151,7 @@ export const Scene3D = memo(function Scene3D({ project, layout, selected }: Prop
 
   return (
     <>
-      <div className="caption"><b>Widok 3D</b> · przeciągnij w poziomie, żeby obrócić · ściany z przodu widać jako kontury</div>
+      <div className="caption"><Trans i18nKey="viz.scene3dCaption" components={{ b: <b /> }} /></div>
       <div ref={host} className="scene3d" />
     </>
   );

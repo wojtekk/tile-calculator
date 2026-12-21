@@ -99,6 +99,25 @@ describe("HelpArticle", () => {
   });
 });
 
+describe("HelpArticle in English", () => {
+  it("shows the English heading and keeps <b> in the figure captions", async () => {
+    await act(async () => { await i18n.changeLanguage("en"); });
+    mount(<HelpArticle section="top" onClose={() => {}} />);
+    expect(document.querySelector("h2")!.textContent).toBe("How we count tiles");
+    const first = document.querySelector("figcaption")!;
+    expect(first.querySelector("b")!.textContent).toBe("By area.");
+    expect(first.textContent).not.toContain("<b>");
+  });
+
+  it("switches PL to EN while open", async () => {
+    mount(<HelpArticle section="top" onClose={() => {}} />);
+    expect(document.querySelector("h2")!.textContent).toBe("Jak liczymy płytki");
+    await act(async () => { await i18n.changeLanguage("en"); });
+    expect(document.querySelector("h2")!.textContent).toBe("How we count tiles");
+    expect(document.querySelector('[role="dialog"]')!.getAttribute("aria-label")).toBe("Help: tile layout and counting");
+  });
+});
+
 describe("HelpButton", () => {
   it("opens its section and prevents the default (so a surrounding <summary> does not toggle)", () => {
     const open = vi.fn();

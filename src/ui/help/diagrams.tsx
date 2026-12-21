@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 // Small schematic top-down drawings for the help article. Joints are drawn as lines, cut pieces are hatched.
 const FUGA = "#CDD2D1", INK = "#22272B", AKCENT = "#1E3A9E", TILE = "#FFFFFF";
@@ -36,72 +37,78 @@ const note = (x: number, y: number, t: string, anchor: "start" | "middle" | "end
 
 /** Method "z powierzchni": area divided by tile size, no pieces drawn. */
 export function AreaDiagram() {
+  const { t } = useTranslation();
   return (
-    <Svg label="Pole podzielone na równe płytki: liczymy, ile płytek mieści się w powierzchni">
+    <Svg label={t("diagram.areaLabel")}>
       {room(30, 10, 160, 80)}
       {vLines(30, 190, 10, 80, 20, 50)}{hLines(30, 160, 10, 90, 20).slice(1)}
-      {note(110, 108, "powierzchnia ÷ płytka + zapas")}
+      {note(110, 108, t("diagram.areaNote"))}
     </Svg>
   );
 }
 
 /** Method "z ułożenia": real layout, the last column is cut. */
 export function LayoutDiagram() {
+  const { t } = useTranslation();
   return (
-    <Svg label="Płytki rozłożone na podłodze; przy brzegu płytki są docięte">
+    <Svg label={t("diagram.layoutLabel")}>
       {room(30, 10, 160, 80)}
       <rect x="180" y="10" width="10" height="80" style={{ fill: "var(--hatch)" }} opacity=".55" />
       {vLines(30, 190, 10, 80, 30, 60)}{hLines(30, 160, 10, 90, 20).slice(1)}
-      {note(110, 108, "liczymy płytki, które naprawdę leżą")}
+      {note(110, 108, t("diagram.layoutNote"))}
     </Svg>
   );
 }
 
 /** Offcuts: one tile gives a strip for the left wall and, after the kerf, a strip for the right wall. */
 export function OffcutDiagram() {
+  const { t } = useTranslation();
   return (
-    <Svg label="Jedna płytka daje dwa docinki: pasek przy lewej i przy prawej ścianie">
+    <Svg label={t("diagram.offcutLabel")}>
       <rect x="70" y="10" width="80" height="80" fill={TILE} stroke={INK} strokeWidth="2" />
       <rect x="70" y="10" width="30" height="80" style={{ fill: "var(--hatch)" }} opacity=".55" />
       <rect x="106" y="10" width="44" height="80" style={{ fill: "var(--hatch)" }} opacity=".3" />
       <line x1="103" x2="103" y1="6" y2="94" stroke={AKCENT} strokeWidth="2" strokeDasharray="4 3" />
-      <text x="64" y="54" fontSize="10" fill={INK} textAnchor="end">lewa ściana</text>
-      {note(155, 54, "prawa ściana", "start")}
-      {note(110, 110, "rzaz = zapas na cięcie")}
+      <text x="64" y="54" fontSize="10" fill={INK} textAnchor="end">{t("diagram.leftWall")}</text>
+      {note(155, 54, t("diagram.rightWall"), "start")}
+      {note(110, 110, t("diagram.kerfNote"))}
     </Svg>
   );
 }
 
 /** doorWall: whole tiles start at the door wall, cuts end up on the far wall. */
 export function DoorWallDiagram() {
+  const { t } = useTranslation();
   return (
-    <Svg label="Układanie zaczyna się od ściany z drzwiami: przy drzwiach płytki całe, docinki na przeciwległej ścianie">
+    <Svg label={t("diagram.doorWallLabel")}>
       {room(50, 10, 120, 80)}
       <rect x="50" y="10" width="120" height="14" style={{ fill: "var(--hatch)" }} opacity=".55" />
       {[68, 46].map(y => <line key={y} x1="50" x2="170" y1={y} y2={y} stroke={FUGA} strokeWidth="1.5" />)}<line x1="50" x2="170" y1="24" y2="24" stroke={FUGA} strokeWidth="1.5" />{vLines(50, 170, 24, 66, 30, 80)}
       {door(100, 90)}
-      {note(110, 108, "drzwi: tu zaczynamy")}
+      {note(110, 108, t("diagram.doorWallNote"))}
     </Svg>
   );
 }
 
 /** viewAxis: a tile (not a joint) is centred on the line of sight from the door. */
 export function ViewAxisDiagram() {
+  const { t } = useTranslation();
   return (
-    <Svg label="Środek płytki leży na osi widoku od drzwi, więc wzór jest symetryczny dla patrzącego od wejścia">
+    <Svg label={t("diagram.viewAxisLabel")}>
       {room(50, 10, 120, 80)}
       {[65, 95, 125, 155].map(x => <line key={x} x1={x} x2={x} y1="10" y2="90" stroke={FUGA} strokeWidth="1.5" />)}
       <line x1="110" x2="110" y1="10" y2="90" stroke={AKCENT} strokeWidth="2" strokeDasharray="5 4" />
       {door(98, 90)}
-      {note(110, 108, "oś widoku od drzwi")}
+      {note(110, 108, t("diagram.viewAxisNote"))}
     </Svg>
   );
 }
 
 /** noNarrow: shifting the start so that no edge strip is thinner than a third of a tile. */
 export function NoNarrowDiagram() {
+  const { t } = useTranslation();
   return (
-    <Svg label="Przed: przy ścianie wąski pasek płytki. Po: start przesunięty, paski po obu stronach szersze niż ⅓ płytki" h={130}>
+    <Svg label={t("diagram.noNarrowLabel")} h={130}>
       {room(10, 10, 90, 60)}
       <rect x="90" y="10" width="10" height="60" style={{ fill: "var(--hatch)" }} opacity=".7" />
       {[50, 90].map(x => <line key={x} x1={x} x2={x} y1="10" y2="70" stroke={FUGA} strokeWidth="1.5" />)}
@@ -109,23 +116,24 @@ export function NoNarrowDiagram() {
       <rect x="120" y="10" width="20" height="60" style={{ fill: "var(--hatch)" }} opacity=".55" />
       <rect x="180" y="10" width="30" height="60" style={{ fill: "var(--hatch)" }} opacity=".55" />
       {[140, 180].map(x => <line key={x} x1={x} x2={x} y1="10" y2="70" stroke={FUGA} strokeWidth="1.5" />)}
-      {note(55, 90, "przed: wąski pasek")}{note(165, 90, "po: szersze paski")}
+      {note(55, 90, t("diagram.noNarrowBefore"))}{note(165, 90, t("diagram.noNarrowAfter"))}
     </Svg>
   );
 }
 
 /** wallsMatchFloor: isometric room corner; one wall joint runs on as a floor joint (highlighted). */
 export function WallsMatchFloorDiagram() {
+  const { t } = useTranslation();
   const joint = (x1: number, y1: number, x2: number, y2: number) =>
     <line key={`${x1},${y1}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={FUGA} strokeWidth="1.5" />;
   return (
-    <Svg label="Narożnik pokoju: pionowe fugi na ścianie są przedłużeniem fug podłogi">
+    <Svg label={t("diagram.wallsMatchLabel")}>
       <polygon points="80,50 149.3,90 114.6,110 45.4,70" fill={TILE} stroke={INK} strokeWidth="2" />
       {joint(62.7, 60, 132, 100)}{joint(97.3, 60, 62.7, 80)}{joint(132, 80, 97.3, 100)}
       <polygon points="80,10 149.3,50 149.3,90 80,50" fill="#F3F4F4" stroke={INK} strokeWidth="2" />
       {joint(80, 30, 149.3, 70)}{joint(97.3, 20, 97.3, 60)}{joint(132, 40, 132, 80)}
       <polyline points="114.6,31 114.6,70 81,89.5" fill="none" stroke={AKCENT} strokeWidth="2.5" />
-      {note(155, 64, "ściana", "start")}{note(62, 108, "podłoga", "end")}
+      {note(155, 64, t("diagram.wall"), "start")}{note(62, 108, t("diagram.floor"), "end")}
     </Svg>
   );
 }

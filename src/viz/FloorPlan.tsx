@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { bboxOf, outline, wallSegments } from "../engine/shape";
 import type { SurfaceLayout } from "../engine/results";
 import type { Shape, TileSettings } from "../engine/types";
@@ -11,6 +12,7 @@ const FONT = "Archivo, sans-serif";
 
 /** Floor from above (x right, y down for the outline; layout polygons are y up and are flipped by the frame). */
 export const FloorPlan = memo(function FloorPlan({ shape, layout, tiles }: Props) {
+  const { t } = useTranslation();
   const ring = outline(shape);
   const box = bboxOf(ring);
   const f = fitFrame(box.w, box.h, { l: 70, r: 70, t: 40, b: 70 });
@@ -18,8 +20,8 @@ export const FloorPlan = memo(function FloorPlan({ shape, layout, tiles }: Props
   const pts = ring.map(q => P(q).join(",")).join(" ");
   return (
     <>
-      <div className="caption"><b>Podłoga</b> · rzut z góry</div>
-      <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} role="img" aria-label="Podłoga">
+      <div className="caption"><Trans i18nKey="viz.floorCaption" components={{ b: <b /> }} /></div>
+      <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} role="img" aria-label={t("viz.floor")}>
         {layout ? (
           <>
             <polygon points={pts} fill={tiles.look.groutColor} />
@@ -29,7 +31,7 @@ export const FloorPlan = memo(function FloorPlan({ shape, layout, tiles }: Props
           <>
             <polygon points={pts} fill="#F4F6F6" />
             <text x={VIEW_W / 2} y={VIEW_H - 24} textAnchor="middle" fontSize={15} fill={PENCIL} fontFamily={FONT}>
-              Nie da się ułożyć płytek. Popraw dane oznaczone w formularzu.
+              {t("viz.cannotLay")}
             </text>
           </>
         )}

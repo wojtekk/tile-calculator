@@ -14,7 +14,7 @@ export function fileProtocol(): Plugin {
         // locale scripts so window.PLANNER_LOCALES is filled before it runs.
         const app = /\s*<script\b[^>]*\bsrc="[^"]*assets\/[^"]+\.js"[^>]*><\/script>/;
         const tag = clean.match(app)?.[0].trim();
-        if (!tag) return clean;
+        if (!tag) throw new Error("fileProtocol: app script tag not found in index.html");
         return clean.replace(app, "").replace("</body>", `  ${tag.replace("<script ", "<script defer ")}\n  </body>`);
       },
     },

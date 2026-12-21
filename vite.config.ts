@@ -6,6 +6,7 @@ export default defineConfig({
   base: "./",
   plugins: [react(), fileProtocol()],
   build: {
+    cssCodeSplit: false,
     rolldownOptions: {
       output: {
         format: "iife",

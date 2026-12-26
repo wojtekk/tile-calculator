@@ -1,37 +1,37 @@
-# Planner płytek
+# Tile Planner
 
-Lokalna aplikacja w przeglądarce do liczenia płytek. Dla pomieszczenia w kształcie prostokąta, litery L albo litery T liczy osobno ściany i podłogę: powierzchnię w m², liczbę sztuk i paczek, klej, fugę oraz koszt. Pokazuje rzuty ścian i podłogi oraz widok 3D.
+A local browser app for calculating tiles. For a rectangular, L-shaped or T-shaped room it calculates the walls and the floor separately: area in m², number of tiles and boxes, adhesive, grout and cost. It shows wall and floor plans and a 3D view.
 
-## Wymagania
+## Requirements
 
-- Node.js i npm (tylko do uruchomienia deweloperskiego, testów i budowania). Plik `package.json` nie określa wersji Node (brak pola `engines`).
-- Przeglądarka z obsługą WebGL (widok 3D).
+- Node.js and npm (only for development, tests and building). `package.json` does not pin a Node version (no `engines` field).
+- A browser with WebGL support (3D view).
 
-## Polecenia
+## Commands
 
 ```
-npm install     # instalacja zależności
-npm run dev     # serwer deweloperski (Vite)
-npm test        # testy (Vitest)
-npm run build   # dist/: index.html, skrypt, style i locales/
+npm install     # install dependencies
+npm run dev     # development server (Vite)
+npm test        # tests (Vitest)
+npm run build   # dist/: index.html, script, styles and locales/
 ```
 
-## Uruchomienie bez serwera
+## Running without a server
 
-Po `npm run build` w katalogu `dist/` powstaje kilka statycznych plików: `index.html`, skrypt i arkusz stylów w `assets/` oraz pliki językowe w `locales/`. Otwórz `index.html` dwuklikiem, serwer nie jest potrzebny. Cały katalog `dist/` trzeba trzymać razem (przenoś go albo wysyłaj w całości, nie sam `index.html`), bo strona wczytuje pozostałe pliki z sąsiednich ścieżek.
+`npm run build` writes a few static files to `dist/`: `index.html`, the script and stylesheet in `assets/`, and the language files in `locales/`. Open `index.html` with a double click; no server is needed. Keep the whole `dist/` folder together (move or send it as a whole, not just `index.html`), because the page loads the other files from neighbouring paths.
 
-## Język i waluta
+## Language and currency
 
-Ikona koła zębatego w nagłówku otwiera ustawienia: **język** (polski, English) i **walutę** (PLN, EUR, USD, GBP, SEK, NOK, DKK, CHF, CZK). Język jest wykrywany z przeglądarki, a ręczny wybór zapamiętuje się w `localStorage` pod kluczem `planner-plytek/lang`. Nie trafia do projektu ani do eksportu. Waluta jest zapisana w projekcie. Zmiana waluty nie przelicza cen, zmienia tylko ich oznaczenie. **Nowy projekt** zachowuje bieżącą walutę i bierze jej domyślne ceny.
+The cogwheel icon in the header opens the settings: **language** (Polski, English) and **currency** (PLN, EUR, USD, GBP, SEK, NOK, DKK, CHF, CZK). The app starts in English. A language picked by hand is remembered in `localStorage` under the key `planner-plytek/lang`. It is not saved in the project or in the export. The currency is saved in the project; a new project picks it from the browser's language. Changing the currency does not convert prices, it only changes their label. **New project** keeps the current currency and takes its default prices.
 
-## Tłumaczenia
+## Translations
 
-Teksty interfejsu są w plikach `public/locales/<kod>.js` (`pl.js`, `en.js`). Po budowaniu trafiają do `dist/locales/` pod tymi samymi nazwami, bez hasha. Każdy plik to zwykły skrypt, który wpisuje się do `window.PLANNER_LOCALES`.
+The interface texts are in `public/locales/<code>.js` (`pl.js`, `en.js`). After a build they are copied to `dist/locales/` under the same names, without a hash. Each file is a plain script that registers itself in `window.PLANNER_LOCALES`.
 
-- **Poprawienie tekstu w gotowym `dist/`:** otwórz `dist/locales/pl.js` lub `en.js` w edytorze, zmień tekst po prawej stronie klucza i odśwież stronę. Przebudowa nie jest potrzebna. Nie zmieniaj kluczy, zmiennych `{{...}}` ani znaczników `<b>...</b>`.
-- **Dodanie języka:** skopiuj `en.js` do `<kod>.js` (np. `de.js`), zmień kod w ostatniej linii nagłówka (`window.PLANNER_LOCALES.<kod>`), pole `name` i teksty, a potem dodaj `<script src="./locales/<kod>.js"></script>` obok pozostałych skryptów językowych: pracując w zbudowanym `dist/`, w `dist/index.html`; w projekcie źródłowym w `index.html` (i zbuduj ponownie). Liczbę mnogą zapisuje się końcówkami `_one`, `_few`, `_many`, `_other` (angielski potrzebuje `_one` i `_other`, polski `_one`, `_few`, `_many`). Brakujący klucz pokazuje się po angielsku.
-- **Testy:** `npm test` sprawdza, czy każdy język ma te same klucze, zmienne i znaczniki co polski, oraz że w angielskim interfejsie nie ma polskich tekstów.
+- **Fixing a text in a built `dist/`:** open `dist/locales/pl.js` or `en.js` in an editor, change the text on the right-hand side of the key and reload the page. No rebuild is needed. Do not change the keys, the `{{...}}` variables or the `<b>...</b>` tags.
+- **Adding a language:** copy `en.js` to `<code>.js` (e.g. `de.js`), change the code in the last header line (`window.PLANNER_LOCALES.<code>`), the `name` field and the texts, then add `<script src="./locales/<code>.js"></script>` next to the other language scripts: in `dist/index.html` when working in a built `dist/`; in `index.html` in the source project (and rebuild). Plurals use the suffixes `_one`, `_few`, `_many`, `_other` (English needs `_one` and `_other`, Polish `_one`, `_few`, `_many`). A missing key is shown in English.
+- **Tests:** `npm test` checks that every language has the same keys, variables and tags as Polish, and that the English interface contains no Polish text.
 
-## Gdzie zapisują się dane
+## Where data is stored
 
-Projekt zapisuje się automatycznie w `localStorage` przeglądarki pod kluczem `planner-plytek/project`. Przyciski **Eksportuj** i **Importuj** zapisują projekt do pliku JSON i wczytują go z powrotem. **Nowy projekt** przywraca ustawienia domyślne.
+The project is saved automatically in the browser's `localStorage` under the key `planner-plytek/project`. The **Export** and **Import** buttons save the project to a JSON file and load it back. **New project** restores the defaults.

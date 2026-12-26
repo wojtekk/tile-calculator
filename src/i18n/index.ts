@@ -44,8 +44,9 @@ export function initI18n(opts: { lng?: string } = {}): I18n {
       missingKeyHandler: (lngs: readonly string[], _ns: string, key: string) =>
         console.warn(`[i18n] missing key "${key}" (${lngs.join(", ")})`),
     } : {}),
+    // Only a language picked in Settings is used; without one the app starts in English (fallbackLng), whatever the browser prefers.
     detection: {
-      order: ["localStorage", "navigator"],
+      order: ["localStorage"],
       lookupLocalStorage: LANG_KEY,
       caches: [],
     },

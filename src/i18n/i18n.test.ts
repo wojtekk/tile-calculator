@@ -14,30 +14,25 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe("language detection", () => {
-  it("detects first supported browser language", () => {
-    browserLanguages(["de-DE", "pl"]);
-    initI18n();
-    expect(i18n.language).toBe("pl");
-  });
-  it("falls back to English", () => {
-    browserLanguages(["fr"]);
+describe("default language", () => {
+  it("starts in English even when the browser prefers Polish", () => {
+    browserLanguages(["pl-PL", "pl"]);
     initI18n();
     expect(i18n.language).toBe("en");
   });
   it("stored choice wins", () => {
-    localStorage.setItem(LANG_KEY, "en");
+    localStorage.setItem(LANG_KEY, "pl");
+    browserLanguages(["fr"]);
+    initI18n();
+    expect(i18n.language).toBe("pl");
+  });
+  it("stale stored language falls back to English", () => {
+    localStorage.setItem(LANG_KEY, "de");
     browserLanguages(["pl"]);
     initI18n();
     expect(i18n.language).toBe("en");
   });
-  it("stale stored language is ignored", () => {
-    localStorage.setItem(LANG_KEY, "de");
-    browserLanguages(["pl"]);
-    initI18n();
-    expect(i18n.language).toBe("pl");
-  });
-  it("detected language is not stored", () => {
+  it("default language is not stored", () => {
     browserLanguages(["pl"]);
     initI18n();
     expect(localStorage.getItem(LANG_KEY)).toBeNull();

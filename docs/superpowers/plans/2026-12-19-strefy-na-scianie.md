@@ -1,86 +1,86 @@
-# Strefy na ścianie Implementation Plan
+# Zones on a wall Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Dodać trzeci typ otworu, „strefę” (prostokąt na ścianie z płytkami albo bez, z opcjonalną głębokością = wnęka), liczoną w silniku i rysowaną w rzucie ściany i w 3D.
+**Goal:** Add a third opening type, a "zone" (a rectangle on a wall with or without tiles, with an optional depth = a recess), counted in the engine and drawn in the wall elevation and in 3D.
 
-**Architecture:** `Opening.type` dostaje wartość `"zone"` i pole `tiled`. Region płytek ściany powstaje w jednym miejscu (`wallRegion`) jako `(prostokąt do tileHeight, jeśli ściana ma płytki) ∪ (strefy z płytkami) − (drzwi, okna, strefy bez płytek)`; liczenie, SVG i 3D biorą ten sam region. Głębokość strefy używa istniejącego mechanizmu pasów ościeża (`revealTiles`).
+**Architecture:** `Opening.type` gets the value `"zone"` and a `tiled` field. The wall's tile region is built in one place (`wallRegion`) as `(rectangle up to tileHeight, if the wall has tiles) ∪ (zones with tiles) − (doors, windows, zones without tiles)`; the counting, the SVG and 3D take the same region. A zone's depth uses the existing reveal-strip mechanism (`revealTiles`).
 
 **Tech Stack:** TypeScript 7 (strict), React 19, Three.js, polygon-clipping, Vitest 5, Vite 8.
 
-**Spec:** `docs/superpowers/specs/2026-12-19-strefy-na-scianie-design.md` (zatwierdzona). Wcześniejszy projekt: `docs/superpowers/specs/2026-12-19-kalkulator-plytek-design.md`.
+**Spec:** `docs/superpowers/specs/2026-12-19-strefy-na-scianie-design.md` (approved). Earlier design: `docs/superpowers/specs/2026-12-19-kalkulator-plytek-design.md`.
 
 ## Global Constraints
 
-- Anty-cel: projekt bez stref liczy się **dokładnie** jak dziś. Istniejące testy (m.in. `surfaceReport` dla `defaultProject()`: `wallsNet` 198929, `floor` 46564) muszą przechodzić bez zmiany oczekiwanych wartości.
-- `Opening.type` = `"door" | "window" | "zone"`; nowe pole `tiled: boolean` tylko dla `zone`.
+- Anti-goal: a project without zones is counted **exactly** as today. Existing tests (among others `surfaceReport` for `defaultProject()`: `wallsNet` 198929, `floor` 46564) must pass with no change of the expected values.
+- `Opening.type` = `"door" | "window" | "zone"`; a new field `tiled: boolean` only for `zone`.
 - `newOpening("zone", left)`: 90 × 200, `sill` 0, `tiled` true, `revealDepth` 0.
-- Ściana z wyłączonym „Kładziemy płytki”, ale ze strefą z płytkami, liczy się tylko ze stref; bez takich stref nadal 0 m².
-- Nakładanie jest błędem tylko między elementami, które wycinają (drzwi, okna, strefy bez płytek). Strefa z płytkami może nachodzić na wszystko.
-- Teksty interfejsu po polsku, zdania z wielkiej litery: „+ Strefa”, „Płytki w strefie”, „Górna krawędź: X cm”, etykieta w rzucie „strefa”.
-- Stary zapis (bez stref) musi się nadal wczytywać bez migracji.
-- Commit po każdym zadaniu, ścieżkami (`git add -- <pliki>`), stopka `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. Testy: `npx vitest run`, typy: `npx tsc --noEmit`.
+- A wall with "Tile this wall" switched off, but with a zone with tiles, is counted only from the zones; without such zones it is still 0 m².
+- Overlap is an error only between elements that cut (doors, windows, zones without tiles). A zone with tiles may overlap anything.
+- Interface texts in English, sentences starting with a capital: "+ Zone", "Tiles in the zone", "Top edge: X cm", the label in the elevation "zone".
+- An old save (without zones) must still load without migration.
+- A commit after each task, by path (`git add -- <files>`), footer `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. Tests: `npx vitest run`, types: `npx tsc --noEmit`.
 
 ## Review Focus
 
-- Strefa z płytkami nachodząca na drzwi lub okno: drzwi wycinają strefę, brak błędu walidacji i brak podwójnego liczenia m².
-- Dwie strefy z płytkami nachodzące na siebie: region to suma, m² liczone raz.
-- Strefa z płytkami wystająca poza ścianę lub ponad wysokość pomieszczenia: komunikat walidacji, bez wyjątku w silniku i w 3D.
-- Ściana bez płytek ze strefą z płytkami: m² tylko ze strefy, rzut ściany nie pokazuje komunikatu „Na tej ścianie nie kładziesz płytek”, w 3D tło ściany pozostaje malowane.
-- Strefa z płytkami i głębokością 0 oraz strefa o głębokości > 0 przy `sill` 0 (dół na podłodze): brak pasa „dół”, brak zdegenerowanej geometrii w 3D.
+- A zone with tiles overlapping a door or window: the door cuts the zone out, no validation error and no double counting of m².
+- Two zones with tiles overlapping each other: the region is the union, m² counted once.
+- A zone with tiles extending beyond the wall or above the room height: a validation message, no exception in the engine and in 3D.
+- A wall without tiles with a zone with tiles: m² only from the zone, the wall elevation does not show the message "You are not tiling this wall", in 3D the wall background stays painted.
+- A zone with tiles and depth 0, and a zone with depth > 0 at `sill` 0 (bottom on the floor): no "bottom" strip, no degenerate geometry in 3D.
 
 ---
 
-### Task 1: Model, fabryka, schemat, reducer
+### Task 1: Model, factory, schema, reducer
 
 **Files:**
 - Modify: `src/engine/types.ts`, `src/engine/openings.ts`, `src/state/schema.ts`
-- Test: `src/engine/validate.test.ts` (sekcja `newOpening`), `src/state/state.test.ts`
+- Test: `src/engine/validate.test.ts` (the `newOpening` section), `src/state/state.test.ts`
 
 **Interfaces:**
-- Produces: `Opening.type: "door" | "window" | "zone"`; `Opening.tiled?: boolean` (obecne i `true`/`false` dla `zone`, nieobecne dla drzwi i okien); `newOpening("zone", left)`.
-- Produces: pomocnik `isCutting(o: Opening): boolean` w `openings.ts`: `true` dla drzwi, okna i strefy z `tiled === false`; `false` dla strefy z płytkami.
+- Produces: `Opening.type: "door" | "window" | "zone"`; `Opening.tiled?: boolean` (present and `true`/`false` for `zone`, absent for doors and windows); `newOpening("zone", left)`.
+- Produces: a helper `isCutting(o: Opening): boolean` in `openings.ts`: `true` for doors, windows and a zone with `tiled === false`; `false` for a zone with tiles.
 
-- [ ] **Step 1: Testy.** W `validate.test.ts` (`describe("newOpening")`): `newOpening("zone","B")` ma `toMatchObject({ type: "zone", width: 90, height: 200, sill: 0, tiled: true, revealDepth: 0, tiledReveal: true, offset: 0, fromWall: "B" })`. `isCutting` zwraca kolejno `true`, `true`, `false` (strefa z płytkami), `true` (strefa `tiled:false`). W `state.test.ts`: akcja `addOpening` z `openingType: "zone"` dodaje strefę z `tiled: true`; `updateOpening` pozwala zmienić `sill` strefy (dla drzwi nadal wymusza 0); `parseProject` przyjmuje projekt ze strefą, odrzuca strefę bez pola `tiled` (boolean) i wciąż przyjmuje stary zapis bez stref.
-- [ ] **Step 2: Uruchom** `npx vitest run src/engine/validate.test.ts src/state/state.test.ts` — oczekiwane FAIL (brak typu `zone`).
-- [ ] **Step 3: Implementacja.** `types.ts`: rozszerz `type` i dodaj `tiled?: boolean`. `openings.ts`: gałąź `zone` w `newOpening` i `export function isCutting(o: Opening): boolean`. `schema.ts` (`validOpening`): akceptuj `"zone"`; dla `zone` wymagaj `typeof tiled === "boolean"`, dla pozostałych ignoruj. Reducer nie wymaga zmian poza testem (typ akcji `openingType` bierze `Opening["type"]`; jeśli ma własny typ, rozszerz go).
-- [ ] **Step 4: Uruchom** `npx vitest run && npx tsc --noEmit` — oczekiwane PASS, 0 błędów typów (kompilator wskaże miejsca z `type === "door" ? … : …`, napraw je tak, by `zone` zachowywał się jak okno, dopóki późniejsze zadania nie nadadzą mu własnej logiki).
-- [ ] **Step 5: Commit** `feat: typ otworu "zone" w modelu i schemacie`.
+- [ ] **Step 1: Tests.** In `validate.test.ts` (`describe("newOpening")`): `newOpening("zone","B")` has `toMatchObject({ type: "zone", width: 90, height: 200, sill: 0, tiled: true, revealDepth: 0, tiledReveal: true, offset: 0, fromWall: "B" })`. `isCutting` returns in turn `true`, `true`, `false` (a zone with tiles), `true` (a zone with `tiled:false`). In `state.test.ts`: the `addOpening` action with `openingType: "zone"` adds a zone with `tiled: true`; `updateOpening` allows changing the zone's `sill` (for a door it still forces 0); `parseProject` accepts a project with a zone, rejects a zone without the `tiled` field (boolean) and still accepts an old save without zones.
+- [ ] **Step 2: Run** `npx vitest run src/engine/validate.test.ts src/state/state.test.ts` — expected FAIL (no `zone` type).
+- [ ] **Step 3: Implementation.** `types.ts`: extend `type` and add `tiled?: boolean`. `openings.ts`: a `zone` branch in `newOpening` and `export function isCutting(o: Opening): boolean`. `schema.ts` (`validOpening`): accept `"zone"`; for `zone` require `typeof tiled === "boolean"`, for the others ignore it. The reducer needs no changes beyond the test (the `openingType` action type takes `Opening["type"]`; if it has its own type, extend it).
+- [ ] **Step 4: Run** `npx vitest run && npx tsc --noEmit` — expected PASS, 0 type errors (the compiler will point out the places with `type === "door" ? … : …`; fix them so that `zone` behaves like a window until later tasks give it its own logic).
+- [ ] **Step 5: Commit** `feat: opening type "zone" in the model and schema`.
 
-### Task 2: Silnik — region, raport powierzchni, wyniki
+### Task 2: Engine — region, surface report, results
 
 **Files:**
 - Modify: `src/engine/geom.ts`, `src/engine/areas.ts`, `src/engine/regions.ts`, `src/engine/results.ts`
-- Test: `src/engine/geom.test.ts` (lub istniejący plik testów geom), `src/engine/areas.test.ts`, `src/engine/results.test.ts` (utwórz, jeśli brak)
+- Test: `src/engine/geom.test.ts` (or the existing geom test file), `src/engine/areas.test.ts`, `src/engine/results.test.ts` (create if missing)
 
 **Interfaces:**
-- Consumes: `isCutting` z Task 1.
-- Produces: `union(a: MultiPoly, b: MultiPoly): MultiPoly` w `geom.ts` (przez `polygonClipping.union`).
+- Consumes: `isCutting` from Task 1.
+- Produces: `union(a: MultiPoly, b: MultiPoly): MultiPoly` in `geom.ts` (through `polygonClipping.union`).
 - Produces: `OpeningCut.type: "door" | "window" | "zone"`.
-- Produces: `WallSurface.zones: OpeningCut[]` (strefy z płytkami, przycięte do ściany i wysokości pomieszczenia; `cuts` zawiera tylko elementy wycinające) oraz `WallSurface.hasTiles: boolean` = `tiled || zones.length > 0`. `WallSurface.tiled` nadal oznacza przełącznik ściany.
-- Produces: `wallRegion(w: WallSurface): MultiPoly` — jedyne źródło regionu płytek dla liczenia, SVG i 3D.
+- Produces: `WallSurface.zones: OpeningCut[]` (zones with tiles, clipped to the wall and the room height; `cuts` contains only cutting elements) and `WallSurface.hasTiles: boolean` = `tiled || zones.length > 0`. `WallSurface.tiled` still means the wall's switch.
+- Produces: `wallRegion(w: WallSurface): MultiPoly` — the only source of the tile region for counting, SVG and 3D.
 
-- [ ] **Step 1: Testy `union`.** Dwa nachodzące prostokąty dają jeden wielobok o polu równym sumie minus część wspólną; pusta lista daje pusty wynik.
-- [ ] **Step 2: Testy `surfaceReport`** (pomocnik `rectWith` z `areas.test.ts`, ściana A = 300 cm, `roomHeight` 260):
-  - Strefa z płytkami 100 × 200 przy `tileHeight` 120 na ścianie z płytkami: `net` = `300·120 + 100·(200−120)` (obszar nad `tileHeight` dochodzi), bez pasów przy `revealDepth` 0.
-  - To samo na ścianie z `tiled:false`: `net` = `100·200`, `hasTiles` true, `tiled` false.
-  - Ściana `tiled:false` bez stref: `net` 0, `hasTiles` false (jak dziś).
-  - Strefa bez płytek 100 × 200 na ścianie z płytkami do 232: `cuts` ma ją z `type:"zone"`, `net` zmniejsza się o `100·200`.
-  - Strefa z płytkami `revealDepth` 10, `sill` 50, `height` 100, górna krawędź < `roomHeight`: pasy `side`×2 (długość 100), `top` (szerokość), `sill` (szerokość, „dół”); `revealArea` = suma pól. Przy `sill` 0 brak pasa „dół”. Przy górnej krawędzi równej `roomHeight` brak pasa „góra”.
-  - Drzwi nachodzące na strefę z płytkami: `net` strefy pomniejszone o część wspólną.
-  - Dwie nachodzące strefy z płytkami: `net` = pole sumy.
-  - Regresja: `surfaceReport(defaultProject())` nadal `wallsNet` 198929 (istniejący test).
-- [ ] **Step 3: Testy `computeResults`/`computeLayout`:** ściana `tiled:false` ze strefą z płytkami ma `layout.walls[id]` i wchodzi do liczby płytek i kosztu; strefa z płytkami `revealDepth` > 0 dodaje płytki ościeża do sumy.
-- [ ] **Step 4: Uruchom** testy — FAIL.
-- [ ] **Step 5: Implementacja.**
-  - `areas.ts`, `surfaceReport`: usuń wczesne wyjście dla `!ws.tiled`; zamiast tego `hasTiles`, a kształt raportu dla ściany bez płytek i bez stref pozostaje jak dziś (`net` 0, puste tablice). Dla strefy z płytkami: górna granica = `roomHeight` (nie `tileHeight`), wpis w `zones`. Dla pozostałych elementów logika `hIn` względem `tileHeight` bez zmian. Pasy dla strefy: boki zawsze, góra gdy górna krawędź < `roomHeight`, „dół” (`kind:"sill"`) gdy `sill` > 0; strefa z płytkami używa pasów zawsze (ignoruje `tiledReveal`), strefa bez płytek i okno jak dziś. `net` = pole `wallRegion` + `revealArea`; dla projektów bez stref wynik ma być liczbowo identyczny z dzisiejszym `gross − cuts + revealArea` (test regresji pilnuje zaokrągleń; jeśli różnią się o zaokrąglenie, zostaw starą formułę, gdy `zones` jest puste).
-  - `regions.ts`: `wallRegion(w)` = `subtract(union(baza, ...strefy), cuts)`, gdzie baza to `rect(0,0,length,tileHeight)` tylko gdy `w.tiled`.
-  - `results.ts`: warunek tworzenia `layout.walls[id]` i filtry `computeResults` zamień z `w.tiled` na `w.hasTiles` (zachowując `tileHeight`/`length` > 0 dla bazy; ściana z samymi strefami nie wymaga `tileHeight` > 0).
-  - `listRows`: etykiety „drzwi”/„okno”/„strefa” oraz wiersze „+ strefa”, „− strefa”, „+ ościeże (strefa)” zgodnie z regułą 6 specyfikacji.
-- [ ] **Step 6: Uruchom** `npx vitest run && npx tsc --noEmit` — PASS.
-- [ ] **Step 7: Commit** `feat: silnik liczy strefy na ścianie`.
+- [ ] **Step 1: `union` tests.** Two overlapping rectangles give one polygon with an area equal to the sum minus the common part; an empty list gives an empty result.
+- [ ] **Step 2: `surfaceReport` tests** (the `rectWith` helper from `areas.test.ts`, wall A = 300 cm, `roomHeight` 260):
+  - A zone with tiles 100 × 200 at `tileHeight` 120 on a wall with tiles: `net` = `300·120 + 100·(200−120)` (the area above `tileHeight` is added), no strips at `revealDepth` 0.
+  - The same on a wall with `tiled:false`: `net` = `100·200`, `hasTiles` true, `tiled` false.
+  - A wall `tiled:false` without zones: `net` 0, `hasTiles` false (as today).
+  - A zone without tiles 100 × 200 on a wall with tiles up to 232: `cuts` has it with `type:"zone"`, `net` decreases by `100·200`.
+  - A zone with tiles `revealDepth` 10, `sill` 50, `height` 100, top edge < `roomHeight`: strips `side`×2 (length 100), `top` (width), `sill` (width, "bottom"); `revealArea` = the sum of the areas. At `sill` 0 no "bottom" strip. With the top edge equal to `roomHeight` no "top" strip.
+  - A door overlapping a zone with tiles: the zone's `net` reduced by the common part.
+  - Two overlapping zones with tiles: `net` = the area of the union.
+  - Regression: `surfaceReport(defaultProject())` still `wallsNet` 198929 (existing test).
+- [ ] **Step 3: `computeResults`/`computeLayout` tests:** a wall `tiled:false` with a zone with tiles has `layout.walls[id]` and enters the tile count and cost; a zone with tiles `revealDepth` > 0 adds reveal tiles to the sum.
+- [ ] **Step 4: Run** the tests — FAIL.
+- [ ] **Step 5: Implementation.**
+  - `areas.ts`, `surfaceReport`: remove the early exit for `!ws.tiled`; instead `hasTiles`, and the shape of the report for a wall without tiles and without zones stays as today (`net` 0, empty arrays). For a zone with tiles: the upper limit = `roomHeight` (not `tileHeight`), an entry in `zones`. For the other elements the `hIn` logic relative to `tileHeight` unchanged. Strips for a zone: sides always, top when the top edge < `roomHeight`, "bottom" (`kind:"sill"`) when `sill` > 0; a zone with tiles always uses strips (ignores `tiledReveal`), a zone without tiles and a window as today. `net` = the area of `wallRegion` + `revealArea`; for projects without zones the result must be numerically identical to today's `gross − cuts + revealArea` (the regression test guards the rounding; if they differ by rounding, keep the old formula when `zones` is empty).
+  - `regions.ts`: `wallRegion(w)` = `subtract(union(base, ...zones), cuts)`, where the base is `rect(0,0,length,tileHeight)` only when `w.tiled`.
+  - `results.ts`: replace the condition for creating `layout.walls[id]` and the `computeResults` filters from `w.tiled` to `w.hasTiles` (keeping `tileHeight`/`length` > 0 for the base; a wall with zones only does not require `tileHeight` > 0).
+  - `listRows`: the labels "door"/"window"/"zone" and the rows "+ zone", "− zone", "+ reveals (zone)" according to rule 6 of the spec.
+- [ ] **Step 6: Run** `npx vitest run && npx tsc --noEmit` — PASS.
+- [ ] **Step 7: Commit** `feat: engine counts zones on a wall`.
 
-### Task 3: Walidacja
+### Task 3: Validation
 
 **Files:**
 - Modify: `src/engine/validate.ts`
@@ -89,70 +89,70 @@
 **Interfaces:**
 - Consumes: `isCutting`.
 
-- [ ] **Step 1: Testy** (komunikaty: `OUT` „Otwór wychodzi poza ścianę.”, `OVERLAP` „Otwory na tej ścianie nachodzą na siebie.”):
-  - Strefa wystająca poza długość ściany daje `OUT`.
-  - Strefa, której górna krawędź (`sill + height`) > `roomHeight`, daje komunikat „Strefa wychodzi ponad wysokość pomieszczenia.”.
-  - Strefa z płytkami nachodząca na okno, drzwi i drugą strefę z płytkami: brak błędu.
-  - Strefa bez płytek nachodząca na okno: `OVERLAP`. Dwa okna nachodzące: nadal `OVERLAP`.
-- [ ] **Step 2: Uruchom** testy — FAIL.
-- [ ] **Step 3: Implementacja.** W sprawdzeniu nakładania weź pod uwagę tylko pary, w których oba elementy spełniają `isCutting`. Sprawdzenie „poza ścianą” obejmuje wszystkie typy. Dodaj kontrolę górnej krawędzi względem `roomHeight` dla `zone`.
-- [ ] **Step 4: Uruchom** `npx vitest run` — PASS.
-- [ ] **Step 5: Commit** `feat: walidacja stref`.
+- [ ] **Step 1: Tests** (messages: `OUT` "The opening extends beyond the wall.", `OVERLAP` "The openings on this wall overlap."):
+  - A zone extending beyond the wall length gives `OUT`.
+  - A zone whose top edge (`sill + height`) > `roomHeight` gives the message "The zone extends above the room height.".
+  - A zone with tiles overlapping a window, a door and a second zone with tiles: no error.
+  - A zone without tiles overlapping a window: `OVERLAP`. Two overlapping windows: still `OVERLAP`.
+- [ ] **Step 2: Run** the tests — FAIL.
+- [ ] **Step 3: Implementation.** In the overlap check take into account only pairs in which both elements satisfy `isCutting`. The "outside the wall" check covers all types. Add a top-edge check against `roomHeight` for `zone`.
+- [ ] **Step 4: Run** `npx vitest run` — PASS.
+- [ ] **Step 5: Commit** `feat: zone validation`.
 
-### Task 4: Interfejs edycji
+### Task 4: Editing interface
 
 **Files:**
 - Modify: `src/ui/WallsStep.tsx`, `src/ui/OpeningCard.tsx`, `src/ui/icons.tsx`, `src/ui/WallPicker.tsx`
-- Test: istniejące testy UI w `src/ui/` (dodaj przypadki do pliku testów `WallsStep`/`OpeningCard`, jeśli istnieje; w przeciwnym razie utwórz `src/ui/zone.test.tsx` na wzór istniejących testów komponentów)
+- Test: the existing UI tests in `src/ui/` (add cases to the `WallsStep`/`OpeningCard` test file if it exists; otherwise create `src/ui/zone.test.tsx` modelled on the existing component tests)
 
 **Interfaces:**
-- Consumes: reducer akcje `addOpening` (z `openingType: "zone"`) i `updateOpening` z Task 1.
-- Produces: `ZoneIcon` w `icons.tsx`; przycisk „+ Strefa”.
+- Consumes: the reducer actions `addOpening` (with `openingType: "zone"`) and `updateOpening` from Task 1.
+- Produces: `ZoneIcon` in `icons.tsx`; a "+ Zone" button.
 
-- [ ] **Step 1: Testy.** Klik „+ Strefa” dodaje kartę o nagłówku „Strefa” z przełącznikiem „Płytki w strefie” zaznaczonym; pola jak okno (w tym „Od podłogi”); podpowiedź „Górna krawędź: X cm” (X = `sill + height`); przy strefie z płytkami przełącznik „Płytki na ościeżu” jest nieaktywny/ukryty, przy strefie bez płytek działa jak dla okna (aktywny dla głębokości > 0). `WallPicker`: ściana z `tiled:false` ale ze strefą z płytkami nie jest rysowana jako wyłączona (linia ciągła).
-- [ ] **Step 2: Uruchom** testy — FAIL.
-- [ ] **Step 3: Implementacja** zgodnie z sekcją „Interfejs” specyfikacji. Przełącznik „Płytki w strefie” wysyła `updateOpening` z `tiled`. `ZoneIcon` w stylu `DoorIcon`/`WindowIcon` (prostokąt z kreskowaniem siatki).
-- [ ] **Step 4: Uruchom** `npx vitest run && npx tsc --noEmit` oraz sprawdź w przeglądarce (`preview_start`): dodanie strefy, przełączenie płytek, głębokość.
-- [ ] **Step 5: Commit** `feat: karta strefy i przycisk Strefa`.
+- [ ] **Step 1: Tests.** A click on "+ Zone" adds a card with the heading "Zone" with the "Tiles in the zone" switch checked; fields like a window (including "From floor"); the hint "Top edge: X cm" (X = `sill + height`); for a zone with tiles the "Tiles on the reveal" switch is inactive/hidden, for a zone without tiles it works as for a window (active for depth > 0). `WallPicker`: a wall with `tiled:false` but with a zone with tiles is not drawn as disabled (a solid line).
+- [ ] **Step 2: Run** the tests — FAIL.
+- [ ] **Step 3: Implementation** according to the "Interface" section of the spec. The "Tiles in the zone" switch sends `updateOpening` with `tiled`. `ZoneIcon` in the style of `DoorIcon`/`WindowIcon` (a rectangle with a grid hatch).
+- [ ] **Step 4: Run** `npx vitest run && npx tsc --noEmit` and check in the browser (`preview_start`): adding a zone, switching the tiles, the depth.
+- [ ] **Step 5: Commit** `feat: zone card and Zone button`.
 
-### Task 5: Rzut ściany (SVG)
+### Task 5: Wall elevation (SVG)
 
 **Files:**
 - Modify: `src/viz/WallElevation.tsx`
-- Test: `src/viz/WallElevation.test.tsx` (jeśli istnieje; inaczej dodaj prosty test renderu na wzór testów w `src/viz/`)
+- Test: `src/viz/WallElevation.test.tsx` (if it exists; otherwise add a simple render test modelled on the tests in `src/viz/`)
 
 **Interfaces:**
-- Consumes: `WallSurface.zones`, `hasTiles`, `OpeningCut.type`, `layout.walls[id]` z Task 2.
+- Consumes: `WallSurface.zones`, `hasTiles`, `OpeningCut.type`, `layout.walls[id]` from Task 2.
 
-- [ ] **Step 1: Testy.** Ściana `tiled:false` ze strefą z płytkami renderuje płytki strefy i **nie** pokazuje „Na tej ścianie nie kładziesz płytek”; ściana `tiled:false` bez stref nadal pokazuje komunikat. Strefa bez płytek renderuje szary otwór z etykietą „strefa”. Linia „płytki do X cm” jest rysowana tylko gdy `wall.tiled`.
-- [ ] **Step 2: Uruchom** testy — FAIL.
-- [ ] **Step 3: Implementacja.** Wczesny wyjątek zastąp warunkiem `!wall.hasTiles || !layout`. Tło ściany (`wallColor`) rysuj zawsze, fugę i warstwy płytek z `layout`, otwory z `wall.cuts` (etykieta „strefa” dla `zone`). Region płytek bierz wyłącznie z `layout`/`wallRegion` (bez własnej geometrii).
-- [ ] **Step 4: Uruchom** `npx vitest run && npx tsc --noEmit`; w przeglądarce sprawdź prysznic: ściana do 120 cm + strefa do sufitu.
-- [ ] **Step 5: Commit** `feat: strefy w rzucie ściany`.
+- [ ] **Step 1: Tests.** A wall `tiled:false` with a zone with tiles renders the zone's tiles and does **not** show "You are not tiling this wall"; a wall `tiled:false` without zones still shows the message. A zone without tiles renders a grey opening with the label "zone". The "tiles up to X cm" line is drawn only when `wall.tiled`.
+- [ ] **Step 2: Run** the tests — FAIL.
+- [ ] **Step 3: Implementation.** Replace the early exit with the condition `!wall.hasTiles || !layout`. Always draw the wall background (`wallColor`), the grout and the tile layers from `layout`, the openings from `wall.cuts` (the label "zone" for `zone`). Take the tile region only from `layout`/`wallRegion` (no own geometry).
+- [ ] **Step 4: Run** `npx vitest run && npx tsc --noEmit`; check the shower in the browser: a wall up to 120 cm + a zone up to the ceiling.
+- [ ] **Step 5: Commit** `feat: zones in the wall elevation`.
 
-### Task 6: Widok 3D
+### Task 6: 3D view
 
 **Files:**
 - Modify: `src/viz/scene/build.ts`
-- Test: `src/viz/scene/build.test.ts` (jeśli istnieje; inaczej test liczący obiekty/siatki dla sceny ze strefą — na wzór istniejących testów sceny)
+- Test: `src/viz/scene/build.test.ts` (if it exists; otherwise a test counting objects/meshes for a scene with a zone — modelled on the existing scene tests)
 
 **Interfaces:**
 - Consumes: `wallRegion`, `WallSurface.zones`, `hasTiles`, `isCutting`.
 
-- [ ] **Step 1: Testy.** Scena dla ściany `tiled:false` ze strefą z płytkami (głębokość 0) zawiera siatkę płytek i malowane tło ściany; strefa z płytkami i głębokością > 0 dodaje geometrię wnęki (więcej wierzchołków niż wariant z głębokością 0); strefa bez płytek jest otworem jak okno (malowanie bez prostokąta strefy). Brak wyjątku dla strefy z `sill` 0 i dla górnej krawędzi równej wysokości pomieszczenia.
-- [ ] **Step 2: Uruchom** testy — FAIL.
-- [ ] **Step 3: Implementacja w `wallNode`.**
-  - `tiledHere` = `ws.tiled || strefa z płytkami`; linia „tileHeight” w obrysie tylko dla `ws.tiled`.
-  - Otwory w `paint`: elementy z `isCutting`, a także strefy z płytkami i `revealDepth` > 0 (wnęka). Strefa z płytkami i głębokością 0 nie wycina malowania (płytki leżą na nim).
-  - Płytki: region z `wallRegion`. Dla wnęk rozdziel region: część wewnątrz prostokąta wnęki rysuj na płaszczyźnie cofniętej o `revealDepth` (w głąb ściany), resztę na płaszczyźnie ściany. Fuga dla obu części.
-  - Pasy ościeża wnęki przez `addReveal` z `tiled` = true i `d` = `revealDepth`; kolor „za” dla strefy z płytkami to kolor fugi (tylna ścianka jest pokryta płytkami), dla strefy bez płytek `WINDOW_BEYOND`. Wnęka bez tekstury zdjęcia, jak ościeża (decyzja ze specyfikacji).
-- [ ] **Step 4: Uruchom** `npx vitest run && npx tsc --noEmit`; w przeglądarce obejrzyj wnękę 3D (głębokość 0 i 10 cm, ściana z płytkami i bez) oraz płynność obrotu.
-- [ ] **Step 5: Commit** `feat: strefy i wnęki w widoku 3D`.
+- [ ] **Step 1: Tests.** The scene for a wall `tiled:false` with a zone with tiles (depth 0) contains the tile mesh and the painted wall background; a zone with tiles and depth > 0 adds the recess geometry (more vertices than the depth-0 variant); a zone without tiles is an opening like a window (painting without the zone rectangle). No exception for a zone with `sill` 0 and for a top edge equal to the room height.
+- [ ] **Step 2: Run** the tests — FAIL.
+- [ ] **Step 3: Implementation in `wallNode`.**
+  - `tiledHere` = `ws.tiled || a zone with tiles`; the "tileHeight" line in the outline only for `ws.tiled`.
+  - Openings in `paint`: elements with `isCutting`, and also zones with tiles and `revealDepth` > 0 (a recess). A zone with tiles and depth 0 does not cut the painting (the tiles lie on it).
+  - Tiles: the region from `wallRegion`. For recesses split the region: the part inside the recess rectangle is drawn on the plane set back by `revealDepth` (into the wall), the rest on the wall plane. Grout for both parts.
+  - Recess reveal strips through `addReveal` with `tiled` = true and `d` = `revealDepth`; the "beyond" colour for a zone with tiles is the grout colour (the back wall is covered with tiles), for a zone without tiles `WINDOW_BEYOND`. The recess without a photo texture, like the reveals (a decision from the spec).
+- [ ] **Step 4: Run** `npx vitest run && npx tsc --noEmit`; in the browser look at the 3D recess (depth 0 and 10 cm, a wall with tiles and without) and the smoothness of rotation.
+- [ ] **Step 5: Commit** `feat: zones and recesses in the 3D view`.
 
 ---
 
 ## Self-review
 
-- **Pokrycie specyfikacji:** model i fabryka (Task 1), reguły 1–7 (Task 2), walidacja (Task 3), interfejs (Task 4), rzut (Task 5), 3D (Task 6), stan i import (Task 1). Anty-cel pilnowany regresją w Task 2.
-- **Spójność nazw:** `isCutting`, `union`, `wallRegion`, `WallSurface.zones`, `WallSurface.hasTiles`, `OpeningCut.type` zdefiniowane w Task 1–2 i używane dalej bez zmian.
-- **Decyzje własne planu (poza specyfikacją):** pas „dół” tylko dla `sill` > 0, pas „góra” tylko gdy górna krawędź < `roomHeight`; komunikat „Strefa wychodzi ponad wysokość pomieszczenia.”; kolor „za” wnęki = kolor fugi.
+- **Spec coverage:** model and factory (Task 1), rules 1–7 (Task 2), validation (Task 3), interface (Task 4), elevation (Task 5), 3D (Task 6), state and import (Task 1). The anti-goal is guarded by the regression in Task 2.
+- **Name consistency:** `isCutting`, `union`, `wallRegion`, `WallSurface.zones`, `WallSurface.hasTiles`, `OpeningCut.type` defined in Tasks 1–2 and used further on unchanged.
+- **The plan's own decisions (beyond the spec):** the "bottom" strip only for `sill` > 0, the "top" strip only when the top edge < `roomHeight`; the message "The zone extends above the room height."; the recess "beyond" colour = the grout colour.

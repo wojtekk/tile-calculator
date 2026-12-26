@@ -1,140 +1,145 @@
-# Opcje układania płytek — projekt
+# Tile layout options — design
 
-Data: 2026-12-19. Status: do akceptacji.
+Date: 2026-12-19. Status: awaiting approval.
 
-## Cel i powód
+## Goal and reason
 
-Dziś punkt startowy siatki płytek to jedno pole „Start” (od środka / od lewego narożnika). Nie zależy od drzwi ani od tego,
-co widać z wejścia. Użytkownik chce stosować dobre praktyki układania (zaczynać od ściany z drzwiami wejściowymi, nie
-zostawiać wąskich pasków) i mieć nad nimi kontrolę: widzieć listę zasad, włączać je, wyłączać i ustawiać ich kolejność.
+Today the starting point of the tile grid is a single "Start" field (from the centre / from the left corner). It does not
+depend on the door or on what you see from the entrance. The user wants to apply good layout practice (start from the wall
+with the entry door, avoid leaving narrow strips) and keep control over it: see a list of rules, switch them on and off,
+and set their order.
 
-Efekt dla użytkownika: pełne płytki przy progu, docinki przy przeciwległej ścianie, brak pasków węższych niż ⅓ płytki
-tam, gdzie da się ich uniknąć.
+Effect for the user: whole tiles at the threshold, cut pieces at the opposite wall, no strips narrower than ⅓ of a tile
+where they can be avoided.
 
-## Zakres
+## Scope
 
-W zakresie:
-- panel „Opcje układania” w kroku „Płytki”, osobna lista dla Podłogi i dla Ścian,
-- zasady jako pola wyboru, z kolejnością zmienianą strzałkami ▲▼,
-- silnik: kaskada zasad wyznaczająca początek siatki na każdej osi (układ „Prosto”),
-- pole „Drzwi wejściowe” na karcie drzwi,
-- zapis ustawień w projekcie, zgodność ze starymi zapisami,
-- ta sama siatka w widoku 2D, w 3D i w obliczeniach (dziś `build.ts` liczy początek osobno).
+In scope:
+- a "Layout options" panel in the "Tiles" step, a separate list for the Floor and for the Walls,
+- rules as checkboxes, with the order changed by the ▲▼ arrows,
+- engine: a cascade of rules that decides the grid origin on each axis (the "Straight" pattern),
+- an "Entry door" field on the door card,
+- saving the settings in the project, compatibility with old saves,
+- the same grid in the 2D view, in 3D and in the calculations (today `build.ts` computes the origin separately).
 
-Poza zakresem:
-- układy „Karo” i „Jodełka” (zasady działają tylko dla „Prosto”; w panelu są wtedy nieaktywne z podpisem),
-- przeciąganie myszą (drag-and-drop),
-- wyrównanie fug przez próg do sąsiedniego pomieszczenia (aplikacja go nie zna; zostaje jako podpowiedź tekstowa),
-- węższe paski wewnątrz wcięć L i T (zasada „bez wąskich pasków” patrzy tylko na końce obrysu),
-- ręczne przesunięcie siatki o dowolną wartość.
+Out of scope:
+- the "Diamond" and "Herringbone" patterns (the rules only work for "Straight"; in the panel they are inactive with a caption),
+- drag-and-drop with the mouse,
+- aligning joints across the threshold to the neighbouring room (the app does not know it; it stays as a text hint),
+- narrower strips inside L and T notches (the "no narrow strips" rule only looks at the ends of the outline),
+- shifting the grid manually by an arbitrary value.
 
-Anty-cel: zmiana wyników istniejących, zapisanych projektów bez wiedzy użytkownika.
+Anti-goal: changing the results of existing saved projects without the user knowing.
 
-## Podejścia
+## Approaches
 
-1. **Kaskada priorytetów (wybrane).** Włączone zasady są stosowane od góry listy. Zasada „zajmuje” oś tylko wtedy, gdy
-   faktycznie ją zmienia. Kolejność daje użytkownik. Wynik jest przewidywalny, a UI może napisać, co zastosowano.
-2. Punktacja kandydatów: elastyczna, ale wynik trudno przewidzieć i wytłumaczyć, a drobna edycja może go przestawić.
-3. Presety zamiast pól wyboru: prostsze, ale nie dają wyboru i zaznaczania pojedynczych zasad.
+1. **Priority cascade (chosen).** Enabled rules are applied from the top of the list. A rule "claims" an axis only when it
+   actually changes it. The user decides the order. The result is predictable, and the UI can say what was applied.
+2. Candidate scoring: flexible, but the result is hard to predict and explain, and a small edit can flip it.
+3. Presets instead of checkboxes: simpler, but they do not allow choosing or ticking individual rules.
 
-## Zasady (wersja 1)
+## Rules (version 1)
 
-Wspólny model: dla układu „Prosto” silnik zaczyna od **bazy** (dotychczasowe pole „Start”: dla podłogi środek lub róg
-na obu osiach, dla ścian pion zawsze od podłogi, poziom wg „Start”). Potem przechodzi listę zasad od góry. Każda
-włączona zasada może ustawić początek na osiach, które nie są jeszcze zajęte. Zajęta oś nie jest już zmieniana.
+Shared model: for the "Straight" pattern the engine starts from a **baseline** (the existing "Start" field: for the floor
+the centre or the corner on both axes, for walls the vertical is always from the floor, the horizontal follows "Start").
+Then it walks the rule list from the top. Each enabled rule may set the origin on the axes that are not yet claimed. A
+claimed axis is not changed any more.
 
-| Id | Powierzchnia | Nazwa w panelu | Domyślnie |
-|----|--------------|----------------|-----------|
-| `doorWall` | podłoga | Zacznij od ściany z drzwiami wejściowymi | włączona |
-| `noNarrow` | podłoga, ściany | Unikaj wąskich pasków (< ⅓ płytki) | włączona |
-| `viewAxis` | podłoga | Wyśrodkuj na osi widoku od drzwi | wyłączona |
-| `wallsMatchFloor` | ściany | Pionowe fugi ścian w linii z fugami podłogi | wyłączona |
+| Id | Surface | Name in the panel | Default |
+|----|---------|-------------------|---------|
+| `doorWall` | floor | Start from the wall with the entry door | on |
+| `noNarrow` | floor, walls | Avoid narrow strips (< ⅓ of a tile) | on |
+| `viewAxis` | floor | Centre on the line of sight from the door | off |
+| `wallsMatchFloor` | walls | Vertical wall joints in line with floor joints | off |
 
-Domyślna kolejność podłogi: `doorWall`, `noNarrow`, `viewAxis`. Ścian: `noNarrow`, `wallsMatchFloor`.
+Default floor order: `doorWall`, `noNarrow`, `viewAxis`. Walls: `noNarrow`, `wallsMatchFloor`.
 
 ### `doorWall`
-Ściana drzwi wejściowych wyznacza oś prostopadłą do siebie. Siatka ma krawędź płytki dokładnie na linii tej ściany:
-początek = współrzędna ściany, gdy wnętrze jest po stronie rosnących współrzędnych, a gdy po przeciwnej, początek =
-współrzędna − rozmiar płytki. Kierunek wnętrza wynika z `Segment.out`. Działa też dla wewnętrznych ścian L i T (linia
-tej ściany, nie obrys). Bez drzwi zasada nic nie zmienia.
+The wall of the entry door determines the axis perpendicular to it. The grid has a tile edge exactly on the line of that
+wall: origin = the wall coordinate when the interior is on the side of increasing coordinates, and when it is on the
+opposite side, origin = coordinate − tile size. The interior direction comes from `Segment.out`. It also works for the
+inner walls of L and T (the line of that wall, not the outline). Without a door the rule changes nothing.
 
 ### `noNarrow`
-Dla każdej niezajętej osi sprawdza końce obrysu przy bazowym początku. Jeśli któryś kawałek byłby węższy niż ⅓ płytki
-(ten sam próg co `narrowPieces` w `count.ts`), wybiera spośród kandydatów (środek płytki, środek fugi, róg) pierwszego,
-który spełnia próg na obu końcach. Gdy żaden go nie spełnia, bierze tego z najszerszym najwęższym kawałkiem. Zajmuje oś
-tylko wtedy, gdy zmienia początek. Dla ścian dotyczy tylko osi poziomej (pion zawsze od podłogi).
+For each unclaimed axis it checks the ends of the outline at the baseline origin. If any piece would be narrower than ⅓
+of a tile (the same threshold as `narrowPieces` in `count.ts`), it picks, from the candidates (tile centre, joint
+centre, corner), the first one that meets the threshold at both ends. When none does, it takes the one with the widest
+narrowest piece. It claims the axis only when it changes the origin. For walls it only concerns the horizontal axis
+(the vertical is always from the floor).
 
 ### `viewAxis`
-Oś równoległa do ściany drzwi: środek płytki trafia na linię przez środek drzwi wejściowych, prostopadłą do ściany.
-Położenie drzwi wzdłuż ściany wynika z `offset` i `fromWall`. Nie koliduje z `doorWall`, bo zajmuje inną oś. Zajmuje
-ją, więc zasady niżej (np. `noNarrow`) jej nie ruszą.
+The axis parallel to the door wall: the centre of a tile falls on the line through the centre of the entry door,
+perpendicular to the wall. The position of the door along the wall comes from `offset` and `fromWall`. It does not
+conflict with `doorWall`, because it claims a different axis. It claims that axis, so the rules below (e.g. `noNarrow`)
+will not touch it.
 
 ### `wallsMatchFloor`
-Fuga ściany najbliższa bazowemu początkowi (środek lub narożnik wg „Start”) pada na fugę podłogi przy tej ścianie (po obliczeniu początku podłogi). Pełne
-wyrównanie wzdłuż całej ściany zachodzi tylko, gdy podziałka płytek ścian i podłogi jest ta sama. Przy innej podziałce
-wyrównana jest tylko ta fuga, a panel mówi to w podpowiedzi pod polem. To najbardziej ryzykowna zasada w wersji 1;
-w planie ma osobne zadanie na końcu, żeby dało się ją odciąć.
+The wall joint closest to the baseline origin (centre or corner according to "Start") lands on a floor joint at that
+wall (after the floor origin has been computed). Full alignment along the whole wall happens only when the pitch of the
+wall tiles and the floor tiles is the same. With a different pitch only that one joint is aligned, and the panel says so
+in a hint under the field. This is the riskiest rule in version 1; in the plan it has a separate task at the end so that
+it can be cut.
 
-### Podpowiedź (nie zasada)
-„Fugi w linii przez próg” jest tekstem pod listą: „Jeśli w korytarzu jest ta sama płytka, ustaw start tak, by fugi
-przechodziły przez próg.” Nie ma pola wyboru, bo aplikacja nie zna sąsiedniego pomieszczenia.
+### Hint (not a rule)
+"Joints in line across the threshold" is text under the list: "If the hallway has the same tile, set the start so the
+joints run across the threshold." It has no checkbox, because the app does not know the neighbouring room.
 
-## Model danych
+## Data model
 
-W `Project`: `layoutRules: { floor: RuleState[]; wall: RuleState[] }`, gdzie `RuleState = { id: RuleId; on: boolean }`.
-Kolejność tablicy to kolejność stosowania. Oraz `entryDoorId: string | null` (id otworu typu `door`).
+In `Project`: `layoutRules: { floor: RuleState[]; wall: RuleState[] }`, where `RuleState = { id: RuleId; on: boolean }`.
+The array order is the order of application. Also `entryDoorId: string | null` (the id of an opening of type `door`).
 
-- `entryDoorId = null` oznacza pierwsze drzwi: najpierw wg ściany (A, B, …), potem wg kolejności na ścianie.
-- Gdy `entryDoorId` wskazuje usunięty otwór, silnik traktuje go jak `null`. Usunięcie drzwi czyści pole w reduktorze.
-- Pole „Drzwi wejściowe” na karcie drzwi ustawia `entryDoorId` na to id. Odznaczenie wraca do `null`.
-- Wersja projektu zostaje 1. `parseProject` przyjmuje projekt bez `layoutRules`.
+- `entryDoorId = null` means the first door: first by wall (A, B, …), then by order on the wall.
+- When `entryDoorId` points at a removed opening, the engine treats it as `null`. Removing a door clears the field in the reducer.
+- The "Entry door" field on the door card sets `entryDoorId` to that id. Unticking returns it to `null`.
+- The project version stays 1. `parseProject` accepts a project without `layoutRules`.
 
-Zgodność ze starymi zapisami: **brak `layoutRules` w zapisie oznacza wszystkie zasady wyłączone**, żeby zapisane
-projekty nie zmieniły wyniku. Nowe projekty (`defaultProject`) dostają ustawienia domyślne z tabeli.
+Compatibility with old saves: **a save without `layoutRules` means all rules off**, so that saved projects do not change
+their result. New projects (`defaultProject`) get the defaults from the table.
 
-## Silnik
+## Engine
 
-- Nowy moduł `src/engine/layout/rules.ts`: czysta funkcja `planOrigins(box, t, surface, ctx)` zwraca
-  `{ x0, y0, applied: RuleId[] }`. `ctx` niesie zasady, drzwi wejściowe (ściana jako `Segment` i środek wzdłuż niej)
-  oraz początek podłogi (dla `wallsMatchFloor`).
-- `layoutTiles` przyjmuje `ctx` i używa `planOrigins` dla układu „Prosto”. Pozostałe układy bez zmian.
-- `results.ts` buduje `ctx` i zapisuje `applied` w `SurfaceLayout`, żeby UI mogło pokazać „Zastosowano: …”.
-- `viz/scene/build.ts` (linia z `axisOrigin(0, seg.length, …)`) przechodzi na ten sam plan, żeby 3D zgadzało się
-  z widokiem 2D i liczeniem.
-- Podłoga jest liczona przed ścianami, bo `wallsMatchFloor` potrzebuje jej początku.
+- A new module `src/engine/layout/rules.ts`: a pure function `planOrigins(box, t, surface, ctx)` returns
+  `{ x0, y0, applied: RuleId[] }`. `ctx` carries the rules, the entry door (the wall as a `Segment` and its centre along
+  it) and the floor origin (for `wallsMatchFloor`).
+- `layoutTiles` takes `ctx` and uses `planOrigins` for the "Straight" pattern. The other patterns are unchanged.
+- `results.ts` builds `ctx` and stores `applied` in `SurfaceLayout`, so that the UI can show "Applied: …".
+- `viz/scene/build.ts` (the line with `axisOrigin(0, seg.length, …)`) moves to the same plan, so that 3D agrees with the
+  2D view and the counting.
+- The floor is computed before the walls, because `wallsMatchFloor` needs its origin.
 
-## Interfejs
+## Interface
 
-W kroku „Płytki”, pod polem „Start”, rozwijany blok „Opcje układania” dla wybranej powierzchni:
+In the "Tiles" step, under the "Start" field, a collapsible "Layout options" block for the selected surface:
 
 ```
-Opcje układania                                   ▾
- ▲▼ [✔] Zacznij od ściany z drzwiami wejściowymi
- ▲▼ [✔] Unikaj wąskich pasków (< ⅓ płytki)
- ▲▼ [ ] Wyśrodkuj na osi widoku od drzwi
- Zastosowano: od ściany z drzwiami, bez wąskich pasków
- Podpowiedź: jeśli w korytarzu jest ta sama płytka, ...
+Layout options                                   ▾
+ ▲▼ [✔] Start from the wall with the entry door
+ ▲▼ [✔] Avoid narrow strips (< ⅓ of a tile)
+ ▲▼ [ ] Centre on the line of sight from the door
+ Applied: from the door wall, no narrow strips
+ Hint: if the hallway has the same tile, ...
 ```
 
-- Strzałka na skraju listy jest wyłączona (`disabled`), każda ma `aria-label` („Przesuń wyżej: …”).
-- Pole „Start” zostaje jako baza. Podpis: „używane, gdy żadna zasada nie ma zastosowania”.
-- Wiersz „Zastosowano” pokazuje tylko zasady, które coś zmieniły. Brak drzwi: „Brak drzwi — zasady o drzwiach pominięte.”
-- Przy układzie „Karo” i „Jodełka” blok jest nieaktywny z podpisem „Dotyczy układu Prosto”.
-- Karta drzwi dostaje pole wyboru „Drzwi wejściowe”.
+- An arrow at the edge of the list is disabled (`disabled`), each has an `aria-label` ("Move up: …").
+- The "Start" field stays as the baseline. Caption: "used when no rule applies".
+- The "Applied" row shows only the rules that changed something. No door: "No door — the door rules are skipped."
+- With the "Diamond" and "Herringbone" patterns the block is inactive with the caption "Applies to the Straight pattern".
+- The door card gets an "Entry door" checkbox.
 
-## Decyzje podjęte przeze mnie (do sprawdzenia)
+## Decisions I made (to be checked)
 
-- Strzałki ▲▼ zamiast przeciągania.
-- Osobne listy dla podłogi i ścian.
-- Zapisy bez `layoutRules` = wszystko wyłączone.
-- „Fugi przez próg” jako podpowiedź, nie zasada.
-- Domyślne włączone: `doorWall`, `noNarrow`. Reszta wyłączona.
-- Domyślne drzwi wejściowe: pierwsze na liście.
-- `wallsMatchFloor` w wersji 1, ale jako ostatnie zadanie planu (do odcięcia).
+- ▲▼ arrows instead of dragging.
+- Separate lists for the floor and the walls.
+- Saves without `layoutRules` = everything off.
+- "Joints across the threshold" as a hint, not a rule.
+- On by default: `doorWall`, `noNarrow`. The rest off.
+- Default entry door: the first one on the list.
+- `wallsMatchFloor` in version 1, but as the last task of the plan (can be cut).
 
-## Co zostaje wykonawcy
+## What is left to the implementer
 
-- Dokładny algorytm kandydatów w `noNarrow` w granicach opisanych wyżej.
-- Teksty podpowiedzi i etykiet pomocniczych.
-- Zaktualizowanie testów, które przypinają liczbę płytek dla `defaultProject`, jeśli nowe domyślne zasady ją zmienią.
-  Wynik pól powierzchni (`wallsNet` 198929, podłoga 46564) nie może się zmienić.
+- The exact candidate algorithm in `noNarrow`, within the limits described above.
+- The texts of hints and helper labels.
+- Updating the tests that pin the tile count for `defaultProject`, if the new default rules change it.
+  The area results (`wallsNet` 198929, floor 46564) must not change.

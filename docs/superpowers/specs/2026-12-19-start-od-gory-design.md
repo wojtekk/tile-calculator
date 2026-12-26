@@ -1,52 +1,42 @@
-# Start ścian od góry — projekt
+# Starting the walls from the top — design
 
-Data: 2026-12-19. Status: do akceptacji. Rozmiar: mała zmiana.
+Date: 2026-12-19. Status: awaiting approval. Size: small change.
 
-## Cel i powód
+## Goal and reason
 
-Dziś płytki na ścianach zawsze zaczynają się od podłogi: pierwszy rząd jest cały, docinek wypada u góry. Użytkownik chce
-móc to odwrócić: pełne płytki u góry, gdzie są lepiej widoczne, a docinek na dole (przy podłodze, za listwą, wanną,
-meblami). Opcja dotyczy całego projektu (wszystkich ścian naraz), nie pojedynczej ściany.
+Today the tiles on the walls always start from the floor: the first row is whole and the cut piece ends up at the top. The user wants to be able to reverse this: whole tiles at the top, where they are more visible, and the cut piece at the bottom (by the floor, behind a skirting board, a bath, furniture). The option applies to the whole project (all walls at once), not to a single wall.
 
-## Zakres
+## Scope
 
-W zakresie:
-- pole „Start w pionie” przy płytkach ścian: „od podłogi” (domyślnie) / „od góry”,
-- silnik: dla ścian w układzie „Prosto” początek siatki w pionie liczony od górnej krawędzi płytkowanego obszaru ściany,
-- ta sama siatka w widoku 2D, 3D i w obliczeniach (wszystko idzie przez `layoutPlan`),
-- zapis w projekcie, zgodność ze starymi zapisami,
-- aktualizacja artykułu pomocy „Jak liczymy płytki”.
+In scope:
+- a "Vertical start" field in the wall tile settings: "from the floor" (default) / "from the top",
+- the engine: for walls in the "Straight" layout, the vertical start of the grid is counted from the top edge of the tiled area of the wall,
+- the same grid in the 2D view, the 3D view and in the calculations (everything goes through `layoutPlan`),
+- saving in the project, compatibility with old saves,
+- an update of the help article "How we count tiles".
 
-Poza zakresem:
-- podłoga (nie ma „góry”), układy „Karo” i „Jodełka” (docinki wychodzą tam na każdej krawędzi),
-- ustawienie per ściana,
-- zasada „bez wąskich pasków” w pionie (dziś też jej tam nie ma).
+Out of scope:
+- the floor (it has no "top"), the "Diamond" and "Herringbone" layouts (cut pieces appear there on every edge),
+- a per-wall setting,
+- the "no narrow strips" rule in the vertical direction (it is not there today either).
 
-Anty-cel: zmiana wyników zapisanych projektów bez wiedzy użytkownika.
+Anti-goal: changing the results of saved projects without the user knowing.
 
-## Podejścia
+## Approaches
 
-1. **Pole w ustawieniach płytek ścian (wybrane).** Jedna lista wyboru obok „Start”. Proste, zgodne z „dla całości”,
-   bo ustawienia płytek ścian są wspólne dla wszystkich ścian.
-2. Zasada na liście „Opcje układania”: lista ma kolejność i priorytety, a w pionie na ścianie nic z tą opcją nie
-   konkuruje, więc kolejność byłaby pozorna.
-3. Przełącznik per ściana: wprost sprzeczny z prośbą.
+1. **A field in the wall tile settings (chosen).** One dropdown next to "Start". Simple, and matches "for the whole", because the wall tile settings are shared by all walls.
+2. A rule in the "Layout options" list: the list has an order and priorities, and vertically on a wall nothing competes with this option, so the order would be only apparent.
+3. A per-wall switch: directly against the request.
 
-## Decyzje
+## Decisions
 
-- Model: `TileSettings.startV?: "floor" | "top"`, opcjonalne (brak = `"floor"`), jak `cutMargin`. Używane tylko w
-  `wallTiles`; walidacja w `schema.ts` przyjmuje brak, `"floor"` i `"top"`.
-- Silnik (`planOrigins`, `rules.ts`): dla `surface === "wall"` i `startV === "top"` pionowy początek
-  `y0 = box.maxY - h`, czyli górna krawędź górnego rzędu leży na górnej krawędzi obszaru płytkowania. Dla „od podłogi”
-  bez zmian (`y0 = box.minY`). „Góra” to górna krawędź płytek na danej ścianie (wysokość płytek tej ściany, także
-  nadpisana), nie sufit.
-- Interfejs (`TilesStep.tsx`): lista „Start w pionie” widoczna tylko dla ścian; przy układzie innym niż „Prosto”
-  nieaktywna z podpisem „Dotyczy układu Prosto”.
-- Wyniki: liczba płytek i docinków może się nieco zmienić przy otworach (inne płytki wypadają w docinki); to oczekiwane.
-- Pomoc: zdanie w sekcji o opcjach układania; rysunek tylko jeśli istniejący diagram da się tanio rozszerzyć.
+- Model: `TileSettings.startV?: "floor" | "top"`, optional (missing = `"floor"`), like `cutMargin`. Used only in `wallTiles`; validation in `schema.ts` accepts missing, `"floor"` and `"top"`.
+- Engine (`planOrigins`, `rules.ts`): for `surface === "wall"` and `startV === "top"` the vertical origin is `y0 = box.maxY - h`, so the top edge of the top row lies on the top edge of the tiling area. For "from the floor" unchanged (`y0 = box.minY`). The "top" is the top edge of the tiles on that wall (that wall's tile height, also when overridden), not the ceiling.
+- Interface (`TilesStep.tsx`): the "Vertical start" dropdown is visible only for walls; for a layout other than "Straight" it is inactive with the caption "Applies to the Straight pattern".
+- Results: the number of tiles and cut pieces can change slightly around openings (different tiles end up as cut pieces); this is expected.
+- Help: a sentence in the section about layout options; a drawing only if an existing diagram can be extended cheaply.
 
-## Dla wykonawcy
+## For the implementer
 
-- Testy: silnik (`y0` dla „od góry”, brak zmiany dla „od podłogi”, brak wpływu dla podłogi i dla „Karo”/„Jodełki”),
-  schema (stary zapis bez pola, wartość spoza listy odrzucona), UI (pole widoczne tylko dla ścian).
-- Wysokość ściany niepodzielna przez płytkę: docinek ma ten sam rozmiar u góry i u dołu, zmienia się tylko miejsce.
+- Tests: the engine (`y0` for "from the top", no change for "from the floor", no effect for the floor and for "Diamond"/"Herringbone"), schema (an old save without the field, a value outside the list rejected), UI (the field visible only for walls).
+- A wall height not divisible by the tile: the cut piece has the same size at the top and at the bottom, only the place changes.

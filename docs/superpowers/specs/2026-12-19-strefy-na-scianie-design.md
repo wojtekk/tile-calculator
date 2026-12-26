@@ -1,85 +1,85 @@
-# Strefy na ścianie (z płytkami lub bez) — krótki projekt
+# Zones on a wall (with or without tiles) — short design
 
-Rozszerzenie: [kalkulator płytek](2026-12-19-kalkulator-plytek-design.md).
+Extension of: [tile calculator](2026-12-19-kalkulator-plytek-design.md).
 
-## Po co
+## Why
 
-Czasem płytki mają leżeć tylko na fragmencie ściany (prysznic: pas do sufitu przy ścianie
-wyłożonej do 120 cm), albo jakiś fragment ma zostać bez płytek (lustro, wnęka na szafkę).
-Dziś płytki leżą tylko od podłogi do `tileHeight` na całej długości ściany, więc takiej
-ściany nie da się policzyć dokładnie.
+Sometimes the tiles should lie only on a part of a wall (a shower: a strip up to the ceiling on a wall
+tiled to 120 cm), or some part should stay without tiles (a mirror, a niche for a cabinet).
+Today the tiles lie only from the floor to `tileHeight` along the whole length of the wall, so such
+a wall cannot be counted exactly.
 
-## Cele / nie-cele
+## Goals / non-goals
 
-- Cel: nowy rodzaj prostokąta na ścianie, **strefa**, definiowana jak drzwi i okno
-  (szerokość, wysokość, od ściany, od podłogi, głębokość), z przełącznikiem „z płytkami / bez”.
-- Cel: poprawna liczba m² i płytek, rzut ściany i widok 3D.
-- Nie-cel: strefy nie-prostokątne, strefy na podłodze, zabudowa wystająca na zewnątrz ściany.
-- Anty-cel: zmiana wyniku dla projektów bez stref (muszą liczyć się dokładnie jak dziś).
+- Goal: a new kind of rectangle on a wall, a **zone**, defined like a door and a window
+  (width, height, from the wall, from the floor, depth), with a "with tiles / without" switch.
+- Goal: a correct number of m² and tiles, the wall elevation and the 3D view.
+- Non-goal: non-rectangular zones, zones on the floor, built-in structures protruding outside the wall.
+- Anti-goal: changing the result for projects without zones (they must be counted exactly as today).
 
-## Podejścia
+## Approaches
 
-- **A. Strefa jako trzeci typ `Opening` (wybrane)**: wspólna karta, reducer, schemat i
-  walidacja; mało nowego kodu; `Opening` niesie kilka pól ignorowanych przez część typów.
-- B. Osobna lista `zones`: czystszy model, ale duplikuje kod otworów.
+- **A. A zone as a third `Opening` type (chosen)**: a shared card, reducer, schema and
+  validation; little new code; `Opening` carries a few fields ignored by some of the types.
+- B. A separate `zones` list: a cleaner model, but it duplicates the openings code.
 
-Wybór użytkownika: A. Głębokość strefy z płytkami = **wnęka** (zagłębienie w ścianie).
+The user's choice: A. The depth of a zone with tiles = a **recess** (a niche set into the wall).
 
 ## Model
 
-`Opening.type` = `"door" | "window" | "zone"`. Nowe pole `tiled: boolean` (tylko dla `zone`;
-nowa strefa domyślnie `tiled: true`). Pola `width`, `height`, `fromWall`, `offset`, `sill`,
-`revealDepth`, `tiledReveal` bez zmian; `sill` jest edytowalne dla strefy (jak dla okna).
-`revealDepth` domyślnie 0. Nowa fabryka `newOpening("zone", left)`: 90 × 200, `sill` 0, `tiled` true.
+`Opening.type` = `"door" | "window" | "zone"`. A new field `tiled: boolean` (only for `zone`;
+a new zone defaults to `tiled: true`). The fields `width`, `height`, `fromWall`, `offset`, `sill`,
+`revealDepth`, `tiledReveal` unchanged; `sill` is editable for a zone (as for a window).
+`revealDepth` defaults to 0. A new factory `newOpening("zone", left)`: 90 × 200, `sill` 0, `tiled` true.
 
-## Reguły liczenia (silnik)
+## Counting rules (engine)
 
-1. Region ściany = (prostokąt `0..długość × 0..tileHeight`, **jeśli ściana ma płytki**) ∪ (strefy
-   z płytkami) − (drzwi, okna, strefy bez płytek). Suma i różnica przez `polygon-clipping`
-   (`wallRegion` w `regions.ts`). Strefy są przycinane do ściany i wysokości pomieszczenia.
-2. Ściana z wyłączonym „Kładziemy płytki”, ale ze strefą z płytkami, liczy się **tylko ze stref**.
-   Bez takich stref nadal 0 m² (`surfaceReport` nie wychodzi już wcześniej).
-3. Tylna ścianka wnęki ma tę samą siatkę płytek co ściana i liczy się jako część regionu.
-4. Głębokość > 0 daje pasy ościeża (boki, góra, dół) przez istniejące `revealTiles`:
-   dla strefy z płytkami zawsze (przełącznik „Płytki na ościeżu” niedostępny); dla strefy bez
-   płytek i okna jak dziś (`tiledReveal`). Pas „dół” strefy liczy się jak parapet okna.
-5. Przy `revealDepth` = 0 nie ma pasów.
-6. Lista (`listRows`): wiersze „+ strefa” (m² dodane) i „− strefa” (m² odjęte) oraz
-   „+ ościeże (strefa)”.
-7. Stary kod zakłada `type: "door" | "window"` w `OpeningCut` i `listRows`; po zmianie obsługuje trzeci
-   typ.
+1. The wall region = (the rectangle `0..length × 0..tileHeight`, **if the wall has tiles**) ∪ (zones
+   with tiles) − (doors, windows, zones without tiles). The union and difference go through `polygon-clipping`
+   (`wallRegion` in `regions.ts`). Zones are clipped to the wall and the room height.
+2. A wall with "Tile this wall" switched off, but with a zone with tiles, is counted **from the zones only**.
+   Without such zones it is still 0 m² (`surfaceReport` no longer exits early).
+3. The back wall of the recess has the same tile grid as the wall and counts as part of the region.
+4. A depth > 0 gives reveal strips (sides, top, bottom) through the existing `revealTiles`:
+   for a zone with tiles always (the "Tiles on the reveal" switch is unavailable); for a zone without
+   tiles and a window as today (`tiledReveal`). The "bottom" strip of a zone counts like a window sill.
+5. With `revealDepth` = 0 there are no strips.
+6. The list (`listRows`): rows "+ zone" (m² added) and "− zone" (m² subtracted) and
+   "+ reveals (zone)".
+7. The old code assumes `type: "door" | "window"` in `OpeningCut` and `listRows`; after the change it handles the third
+   type.
 
-## Walidacja (`validate.ts`)
+## Validation (`validate.ts`)
 
-- „Otwór wychodzi poza ścianę” obowiązuje też strefy.
-- Nakładanie się jest błędem tylko między elementami, które **wycinają** (drzwi, okna,
-  strefy bez płytek). Strefa z płytkami może nachodzić na wszystko; drzwi w strefie ją wycinają.
-- `tileHeight` ściany nadal ≤ wysokość pomieszczenia; strefa ma własną górną granicę ≤ wysokość pomieszczenia.
+- "The opening extends beyond the wall" applies to zones too.
+- Overlap is an error only between elements that **cut** (doors, windows,
+  zones without tiles). A zone with tiles may overlap anything; a door in a zone cuts it out.
+- The wall's `tileHeight` is still ≤ the room height; a zone has its own upper limit ≤ the room height.
 
-## Stan i import
+## State and import
 
-`schema.ts` (`validOpening`) przyjmuje `type: "zone"` i `tiled` (boolean, wymagane dla `zone`).
-Brak migracji starych zapisów: stare dane nie mają stref i przechodzą bez zmian.
+`schema.ts` (`validOpening`) accepts `type: "zone"` and `tiled` (boolean, required for `zone`).
+No migration of old saves: old data has no zones and passes unchanged.
 
-## Interfejs
+## Interface
 
-- Przycisk „+ Strefa” obok „+ Drzwi” i „+ Okno” (`WallsStep`).
-- Karta strefy (`OpeningCard`): nagłówek „Strefa”, przełącznik „Płytki w strefie” (domyślnie
-  włączony), te same pola co okno, plus podpowiedź „Górna krawędź: X cm”.
-- Rzut ściany (`WallElevation`): strefa z płytkami = jej płytki widać także ponad `tileHeight`
-  (bez specjalnego tła); strefa bez płytek = otwór z szarym wypełnieniem i etykietą „strefa”.
-  Ściana bez płytek ma nadal swoje tło, a strefy z płytkami rysują się na nim.
-- 3D (`scene/build.ts`): strefa bez płytek to otwór (jak okno); strefa z płytkami
-  i głębokością > 0 to wnęka z tylną ścianką zagłębioną o `revealDepth` i płytkami na bokach
-  oraz górze i dole; strefa z płytkami i głębokością 0 po prostu dokłada płytki do płaszczyzny.
+- A "+ Zone" button next to "+ Door" and "+ Window" (`WallsStep`).
+- The zone card (`OpeningCard`): heading "Zone", a "Tiles in the zone" switch (on by
+  default), the same fields as a window, plus the hint "Top edge: X cm".
+- The wall elevation (`WallElevation`): a zone with tiles = its tiles are visible also above `tileHeight`
+  (no special background); a zone without tiles = an opening with a grey fill and the label "zone".
+  A wall without tiles still has its background, and zones with tiles are drawn on it.
+- 3D (`scene/build.ts`): a zone without tiles is an opening (like a window); a zone with tiles
+  and depth > 0 is a recess with a back wall set back by `revealDepth` and tiles on the sides,
+  top and bottom; a zone with tiles and depth 0 simply adds tiles to the wall plane.
 
-## Do ustalenia przez budującego
+## To be decided by the builder
 
-- Dokładne kolory i etykiety rzutu strefy (według makiety kalkulatora).
-- Czy wnęka w 3D ma też teksturę zdjęcia (pozostaje jak ościeża: bez tekstury).
+- The exact colours and labels of the zone in the elevation (according to the calculator mock-up).
+- Whether the recess in 3D also gets the photo texture (stays like the reveals: no texture).
 
-## Ryzyka
+## Risks
 
-- `surfaceReport` ma wczesne wyjście dla `!ws.tiled`, które trzeba zastąpić regułą 2.
-- Region ściany używany jest w kilku miejscach (liczenie płytek, SVG, 3D); wszystkie
-  muszą dostać ten sam region z jednej funkcji.
+- `surfaceReport` has an early exit for `!ws.tiled`, which has to be replaced by rule 2.
+- The wall region is used in several places (tile counting, SVG, 3D); all of them
+  must get the same region from one function.

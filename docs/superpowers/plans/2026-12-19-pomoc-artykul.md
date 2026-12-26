@@ -1,79 +1,79 @@
-# Pomoc: artykuł o układaniu i liczeniu płytek — Implementation Plan
+# Help: an article on laying and counting tiles — Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Trzy ikony „?" (nagłówek, panel „Opcje układania", wyniki) otwierają okno z krótkim artykułem o metodach liczenia i opcjach układania, z rysunkami SVG.
+**Goal:** Three "?" icons (header, "Layout options" panel, results) open a window with a short article about the counting methods and the layout options, with SVG drawings.
 
-**Architecture:** Stan „otwarte / która część" żyje w `App`; ikony dostają go przez React context (`useHelp().open(section)`), więc nie trzeba przekazywać propsów przez `Header`, `TilesStep`, `LayoutOptions`, `ResultCards`. Poza providerem context jest pustą funkcją, dzięki czemu istniejące testy komponentów działają bez zmian. Okno to nowy `HelpArticle` w stylu istniejącego `.modal`; rysunki to małe komponenty SVG.
+**Architecture:** The "open / which part" state lives in `App`; the icons get it through a React context (`useHelp().open(section)`), so no props need to be passed through `Header`, `TilesStep`, `LayoutOptions`, `ResultCards`. Outside the provider the context is an empty function, so the existing component tests work unchanged. The window is a new `HelpArticle` in the style of the existing `.modal`; the drawings are small SVG components.
 
-**Tech Stack:** React 19, TS strict, Vitest 5 (jsdom per plik: `// @vitest-environment jsdom`), `react-dom/client` + `act` jak w `layoutOptionsFocus.test.tsx`.
+**Tech Stack:** React 19, TS strict, Vitest 5 (jsdom per file: `// @vitest-environment jsdom`), `react-dom/client` + `act` as in `layoutOptionsFocus.test.tsx`.
 
 **Spec:** `docs/superpowers/specs/2026-12-19-pomoc-artykul-design.md`
 
 ## Global Constraints
 
-- Język UI i treści: polski, zdania krótkie, prosty język.
-- Część artykułu: `type HelpSection = "top" | "options" | "results"`; nagłówek → `"top"`, panel → `"options"`, wyniki → `"results"`.
-- Zamknięcie: przycisk „Zamknij", Esc, kliknięcie w tło; fokus wraca na element, z którego otwarto.
-- Stan pomocy nie trafia do projektu ani do zapisu.
-- Bez plików graficznych: rysunki to SVG w kodzie, `role="img"` z `aria-label`.
-- Nazwy opcji w artykule = `RULE_LABELS` z `src/ui/LayoutOptions.tsx` (te same teksty co w panelu).
-- Bez zmian w obliczeniach (`src/engine`).
-- Commity po ścieżkach, z `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+- UI and content language: English, short sentences, plain language.
+- Article part: `type HelpSection = "top" | "options" | "results"`; header → `"top"`, panel → `"options"`, results → `"results"`.
+- Closing: the "Close" button, Esc, a click on the backdrop; focus returns to the element it was opened from.
+- The help state does not go into the project or into the save.
+- No image files: the drawings are SVG in code, `role="img"` with `aria-label`.
+- Option names in the article = `RULE_LABELS` from `src/ui/LayoutOptions.tsx` (the same texts as in the panel).
+- No changes to the calculations (`src/engine`).
+- Commits by path, with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
 
 ## Review Focus
 
-1. Klik „?" wewnątrz `<summary>` nie może zwijać panelu „Opcje układania" (test: zdarzenie `click` ma `defaultPrevented`).
-2. Esc zamyka tylko otwarte okno, a nasłuch znika po zamknięciu (brak wycieku, brak zamykania cudzych okien).
-3. `scrollIntoView` nie istnieje w jsdom ani w starych przeglądarkach: brak wyjątku.
-4. Komponenty z ikoną renderowane bez providera (stare testy) nie wywalają się.
-5. Wąski ekran: rysunki mają `width:100%`, okno się przewija; brak poziomego przewijania.
+1. A click on "?" inside `<summary>` must not collapse the "Layout options" panel (test: the `click` event has `defaultPrevented`).
+2. Esc closes only the open window, and the listener goes away after closing (no leak, no closing other windows).
+3. `scrollIntoView` does not exist in jsdom or in old browsers: no exception.
+4. Components with the icon rendered without a provider (old tests) do not crash.
+5. Narrow screen: the drawings have `width:100%`, the window scrolls; no horizontal scrolling.
 
 ---
 
-### Task 1: Okno z artykułem, rysunki i przycisk „?"
+### Task 1: Article window, drawings and the "?" button
 
 **Files:**
 - Create: `src/ui/help/HelpContext.tsx`
 - Create: `src/ui/help/diagrams.tsx`
 - Create: `src/ui/help/HelpArticle.tsx`
 - Create: `src/ui/help/HelpArticle.test.tsx`
-- Modify: `src/styles.css` (reguły `.help-*`, `.help-btn`)
+- Modify: `src/styles.css` (`.help-*`, `.help-btn` rules)
 
 **Interfaces:**
 - Produces (`HelpContext.tsx`):
   - `export type HelpSection = "top" | "options" | "results";`
-  - `export const HelpContext: React.Context<{ open(section: HelpSection): void }>` z domyślną wartością `{ open: () => {} }`.
-  - `export function HelpButton({ section, label }: { section: HelpSection; label: string }): JSX.Element` — `<button type="button" className="help-btn" aria-label={label}>?</button>`; `onClick` robi `e.preventDefault(); e.stopPropagation(); open(section)`.
+  - `export const HelpContext: React.Context<{ open(section: HelpSection): void }>` with the default value `{ open: () => {} }`.
+  - `export function HelpButton({ section, label }: { section: HelpSection; label: string }): JSX.Element` — `<button type="button" className="help-btn" aria-label={label}>?</button>`; `onClick` does `e.preventDefault(); e.stopPropagation(); open(section)`.
 - Produces (`HelpArticle.tsx`): `export function HelpArticle({ section, onClose }: { section: HelpSection; onClose(): void }): JSX.Element`.
-  - `role="dialog" aria-modal="true" aria-label="Pomoc: układanie i liczenie płytek"` wewnątrz `.modal-backdrop`; przycisk `Zamknij`.
-  - Części z `id`: `help-methods` (metody i różnice), `help-options` (opcje układania). `"top"` przewija do góry, `"results"` do `help-methods`, `"options"` do `help-options`.
-- Produces (`diagrams.tsx`): komponenty bez propsów: `AreaDiagram`, `LayoutDiagram`, `DoorWallDiagram`, `ViewAxisDiagram`, `NoNarrowDiagram`, `WallsMatchFloorDiagram`. Każdy zwraca `<svg viewBox=… role="img" aria-label=…>`; `aria-label` opisuje zasadę jednym zdaniem.
+  - `role="dialog" aria-modal="true" aria-label="Help: tile layout and counting"` inside `.modal-backdrop`; a `Close` button.
+  - Parts with an `id`: `help-methods` (methods and differences), `help-options` (layout options). `"top"` scrolls to the top, `"results"` to `help-methods`, `"options"` to `help-options`.
+- Produces (`diagrams.tsx`): components without props: `AreaDiagram`, `LayoutDiagram`, `DoorWallDiagram`, `ViewAxisDiagram`, `NoNarrowDiagram`, `WallsMatchFloorDiagram`. Each returns `<svg viewBox=… role="img" aria-label=…>`; the `aria-label` describes the rule in one sentence.
 
-- [ ] **Step 1: Napisz testy (RED)** w `HelpArticle.test.tsx` (`// @vitest-environment jsdom`, harness jak w `layoutOptionsFocus.test.tsx`). Testy:
-  - `renderuje części i etykiety opcji z panelu`: `document.body.textContent` zawiera każdą wartość `RULE_LABELS` i teksty „Z powierzchni" oraz „Z ułożenia"; w DOM są `#help-methods` i `#help-options`; każdy z 6 rysunków ma `role="img"`.
-  - `Zamknij, Esc i tło wołają onClose`: trzy osobne `act` (klik przycisku „Zamknij", `document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`, klik w `.modal-backdrop` na samym tle), `onClose` wołane po razie; klik w `.modal` nie woła.
-  - `Esc po odmontowaniu nie woła onClose` (nasłuch usunięty).
-  - `fokus: trafia do "Zamknij" po otwarciu i wraca na element wywołujący po odmontowaniu`.
-  - `scrollIntoView brak w środowisku: bez wyjątku` (jsdom go nie ma; render z `section="options"` nie rzuca).
-  - `HelpButton: klik woła open(section) i ma defaultPrevented` (provider z `vi.fn()`, `button.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))`).
-  - `HelpButton bez providera: klik nie rzuca`.
+- [ ] **Step 1: Write the tests (RED)** in `HelpArticle.test.tsx` (`// @vitest-environment jsdom`, harness as in `layoutOptionsFocus.test.tsx`). Tests:
+  - `renders the parts and the option labels from the panel`: `document.body.textContent` contains every `RULE_LABELS` value and the texts "From the area" and "From the layout"; `#help-methods` and `#help-options` are in the DOM; each of the 6 drawings has `role="img"`.
+  - `Close, Esc and the backdrop call onClose`: three separate `act` calls (click the "Close" button, `document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`, click on the `.modal-backdrop` itself), `onClose` called once each; a click on `.modal` does not call it.
+  - `Esc after unmounting does not call onClose` (listener removed).
+  - `focus: goes to "Close" on opening and returns to the calling element after unmounting`.
+  - `scrollIntoView missing in the environment: no exception` (jsdom does not have it; rendering with `section="options"` does not throw).
+  - `HelpButton: a click calls open(section) and has defaultPrevented` (provider with `vi.fn()`, `button.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))`).
+  - `HelpButton without a provider: a click does not throw`.
 
-- [ ] **Step 2: Uruchom testy, upewnij się, że padają**
+- [ ] **Step 2: Run the tests, make sure they fail**
 
 Run: `npx vitest run src/ui/help/HelpArticle.test.tsx`
-Expected: FAIL (brak modułów).
+Expected: FAIL (no modules).
 
-- [ ] **Step 3: Zaimplementuj `HelpContext.tsx`, `diagrams.tsx`, `HelpArticle.tsx` i style.**
-  - Treść zgodnie ze specyfikacją, część „Treść": (1) Dwie metody liczenia — dwa krótkie akapity + `AreaDiagram` (pole podzielone na równe płytki) i `LayoutDiagram` (układ z docinkami przy brzegu zaznaczonymi kreskowaniem); (2) Dlaczego wyniki się różnią i która liczba jest „Do kupienia" (z ułożenia + stłuczki); (3) Opcje układania: nagłówek `RULE_LABELS[id]` + jedno–dwa zdania + rysunek, w kolejności z panelu; na końcu zdanie o „Start" i o tym, że opcje działają tylko w układzie Prosto, a wyższa ma pierwszeństwo.
-  - Rysunki: planarny rzut, kolory z istniejących zmiennych/palety (`#CDD2D1` fuga, `#fff` płytka, `#1E3A9E` akcent jak w `icons.tsx`), docinki kreskowane; stały `viewBox`, CSS `width:100%; height:auto`.
-  - Fokus: `useEffect` zapamiętuje `document.activeElement`, ustawia fokus na „Zamknij", w cleanupie przywraca; nasłuch `keydown` Esc na `document` z cleanupem; przewijanie: `document.getElementById(...)?.scrollIntoView?.()`.
-  - CSS: `.help-btn` (okrągły ~20 px, `border:1px solid var(--grout)`, tło `var(--tile)`, `color:var(--pencil)`, `:focus-visible` jak `.arrows button`), `.help-article` (nagłówki, `figure` z `figcaption`), `svg { max-width:100%; }`; okno wąskie: `.modal.help-article { max-width:min(640px,100%) }`.
+- [ ] **Step 3: Implement `HelpContext.tsx`, `diagrams.tsx`, `HelpArticle.tsx` and the styles.**
+  - Content as in the spec, "Content" part: (1) Two counting methods — two short paragraphs + `AreaDiagram` (an area divided into equal tiles) and `LayoutDiagram` (a layout with the cut pieces at the edge marked by hatching); (2) Why the results differ and which number is "To buy" (from the layout + breakage); (3) Layout options: heading `RULE_LABELS[id]` + one or two sentences + a drawing, in the order from the panel; at the end a sentence about "Start" and about the options working only in the Straight layout, with a higher one taking precedence.
+  - Drawings: a plan view, colours from existing variables/palette (`#CDD2D1` grout, `#fff` tile, `#1E3A9E` accent as in `icons.tsx`), cut pieces hatched; fixed `viewBox`, CSS `width:100%; height:auto`.
+  - Focus: `useEffect` remembers `document.activeElement`, sets focus on "Close", restores it in the cleanup; a `keydown` Esc listener on `document` with cleanup; scrolling: `document.getElementById(...)?.scrollIntoView?.()`.
+  - CSS: `.help-btn` (round ~20 px, `border:1px solid var(--grout)`, background `var(--tile)`, `color:var(--pencil)`, `:focus-visible` like `.arrows button`), `.help-article` (headings, `figure` with `figcaption`), `svg { max-width:100%; }`; narrow window: `.modal.help-article { max-width:min(640px,100%) }`.
 
-- [ ] **Step 4: Uruchom testy i `npx tsc --noEmit`**
+- [ ] **Step 4: Run the tests and `npx tsc --noEmit`**
 
 Run: `npx vitest run src/ui/help/HelpArticle.test.tsx && npx tsc --noEmit`
-Expected: wszystkie PASS, tsc bez błędów.
+Expected: all PASS, tsc with no errors.
 
 - [ ] **Step 5: Commit**
 
@@ -84,39 +84,39 @@ git commit -m "feat(ui): help article dialog with diagrams and help button"
 
 ---
 
-### Task 2: Podpięcie trzech ikon i stanu w App
+### Task 2: Wiring the three icons and the state in App
 
 **Files:**
-- Modify: `src/App.tsx` (stan `help`, provider, render okna)
-- Modify: `src/ui/Header.tsx` (ikona obok tytułu)
-- Modify: `src/ui/LayoutOptions.tsx` (ikona w `<summary>` po tekście „Opcje układania")
-- Modify: `src/ui/ResultCards.tsx` (ikona w chipie „Różnica metod")
+- Modify: `src/App.tsx` (`help` state, provider, window render)
+- Modify: `src/ui/Header.tsx` (icon next to the title)
+- Modify: `src/ui/LayoutOptions.tsx` (icon in `<summary>` after the text "Layout options")
+- Modify: `src/ui/ResultCards.tsx` (icon in the "Method difference" chip)
 - Test: `src/ui/help/helpWiring.test.tsx`
 
 **Interfaces:**
 - Consumes (Task 1): `HelpContext`, `HelpButton`, `HelpSection`, `HelpArticle`.
-- Produces: brak nowych eksportów. `App` trzyma `const [help, setHelp] = useState<HelpSection | null>(null)`; `HelpContext.Provider value={{ open: setHelp }}` otacza `<div className="app">`; `{help && <HelpArticle section={help} onClose={() => setHelp(null)} />}`.
+- Produces: no new exports. `App` holds `const [help, setHelp] = useState<HelpSection | null>(null)`; `HelpContext.Provider value={{ open: setHelp }}` wraps `<div className="app">`; `{help && <HelpArticle section={help} onClose={() => setHelp(null)} />}`.
 
-- [ ] **Step 1: Napisz testy (RED)** w `helpWiring.test.tsx` (`// @vitest-environment jsdom`):
-  - `App: ikona w nagłówku otwiera artykuł; Zamknij go zamyka` (render `<App />`, klik `button[aria-label="Pomoc: jak liczymy płytki"]`, jest `role="dialog"`, po „Zamknij" brak dialogu).
-  - `ikona przy Opcjach układania otwiera część "options" i nie zwija panelu`: po kliku `details.layout-options` nadal ma atrybut `open`, a dialog istnieje; `#help-options` jest w DOM.
-  - `ikona przy wynikach (Różnica metod) otwiera okno`: `button[aria-label="Pomoc: różnica między metodami"]` w `.results`.
-  - `komponenty bez providera renderują się` (`renderToStaticMarkup(<LayoutOptions …/>)` i `<ResultCards …/>` nie rzucają; istniejące testy dalej przechodzą).
-  Etykiety przycisków (dokładnie): nagłówek `Pomoc: jak liczymy płytki`, panel `Pomoc: opcje układania`, wyniki `Pomoc: różnica między metodami`.
+- [ ] **Step 1: Write the tests (RED)** in `helpWiring.test.tsx` (`// @vitest-environment jsdom`):
+  - `App: the header icon opens the article; Close closes it` (render `<App />`, click `button[aria-label="Help: how we count tiles"]`, there is a `role="dialog"`, after "Close" there is no dialog).
+  - `the icon next to Layout options opens the "options" part and does not collapse the panel`: after the click `details.layout-options` still has the `open` attribute, and a dialog exists; `#help-options` is in the DOM.
+  - `the icon next to the results (Method difference) opens the window`: `button[aria-label="Help: difference between the methods"]` in `.results`.
+  - `components without a provider render` (`renderToStaticMarkup(<LayoutOptions …/>)` and `<ResultCards …/>` do not throw; the existing tests still pass).
+  Button labels (exactly): header `Help: how we count tiles`, panel `Help: layout options`, results `Help: difference between the methods`.
 
-- [ ] **Step 2: Uruchom testy, upewnij się, że padają**
+- [ ] **Step 2: Run the tests, make sure they fail**
 
 Run: `npx vitest run src/ui/help/helpWiring.test.tsx`
-Expected: FAIL (brak ikon).
+Expected: FAIL (no icons).
 
-- [ ] **Step 3: Podepnij ikony i stan** zgodnie z Interfaces. W `Header` ikona sekcji `"top"` w `.brand` po `<h1>`; w `LayoutOptions` wewnątrz `<summary>`; w `ResultCards` jako dziecko chipa `Różnica metod` (po wartości). Nie zmieniaj istniejących tekstów ani kolejności chipów.
+- [ ] **Step 3: Wire up the icons and the state** according to Interfaces. In `Header` the icon for section `"top"` goes in `.brand` after the `<h1>`; in `LayoutOptions` inside `<summary>`; in `ResultCards` as a child of the `Method difference` chip (after the value). Do not change existing texts or the chip order.
 
-- [ ] **Step 4: Pełne testy i typy**
+- [ ] **Step 4: Full tests and types**
 
 Run: `npx tsc --noEmit && npm test`
-Expected: tsc czysty, wszystkie testy PASS (dotychczasowe 332 + nowe).
+Expected: tsc clean, all tests PASS (the existing 332 + the new ones).
 
-- [ ] **Step 5: Sprawdź w przeglądarce** (`app` z `.claude/launch.json`): trzy ikony widoczne; „?" przy panelu nie zwija go; okno przewija do właściwej części; na wąskim ekranie brak poziomego przewijania. Zatrzymaj tylko własny serwer.
+- [ ] **Step 5: Check in the browser** (`app` from `.claude/launch.json`): three icons visible; "?" next to the panel does not collapse it; the window scrolls to the right part; no horizontal scrolling on a narrow screen. Stop only your own server.
 
 - [ ] **Step 6: Commit**
 

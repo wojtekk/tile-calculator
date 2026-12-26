@@ -1,50 +1,50 @@
-# Pomoc: artykuł o układaniu i liczeniu płytek
+# Help: an article on laying and counting tiles
 
-## Po co
-Użytkownik widzi w wynikach „Różnica metod" i panel „Opcje układania", ale nie wie, skąd biorą się liczby ani co robią zasady. Krótka pomoc z rysunkami ma to wyjaśnić tam, gdzie pojawia się pytanie.
+## Why
+In the results the user sees "Method difference" and the "Layout options" panel, but does not know where the numbers come from or what the rules do. A short help with drawings should explain this where the question arises.
 
-## Cele
-- Jedna warstwa (okno) z krótkim artykułem, prostym językiem, tylko o najważniejszych zasadach.
-- Rysunki, które pokazują zasadę na małym planie, bez czytania wzorów.
-- Wejście z trzech miejsc: ikona „?" w nagłówku, przy „Opcje układania" i przy wynikach (obok „Różnica metod"). Dwie ostatnie otwierają artykuł od razu przy właściwej części.
+## Goals
+- One layer (a window) with a short article, in plain language, only about the most important rules.
+- Drawings that show the rule on a small plan, without reading formulas.
+- Entry from three places: the "?" icon in the header, next to "Layout options", and next to the results (beside "Method difference"). The last two open the article straight at the right part.
 
-## Nie-cele
-- Brak edytowalnej treści, brak wyszukiwania, brak wielu artykułów.
-- Brak zmian w obliczeniach i w samych opcjach układania.
-- Brak plików graficznych: rysunki to małe schematy SVG w kodzie.
+## Non-goals
+- No editable content, no search, no multiple articles.
+- No changes to the calculations or to the layout options themselves.
+- No image files: the drawings are small SVG diagrams in code.
 
-## Podejścia (moja decyzja, bo wybrałeś tylko miejsce ikon)
-1. **Okno modalne w stylu istniejącego (`.modal`), treść jako komponenty React (polecam).** Pasuje do aplikacji, rysunki są ostre, tekst i rysunki trzymają się razem, łatwo testować.
-2. Natywny element `<dialog>`. Mniej kodu na fokus, ale inny wygląd i gorsze wsparcie w testach (jsdom).
-3. Panel boczny. Zasłania podgląd 3D i słabo działa na wąskim ekranie.
+## Approaches (my decision, because you only chose the place of the icons)
+1. **A modal window in the style of the existing one (`.modal`), content as React components (recommended).** Fits the app, the drawings are sharp, text and drawings stay together, easy to test.
+2. The native `<dialog>` element. Less code for focus, but a different look and worse support in tests (jsdom).
+3. A side panel. It covers the 3D preview and works badly on a narrow screen.
 
-## Zachowanie
-- Ikona „?" to przycisk z opisem „Pomoc: …". Kliknięcie otwiera okno i przewija do części: nagłówek → od początku, opcje układania → „Opcje układania", wyniki → „Dlaczego dwie liczby".
-- Zamknięcie: przycisk „Zamknij", klawisz Esc, kliknięcie w tło. Fokus wraca na ikonę, z której otwarto.
-- Stan to tylko „otwarte / która część"; nic nie trafia do projektu ani do zapisu.
+## Behaviour
+- The "?" icon is a button labelled "Help: …". Clicking it opens the window and scrolls to the part: header → from the start, layout options → "Layout options", results → "Why the results differ".
+- Closing: the "Close" button, the Esc key, a click on the backdrop. Focus returns to the icon it was opened from.
+- The state is only "open / which part"; nothing goes into the project or into the save.
 
-## Treść (szkic, ~1 ekran na część)
-**1. Dwie metody liczenia**
-- Z powierzchni: powierzchnia netto plus zapas, podzielona przez pole jednej płytki z fugą, zaokrąglona w górę. *Rysunek: pole podzielone na równe płytki.*
-- Z ułożenia: program rozkłada płytki na ścianach i podłodze i liczy każdą sztukę, także uciętą (ucięta płytka zużywa całą), do tego ościeża i stłuczki. *Rysunek: układ z zaznaczonymi docinkami przy brzegu.*
+## Content (draft, ~1 screen per part)
+**1. Two counting methods**
+- By area: the net area plus the allowance, divided by the area of one tile with its joint, rounded up. *Drawing: an area divided into equal tiles.*
+- By layout: the program lays the tiles out on the walls and the floor and counts every piece, including cut ones (a cut tile uses a whole one), plus the reveals and breakage. *Drawing: a layout with the cut pieces at the edge marked.*
 
-**2. Dlaczego wyniki się różnią**
-- Docinki przy krawędziach, wąskie paski, ościeża, inne zapasy (zapas w jednej metodzie, stłuczki w drugiej).
-- „Do kupienia" liczymy z ułożenia, bo ono zna rzeczywiste cięcia. Wynik z powierzchni to kontrola: duża różnica oznacza, że układ ma dużo docinków.
+**2. Why the results differ**
+- Cut pieces at the edges, narrow strips, reveals, different allowances (an allowance in one method, breakage in the other).
+- "To buy" is counted from the layout, because it knows the real cuts. The area result is a cross-check: a large difference means the layout has many cut pieces.
 
-**3. Opcje układania** (tylko układ Prosto; wyższa opcja ma pierwszeństwo)
-- Zacznij od ściany z drzwiami: pełna płytka zaczyna się przy progu (podłoga). *Rysunek: pokój z drzwiami i pierwszym rzędem pełnych płytek.*
-- Wyśrodkuj na osi widoku od drzwi: wzór symetryczny względem osi wejścia (podłoga). *Rysunek: oś od drzwi i symetryczne docinki po obu stronach.*
-- Unikaj wąskich pasków: przesuwa start, gdy brzeg dawałby pasek węższy niż ⅓ płytki. *Rysunek: przed i po.*
-- Pionowe fugi ścian w linii z fugami podłogi (ściany). *Rysunek: fugi ściany przedłużają fugi podłogi.*
-- Start „od środka" / „od lewego narożnika" działa, gdy żadna opcja nie wyznacza startu.
+**3. Layout options** (Straight layout only; a higher option takes precedence)
+- Start from the wall with the door: a whole tile starts at the threshold (floor). *Drawing: a room with a door and a first row of whole tiles.*
+- Centre on the line of sight from the door: a pattern symmetrical about the entrance axis (floor). *Drawing: the axis from the door and symmetrical cut pieces on both sides.*
+- Avoid narrow strips: shifts the start when an edge would give a strip narrower than ⅓ of a tile. *Drawing: before and after.*
+- Vertical wall joints in line with the floor joints (walls). *Drawing: the wall joints continue the floor joints.*
+- The "from the centre" / "from the left corner" start works when no option sets the start.
 
-## Ograniczenia i decyzje wykonawcze (moje)
-- Teksty części 3 muszą zgadzać się z nazwami opcji z panelu (te same etykiety).
-- Rysunki mają stały rozmiar względem szerokości okna i czytelne podpisy; bez animacji.
-- Okno przewija się, gdy jest wyższe niż ekran; na wąskim ekranie rysunki są pod tekstem.
+## Constraints and implementer decisions (mine)
+- The texts of part 3 must match the option names from the panel (the same labels).
+- The drawings have a fixed size relative to the window width and readable captions; no animation.
+- The window scrolls when it is taller than the screen; on a narrow screen the drawings go below the text.
 
-## Zakres testów
-- Okno renderuje wszystkie części i etykiety opcji zgodne z panelem.
-- Ikona z częścią otwiera właściwą część; Esc i „Zamknij" zamykają; fokus wraca.
-- Trzy ikony są obecne (nagłówek, panel, wyniki).
+## Test scope
+- The window renders all parts and the option labels match the panel.
+- An icon with a part opens the right part; Esc and "Close" close it; focus returns.
+- Three icons are present (header, panel, results).

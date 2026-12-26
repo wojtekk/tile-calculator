@@ -1,43 +1,43 @@
-# Podsumowanie płytek w kolorze płytek — projekt (krótki)
+# Results summary in the tile colour: design (short)
 
-## Cel i powód
-Dolny obszar wyników („Ściany", „Podłoga") ma stałe kolory (kobalt, grafit), więc nie widać, o które płytki chodzi. Dodatkowo kwadratowy kafel 140 px jest za duży: przy wąskim ekranie ucina tekst. Kafel ma przyjąć kolor płytek danej powierzchni i zająć mniej miejsca.
+## Goal and reason
+The lower results area ("Walls", "Floor") has fixed colours (cobalt, graphite), so it is not clear which tiles it refers to. The square 140 px tile is also too big: on a narrow screen it cuts off text. The tile should take the colour of that surface's tiles and use less space.
 
-## Cele
-- Tło nagłówka podsumowania = `look.tileColor` płytek tej powierzchni (ściany: `wallTiles.look`, podłoga: `floorTiles.look`).
-- Tekst na nim biały albo czarny, zależnie od tego, który daje wyższy kontrast WCAG z kolorem tła. Przy środkowych szarościach, gdzie żaden nie osiąga 4,5:1, dodać subtelny cień tekstu.
-- Układ nie ucina tekstu na wąskim ekranie (do 320 px): elementy zawijają się, nic nie ma stałej szerokości.
-- Niższy obszar niż dziś.
+## Goals
+- The summary header background = `look.tileColor` of the tiles of that surface (walls: `wallTiles.look`, floor: `floorTiles.look`).
+- Text on it is white or black, depending on which gives the higher WCAG contrast with the background colour. For mid greys, where neither reaches 4.5:1, add a subtle text shadow.
+- The layout does not cut off text on a narrow screen (down to 320 px): elements wrap, nothing has a fixed width.
+- A lower area than today.
 
-## Nie-cele
-- Brak zdjęcia płytki w tle (tekst na zdjęciu słabo się czyta). Używamy samego koloru.
-- Bez zmian w obliczeniach ani w treści liczb. Zmienia się tylko wygląd i układ.
+## Non-goals
+- No tile photo in the background (text on a photo is hard to read). We use the colour only.
+- No changes to the calculations or to the content of the numbers. Only the look and the layout change.
 
-## Podejścia (rozważone)
-- A. Mały kolorowy kafel z liczbą plus lista obok. Zachowuje „płytkowy" charakter, zajmuje najwięcej miejsca.
-- **B. Kolorowy pasek z nazwą i liczbą, pod nim zawijane plakietki z pozycjami. Wybrane przez użytkownika.** Kolor jest największy, zawijanie rozwiązuje ucinanie.
-- C. Jedna tabela. Najgęstsza, ale kolor prawie niewidoczny.
+## Approaches (considered)
+- A. A small coloured tile with the number, plus a list next to it. Keeps the "tile" character, takes the most space.
+- **B. A coloured band with the name and the number, and wrapping chips with the items below it. Chosen by the user.** The colour is the biggest element, and wrapping solves the cut-off text.
+- C. A single table. The densest, but the colour is almost invisible.
 
-## Projekt wariantu B
-- Dwie karty obok siebie (`.results`, 1 kolumna poniżej istniejącego punktu przełamania), każda:
-  - **Pasek** w kolorze płytek: po lewej nazwa („Ściany" / „Podłoga"), po prawej liczba sztuk z `szt.` i tekst opakowań (`packsText`). Pasek zawija się, gdy brakuje miejsca.
-  - **Plakietki** pod paskiem, zawijane (`flex-wrap`): Do kupienia, Klej, Fuga, Netto, Z ułożenia, całe/docinane, ościeża (tylko gdy > 0), Z powierzchni, Różnica metod. Etykiety i wartości jak w dzisiejszej liście `facts`.
-  - Ostrzeżenia (`warn`) i stan błędu (`—` plus komunikaty) pod plakietkami. Stan błędu zachowuje kolor płytek na pasku.
-- Tooltip „Z ułożenia + N % na stłuczki" zostaje na liczbie sztuk.
-- Kontrast: funkcja czysta `readableOn(hex): "#fff" | "#111"` (luminancja względna WCAG), z testem jednostkowym; kolory spoza `#rrggbb` (np. błędne dane z zapisu) dają bezpieczny domyślny wynik, nie wyjątek.
-- Wygląd kafla (fuga wokół, delikatny połysk) można zachować na pasku, jeśli nie zabiera wysokości. To decyzja wykonawcy.
+## Design of variant B
+- Two cards side by side (`.results`, 1 column below the existing breakpoint), each with:
+  - **Band** in the tile colour: the name on the left ("Walls" / "Floor"), the piece count with `pcs` and the pack text (`packsText`) on the right. The band wraps when space runs out.
+  - **Chips** below the band, wrapping (`flex-wrap`): To buy, Adhesive, Grout, Net area, From the layout, whole/cut, reveals (only when > 0), From the area, Method difference. Labels and values as in today's `facts` list.
+  - Warnings (`warn`) and the error state (`—` plus messages) below the chips. The error state keeps the tile colour on the band.
+- The tooltip "From the layout + N % for breakage" stays on the piece count.
+- Contrast: a pure function `readableOn(hex): "#fff" | "#111"` (WCAG relative luminance), with a unit test; colours that are not `#rrggbb` (for example bad data from a saved file) give a safe default result, not an exception.
+- The look of the tile (grout around it, a soft gloss) can be kept on the band if it does not add height. This is the implementer's decision.
 
-## Ograniczenia
-- Zgodność zapisów: bez zmian w schemacie projektu.
-- Stack jak dotąd: React 19, TS strict, Vitest.
-- Bez zależności.
+## Constraints
+- Save compatibility: no change to the project schema.
+- Stack as before: React 19, TS strict, Vitest.
+- No dependencies.
 
-## Moje decyzje (do sprawdzenia)
-- Kolor tekstu: wybór czerni/bieli liczbą, nie stały próg jasności.
-- Mimo wcześniejszego „umiejscowienie" (wiadomość urwana) zakładam, że nie chodziło o przeniesienie obszaru w inne miejsce ekranu. Zostaje pod sceną.
-- Plakietki zamiast listy dwukolumnowej: wszystkie pozycje z dzisiejszej listy zostają widoczne, bez „Szczegółów".
+## My decisions (to check)
+- Text colour: black or white chosen by the number, not by a fixed brightness threshold.
+- Despite the earlier "placement" (the message was cut off), I assume you did not mean moving the area to another place on the screen. It stays below the scene.
+- Chips instead of a two-column list: all items from today's list stay visible, with no "Details".
 
-## Zostawione wykonawcy
-- Dokładne odstępy, rozmiary czcionek, punkt przełamania.
-- Czy pasek zachowuje efekt szkliwa.
-- Nazwy klas CSS.
+## Left to the implementer
+- Exact spacing, font sizes, the breakpoint.
+- Whether the band keeps the glaze effect.
+- CSS class names.

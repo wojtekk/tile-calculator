@@ -1,10 +1,10 @@
-# Opcje układania (tile layout options) Implementation Plan
+# Layout options (tile layout options) Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Add an "Opcje układania" panel: ordered, tickable layout rules (start from the entry-door wall, avoid narrow strips, centre on the view axis, align wall joints with floor joints) that decide where the "Prosto" tile grid starts, shared by 2D, 3D and the counts.
+**Goal:** Add a "Layout options" panel: ordered, tickable layout rules (start from the entry-door wall, avoid narrow strips, centre on the view axis, align wall joints with floor joints) that decide where the "Straight" tile grid starts, shared by 2D, 3D and the counts.
 
-**Architecture:** A pure `planOrigins` cascade (`src/engine/layout/rules.ts`) starts from the old "Start" baseline and walks the ordered rule list; a rule that decides an axis claims it. `layoutTiles` uses it for the "Prosto" pattern, `SurfaceLayout` exposes the chosen `origin` and `applied` rules, and the 3D scene reads that origin instead of computing its own. Rules and the entry door live in `Project` (`layoutRules`, `entryDoorId`), with old saves meaning "all rules off".
+**Architecture:** A pure `planOrigins` cascade (`src/engine/layout/rules.ts`) starts from the old "Start" baseline and walks the ordered rule list; a rule that decides an axis claims it. `layoutTiles` uses it for the "Straight" pattern, `SurfaceLayout` exposes the chosen `origin` and `applied` rules, and the 3D scene reads that origin instead of computing its own. Rules and the entry door live in `Project` (`layoutRules`, `entryDoorId`), with old saves meaning "all rules off".
 
 **Tech Stack:** Vite 8, TypeScript 7 strict, React 19, Three.js, polygon-clipping, Vitest 5.
 
@@ -16,9 +16,9 @@
 - Checks after each task: `npx tsc --noEmit` clean and `npm test` green (Vitest). Project version stays `1`.
 - Rule ids and surfaces (verbatim): `doorWall` (floor), `noNarrow` (floor + wall), `viewAxis` (floor), `wallsMatchFloor` (wall).
 - Default order: floor `doorWall`, `noNarrow`, `viewAxis`; wall `noNarrow`, `wallsMatchFloor`. Default on: `doorWall`, `noNarrow`. Others off.
-- Labels (verbatim): "Zacznij od ściany z drzwiami wejściowymi", "Unikaj wąskich pasków (< ⅓ płytki)", "Wyśrodkuj na osi widoku od drzwi", "Pionowe fugi ścian w linii z fugami podłogi". Panel title "Opcje układania". Door checkbox "Drzwi wejściowe". Inactive caption "Dotyczy układu Prosto". No-door line "Brak drzwi — zasady o drzwiach pominięte." Start field caption "używane, gdy żadna zasada nie ma zastosowania". Hint "Jeśli w korytarzu jest ta sama płytka, ustaw start tak, by fugi przechodziły przez próg."
+- Labels (verbatim): "Start from the wall with the entry door", "Avoid narrow strips (< ⅓ of a tile)", "Centre on the line of sight from the door", "Vertical wall joints in line with floor joints". Panel title "Layout options". Door checkbox "Entry door". Inactive caption "Applies to the Straight pattern". No-door line "No door — the door rules are skipped." Start field caption "used when no rule applies". Hint "If the hallway has the same tile, set the start so the joints run across the threshold."
 - Narrow threshold is the same as `narrowPieces` in `src/engine/count.ts`: a piece narrower than `w/3` or `h/3` (minus EPS).
-- Rules apply only to pattern `straight`. Karo and Jodełka are unchanged.
+- Rules apply only to pattern `straight`. Diamond and Herringbone are unchanged.
 - Backward compatibility: a saved project without `layoutRules` loads with all rules **off** and `entryDoorId: null`, and must give identical tiles to before. `defaultProject()` gets the defaults.
 - Area results of `defaultProject()` must not change (`wallsNet` 198929, floor 46564). Pinned tile counts may change only because of the new default rules; update those pins deliberately.
 - Style: match existing code (terse, strict types, no new dependencies). Commit by path; every commit message ends with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. No push, no merge.
@@ -27,10 +27,10 @@
 ## Review Focus
 
 1. Entry door on an inner wall of an L/T room (not on a bbox edge): the grid must anchor on that wall's line (Task 2 unit test + Task 4 integration test on the default L project).
-2. Stale or removed `entryDoorId`, and a project with no doors while `doorWall` is on: no crash, baseline origin, UI line "Brak drzwi — zasady o drzwiach pominięte." (Tasks 1, 2, 5).
+2. Stale or removed `entryDoorId`, and a project with no doors while `doorWall` is on: no crash, baseline origin, UI line "No door — the door rules are skipped." (Tasks 1, 2, 5).
 3. Tile rotation 90 and all four room rotations: `w`/`h` swap and the wall's interior side flips; the grid must still start with a full tile at the door wall (Task 2).
 4. Old saves and imports: no `layoutRules` loads with rules off and identical tiles; garbage `layoutRules` is rejected, not half-loaded (Task 1, Task 4).
-5. Patterns other than straight and rules that cannot apply (no floor yet for `wallsMatchFloor`): ignored, no origin change, panel inactive for Karo/Jodełka (Tasks 2, 4, 5, 7).
+5. Patterns other than straight and rules that cannot apply (no floor yet for `wallsMatchFloor`): ignored, no origin change, panel inactive for Diamond/Herringbone (Tasks 2, 4, 5, 7).
 
 ---
 
@@ -131,7 +131,7 @@
 
 ---
 
-### Task 5: "Opcje układania" panel
+### Task 5: "Layout options" panel
 
 **Files:**
 - Create: `src/ui/LayoutOptions.tsx`
@@ -140,19 +140,19 @@
 
 **Interfaces:**
 - Consumes: `RuleState`, `RuleId`, `Surface`, `Action` (`setRule`, `moveRule`), `appliedRules` and `Layout` (Task 4), `pickEntryDoor` (Task 2).
-- Produces: `LayoutOptions({ surface, rules, straight, hasDoor, applied, dispatch })` where `straight: boolean` (pattern is Prosto), `hasDoor: boolean`, `applied: RuleId[]`. Exports `RULE_LABELS: Record<RuleId, string>` and `APPLIED_TEXT: Record<RuleId, string>` ("od ściany z drzwiami", "bez wąskich pasków", "na osi widoku", "fugi w linii z podłogą"). `TilesStep` props become `{ project, issues, layout, dispatch }`.
+- Produces: `LayoutOptions({ surface, rules, straight, hasDoor, applied, dispatch })` where `straight: boolean` (pattern is Straight), `hasDoor: boolean`, `applied: RuleId[]`. Exports `RULE_LABELS: Record<RuleId, string>` and `APPLIED_TEXT: Record<RuleId, string>` ("from the door wall", "no narrow strips", "on the line of sight", "joints in line with the floor"). `TilesStep` props become `{ project, issues, layout, dispatch }`.
 
-Behaviour: a collapsible block (`<details open>`) titled "Opcje układania", one row per rule in list order: ▲ and ▼ buttons (`disabled` at the ends, `aria-label` "Przesuń wyżej: <label>" / "Przesuń niżej: <label>"), a checkbox (`.toggle` style) with the label. Under the list: "Zastosowano: …" with `APPLIED_TEXT` of the applied rules in list order joined by ", " (omitted when none); when `!hasDoor` and the surface is floor, the line "Brak drzwi — zasady o drzwiach pominięte."; on the floor, the door-threshold hint. When `!straight` the whole block is disabled (inputs `disabled`) with the caption "Dotyczy układu Prosto". The "Start" label in `TilesStep` gets the caption under the grid ("używane, gdy żadna zasada nie ma zastosowania") as a `.hint`. The block goes directly under the `grid3` fields.
+Behaviour: a collapsible block (`<details open>`) titled "Layout options", one row per rule in list order: ▲ and ▼ buttons (`disabled` at the ends, `aria-label` "Move up: <label>" / "Move down: <label>"), a checkbox (`.toggle` style) with the label. Under the list: "Applied: …" with `APPLIED_TEXT` of the applied rules in list order joined by ", " (omitted when none); when `!hasDoor` and the surface is floor, the line "No door — the door rules are skipped."; on the floor, the door-threshold hint. When `!straight` the whole block is disabled (inputs `disabled`) with the caption "Applies to the Straight pattern". The "Start" label in `TilesStep` gets the caption under the grid ("used when no rule applies") as a `.hint`. The block goes directly under the `grid3` fields.
 
-- [ ] **Step 1: Write failing tests** with `renderToStaticMarkup`: floor render contains the three floor labels in order and not the wall labels; the first row's ▲ is `disabled` and the last row's ▼ is `disabled`; aria-labels present; checked boxes match `on`; `applied: ["doorWall","noNarrow"]` renders "Zastosowano: od ściany z drzwiami, bez wąskich pasków"; `hasDoor: false` on floor renders the no-door line, on wall it does not; `straight: false` renders "Dotyczy układu Prosto" and `disabled` inputs; wall render lists the two wall labels. Also one `TilesStep` render test: the default project shows "Opcje układania" and the Start caption.
+- [ ] **Step 1: Write failing tests** with `renderToStaticMarkup`: floor render contains the three floor labels in order and not the wall labels; the first row's ▲ is `disabled` and the last row's ▼ is `disabled`; aria-labels present; checked boxes match `on`; `applied: ["doorWall","noNarrow"]` renders "Applied: from the door wall, no narrow strips"; `hasDoor: false` on floor renders the no-door line, on wall it does not; `straight: false` renders "Applies to the Straight pattern" and `disabled` inputs; wall render lists the two wall labels. Also one `TilesStep` render test: the default project shows "Layout options" and the Start caption.
 - [ ] **Step 2: Run** `npm test -- src/ui/layoutOptions.test.tsx`. Expected: FAIL.
 - [ ] **Step 3: Implement** the component, wire it in `TilesStep` (`rules = project.layoutRules[surface === "wall" ? "wall" : "floor"]`, `hasDoor = pickEntryDoor(project) !== null`, `applied = appliedRules(layout, surface)`), pass `layout` from `App.tsx`, add minimal CSS reusing the app palette (grout border, 6px radius, 12px `.hint` text, small arrow buttons).
-- [ ] **Step 4: Run** `npx tsc --noEmit` and `npm test`. Expected: PASS. Then check in the browser with the preview tools: toggle a rule, move one with ▲▼, watch the "Zastosowano" line and the 2D floor change; switch to Karo and confirm the block is inactive; no console errors.
+- [ ] **Step 4: Run** `npx tsc --noEmit` and `npm test`. Expected: PASS. Then check in the browser with the preview tools: toggle a rule, move one with ▲▼, watch the "Applied" line and the 2D floor change; switch to Diamond and confirm the block is inactive; no console errors.
 - [ ] **Step 5: Commit** `git add src/ui/LayoutOptions.tsx src/ui/TilesStep.tsx src/App.tsx src/styles.css src/ui/layoutOptions.test.tsx` then `git commit -m "feat(ui): layout options panel in the tiles step"`.
 
 ---
 
-### Task 6: "Drzwi wejściowe" on the door card
+### Task 6: "Entry door" on the door card
 
 **Files:**
 - Modify: `src/ui/OpeningCard.tsx`, `src/ui/WallsStep.tsx`
@@ -160,7 +160,7 @@ Behaviour: a collapsible block (`<details open>`) titled "Opcje układania", one
 
 **Interfaces:**
 - Consumes: `setEntryDoor` action (Task 1), `pickEntryDoor` (Task 2).
-- Produces: `OpeningCard` gets optional props `entry?: boolean` and `onEntryChange?(on: boolean): void`; the checkbox "Drzwi wejściowe" renders only for `type === "door"` when `onEntryChange` is given. `WallsStep` passes `entry={project.entryDoorId === o.id}` and `onEntryChange={on => dispatch({ type: "setEntryDoor", id: on ? o.id : null })}` for doors, and renders `<p className="hint">` "Używane jako wejściowe, dopóki nie wskażesz innych drzwi." under the card of the default-picked door when `entryDoorId` does not match any door.
+- Produces: `OpeningCard` gets optional props `entry?: boolean` and `onEntryChange?(on: boolean): void`; the checkbox "Entry door" renders only for `type === "door"` when `onEntryChange` is given. `WallsStep` passes `entry={project.entryDoorId === o.id}` and `onEntryChange={on => dispatch({ type: "setEntryDoor", id: on ? o.id : null })}` for doors, and renders `<p className="hint">` "Used as the entry door until you pick another door." under the card of the default-picked door when `entryDoorId` does not match any door.
 
 - [ ] **Step 1: Write failing tests:** door card with `onEntryChange` shows the checkbox, checked iff `entry`; window and zone cards never show it; the card without the prop renders as before; `WallsStep` for the default project (door on wall E, `entryDoorId: null`) shows the default-door hint on wall E and an unchecked box; with `entryDoorId: "door-1"` the box is checked and the hint is gone.
 - [ ] **Step 2: Run** `npm test -- src/ui/layoutOptions.test.tsx src/ui/zone.test.tsx`. Expected: FAIL on the new tests.
@@ -178,7 +178,7 @@ Behaviour: a collapsible block (`<details open>`) titled "Opcje układania", one
 
 **Interfaces:**
 - Consumes: `FloorGrid`, `WallLink`, `PlanCtx` (declared in Task 2), floor `SurfaceLayout.origin` (Task 4).
-- Produces: `wallLink(p: Project, id: WallId): WallLink | null` in `entry.ts` — the wall's `u = 0` end sits at `start` on the floor `axis` (`"x"` for horizontal walls, `"y"` for vertical), `dir` is `+1`/`−1` in floor coordinates (y up). `computeLayout` passes, for each wall, `floor: { origin: floorLayout.origin, w, h, g }` (from `tileDims(p.floorTiles)`, only when the floor pattern is straight and its origin is non-null) and `wall: wallLink(p, id)`. `planOrigins` handles `wallsMatchFloor` (wall surface, unclaimed x axis, needs `ctx.floor` and `ctx.wall`): the first vertical joint of the wall (a tile start edge) lands on the nearest floor tile-start edge, converted into wall coordinates `u`; claim and report only when `x0` changes. When wall and floor tile pitch differ, only the first joint aligns. In `LayoutOptions`, for the wall surface, a hint under the list "Pełne wyrównanie tylko przy tej samej płytce na ścianach i podłodze." shown when the pitches differ.
+- Produces: `wallLink(p: Project, id: WallId): WallLink | null` in `entry.ts` — the wall's `u = 0` end sits at `start` on the floor `axis` (`"x"` for horizontal walls, `"y"` for vertical), `dir` is `+1`/`−1` in floor coordinates (y up). `computeLayout` passes, for each wall, `floor: { origin: floorLayout.origin, w, h, g }` (from `tileDims(p.floorTiles)`, only when the floor pattern is straight and its origin is non-null) and `wall: wallLink(p, id)`. `planOrigins` handles `wallsMatchFloor` (wall surface, unclaimed x axis, needs `ctx.floor` and `ctx.wall`): the first vertical joint of the wall (a tile start edge) lands on the nearest floor tile-start edge, converted into wall coordinates `u`; claim and report only when `x0` changes. When wall and floor tile pitch differ, only the first joint aligns. In `LayoutOptions`, for the wall surface, a hint under the list "Full alignment only with the same tile on the walls and the floor." shown when the pitches differ.
 
 - [ ] **Step 1: Write failing tests:** `wallLink` for a horizontal and a vertical wall in a rect room at rotation 0 and 90: converting `u` to floor coordinates with `start + dir*u` for `u = 0` and `u = length` hits the wall's two corners in floor coordinates (compare with `wallSegments` + the y flip). Property test in `rules.test.ts`: with equal wall and floor pitch, every wall tile start edge mapped through `start + dir*u` coincides (mod EPS) with some floor tile start edge `floor.origin[axis] + k*pitch`; with different pitches the first wall joint coincides with the nearest floor one. In `results.test.ts`: on the default project with `wallsMatchFloor` turned on, the same property holds for wall A's tiles against the computed floor tiles, and with the floor pattern diamond the rule changes nothing.
 - [ ] **Step 2: Run** `npm test -- src/engine/layout/rules.test.ts src/engine/results.test.ts`. Expected: FAIL.
@@ -194,5 +194,5 @@ Behaviour: a collapsible block (`<details open>`) titled "Opcje układania", one
 
 - [ ] **Step 1: Run** `npx tsc --noEmit` and `npm test`. Expected: clean and all green.
 - [ ] **Step 2: Run** `npm run build`. Expected: succeeds.
-- [ ] **Step 3: Browser pass** (preview tools, desktop): default project loads; floor "Zastosowano" shows the door-wall rule; reorder rules and see "Zastosowano" and the 2D floor react; rotate the room 90 and confirm the grid still starts at the door wall; delete the only door and see "Brak drzwi — zasady o drzwiach pominięte."; import a JSON saved without `layoutRules` and confirm all boxes are unticked and the tile counts equal the pre-change ones; no console errors. Report anything not checked.
+- [ ] **Step 3: Browser pass** (preview tools, desktop): default project loads; floor "Applied" shows the door-wall rule; reorder rules and see "Applied" and the 2D floor react; rotate the room 90 and confirm the grid still starts at the door wall; delete the only door and see "No door — the door rules are skipped."; import a JSON saved without `layoutRules` and confirm all boxes are unticked and the tile counts equal the pre-change ones; no console errors. Report anything not checked.
 - [ ] **Step 4:** Do not merge or push; hand back with the list of checked and unchecked items.

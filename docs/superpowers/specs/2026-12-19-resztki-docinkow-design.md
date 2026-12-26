@@ -1,71 +1,71 @@
-# Resztki docinków w metodzie „Z ułożenia” — projekt
+# Offcuts of cut pieces in the "From the layout" method — design
 
-## Po co
+## Why
 
-Dziś metoda „Z ułożenia” liczy każdy docinek jako osobną całą płytkę. Glazurnik robi inaczej: jeśli po odcięciu zostaje resztka większa niż kolejny docinek (z zapasem na cięcie), kładzie ją w innym miejscu. Przez to „Do kupienia” jest zawyżone, najbardziej w małych pomieszczeniach, gdzie wiele płytek idzie tylko na wąskie paski przy ścianach. Chcemy liczyć tak jak w praktyce i opisać to w pomocy.
+Today the "From the layout" method counts every cut piece as a separate whole tile. A tiler works differently: if the offcut left after a cut is larger than the next cut piece (with an allowance for the cut), they lay it somewhere else. As a result "To buy" is overstated, most of all in small rooms, where many tiles go only into narrow strips at the walls. We want to count the way it is done in practice and describe it in the help.
 
-## Cele
+## Goals
 
-- W układzie „Prosto” docinki mogą pochodzić z resztek innych płytek tej samej powierzchni.
-- Nowe pole „Zapas na cięcie” w ustawieniach płytek (cm, domyślnie 1). Każda powierzchnia ma własne.
-- Wynik pokazuje, ile docinków wyszło z resztek.
-- Pomoc opisuje nową zasadę prostym językiem, z rysunkiem.
+- In the "Straight" layout, cut pieces can come from the offcuts of other tiles of the same surface.
+- A new field "Cutting allowance" in the tile settings (cm, default 1). Each surface has its own.
+- The result shows how many cut pieces came from offcuts.
+- The help describes the new rule in plain language, with a drawing.
 
-## Poza zakresem
+## Out of scope
 
-- Jodełka i karo: każdy docinek dalej zużywa jedną płytkę. Pomoc mówi to wprost.
-- Dopasowywanie prawdziwych kształtów (trójkąty, wielokąty).
-- Łączenie resztek ze ścian z paskami na ościeżach. Ościeża liczymy jak dziś, bo już dzielą płytki na paski między sobą.
-- Rysowanie w widoku 3D lub na rozwinięciu ściany, który docinek pochodzi z której płytki.
-- Metoda „Z powierzchni”: bez zmian.
+- Herringbone and diamond: every cut piece still uses one tile. The help says this plainly.
+- Matching real shapes (triangles, polygons).
+- Combining offcuts from the walls with the strips on the reveals. We count reveals as today, because they already share tiles between themselves as strips.
+- Drawing in the 3D view or on the wall elevation which cut piece comes from which tile.
+- The "From the area" method: unchanged.
 
-## Czego nie chcemy
+## What we do not want
 
-- Wyniku zaniżonego względem praktyki. Jeśli coś jest niepewne, liczymy ostrożnie (więcej płytek, nie mniej).
-- Łączenia resztek między podłogą a ścianami: to różne płytki.
+- A result lower than in practice. If something is uncertain, we count conservatively (more tiles, not fewer).
+- Combining offcuts between the floor and the walls: they are different tiles.
 
-## Wybrane podejście
+## Chosen approach
 
-Rozważone:
+Considered:
 
-- **A. Tylko „Prosto”, docinki jako prostokąty (wybrane).** Najczęstszy przypadek i najprostsze wyjaśnienie.
-- **B. Wszystkie układy, w układzie współrzędnych płytki.** Więcej kodu, a w karo i jodełce prawie nic nie zyskuje, bo prostokąt obejmujący połówkę płytki to cała płytka.
-- **C. Prawdziwe kształty.** Odrzucone: trudne, niesprawdzalne i trudne do opisania.
+- **A. "Straight" only, cut pieces as rectangles (chosen).** The most common case and the simplest explanation.
+- **B. All layouts, in the tile's own coordinate system.** More code, and in diamond and herringbone it gains almost nothing, because the rectangle enclosing half a tile is a whole tile.
+- **C. Real shapes.** Rejected: hard, unverifiable and hard to describe.
 
-## Zasada liczenia (A)
+## Counting rule (A)
 
-Dotyczy jednej powierzchni: wszystkie ściany razem albo podłoga. Tylko gdy wzór to „Prosto”.
+It applies to one surface: all walls together, or the floor. Only when the pattern is "Straight".
 
-1. Płytki całe liczymy jak dziś.
-2. Każdy docinek zastępujemy prostokątem, który go obejmuje (`bbox` kawałka). Docinki przy skosach liczymy więc ostrożnie.
-3. Docinki sortujemy od największego pola do najmniejszego.
-4. Każdy docinek kładziemy w pierwszej wolnej resztce, w której się mieści (szerokość ≤ szerokość resztki i wysokość ≤ wysokość resztki). Gdy żadna nie pasuje, otwieramy nową płytkę (resztka = cała płytka w kierunku z ustawienia „pionowo/poziomo”).
-5. Resztki nie obracamy o 90°, żeby nie zmieniać kierunku płytki. Obrót o 180° nic nie zmienia w prostokącie, więc jest dozwolony bez dodatkowej logiki.
-6. Po położeniu docinka resztka dzieli się cięciem przez całą płytkę („gilotyną”) na dwa prostokąty: pas obok docinka i pas nad nim. Każde cięcie zabiera zapas na cięcie. Gdy docinek ma pełną szerokość lub wysokość resztki, w tym kierunku nie ma cięcia ani straty. Prostokąty o szerokości lub wysokości ≤ 0 odpadają.
-7. Kierunek pierwszego cięcia: tak, żeby większy z dwóch nowych prostokątów był jak największy (zostaje użyteczna resztka, a nie dwa wąskie paski).
-8. Liczba płytek na docinki = liczba otwartych płytek. „Z ułożenia” = płytki całe + płytki na docinki + płytki na ościeża. Zapas na stłuczki liczymy od tej sumy jak dziś.
+1. Whole tiles are counted as today.
+2. Each cut piece is replaced by the rectangle that encloses it (the `bbox` of the piece). Cut pieces at slants are therefore counted conservatively.
+3. Cut pieces are sorted from the largest area to the smallest.
+4. Each cut piece is placed in the first free offcut it fits in (width ≤ offcut width and height ≤ offcut height). When none fits, we open a new tile (offcut = a whole tile in the direction set by the "vertical/horizontal" setting).
+5. Offcuts are not rotated by 90°, so as not to change the direction of the tile. A 180° rotation changes nothing in a rectangle, so it is allowed without extra logic.
+6. After a cut piece is placed, the offcut is split by a cut across the whole tile (a "guillotine" cut) into two rectangles: a strip beside the cut piece and a strip above it. Each cut takes the cutting allowance. When the cut piece has the full width or height of the offcut, there is no cut and no loss in that direction. Rectangles with a width or height ≤ 0 are dropped.
+7. Direction of the first cut: so that the larger of the two new rectangles is as large as possible (a useful offcut stays, not two narrow strips).
+8. The number of tiles for cut pieces = the number of opened tiles. "From the layout" = whole tiles + tiles for cut pieces + tiles for reveals. The allowance for breakage is counted from this sum as today.
 
-Liczba docinków (`cut`) zostaje bez zmian. Nowe pole wyniku `fromOffcuts` = docinki − płytki na docinki.
+The number of cut pieces (`cut`) stays unchanged. The new result field `fromOffcuts` = cut pieces − tiles for cut pieces.
 
-## Pole „Zapas na cięcie”
+## The "Cutting allowance" field
 
-- `TileSettings.cutMargin: number`, w cm, domyślnie 1, ≥ 0. Walidacja jak „Na stłuczki” (liczba skończona, nieujemna).
-- Stare zapisane projekty i pliki bez tego pola: przyjmujemy 1, zamiast odrzucać projekt.
-- W formularzu płytek obok pól zapasu, z etykietą „Zapas na cięcie (z ułożenia)” i jednostką cm. Pokazujemy je tylko dla wzoru „Prosto”, bo tylko tam działa (decyzja projektowa).
+- `TileSettings.cutMargin: number`, in cm, default 1, ≥ 0. Validation like "For breakage" (a finite, non-negative number).
+- Old saved projects and files without this field: we assume 1, instead of rejecting the project.
+- In the tile form next to the allowance fields, labelled "Cutting allowance (from layout)" with the unit cm. We show it only for the "Straight" pattern, because it only works there (a design decision).
 
-## Wynik
+## Result
 
-- Nowa szara plakietka „Z resztek” z liczbą docinków, które wyszły z resztek. Pokazywana tylko, gdy ta liczba jest większa od 0 (decyzja projektowa).
-- „Całe / docinane” bez zmian.
+- A new grey chip "From offcuts" with the number of cut pieces that came from offcuts. Shown only when this number is greater than 0 (a design decision).
+- "Whole / cut" unchanged.
 
-## Pomoc
+## Help
 
-- Opis „Z ułożenia”: zamiast „Każda docięta zużywa całą płytkę” zdanie w rodzaju: „Docinek tniemy z płytki. Jeśli zostanie resztka większa niż inny docinek plus zapas na cięcie, kładziemy ją tam. Tylko przy układzie Prosto”.
-- Mały rysunek: jedna płytka podzielona na pasek przy lewej ścianie i pasek przy prawej, z zaznaczonym rzazem.
-- Lista „Dlaczego wyniki się różnią” zostaje, z drobną korektą słów, jeśli przestanie pasować.
+- The description of "From the layout": instead of "Every cut piece uses a whole tile", a sentence such as: "A cut piece is cut from a tile. If the leftover is larger than another cut piece plus the cutting allowance, we use it there. Straight layout only".
+- A small drawing: one tile divided into a strip at the left wall and a strip at the right wall, with the kerf marked.
+- The "Why the results differ" list stays, with a small wording fix if it stops fitting.
 
-## Dla wykonawcy
+## For the implementer
 
-- Gdzie umieścić pakowanie (osobny moduł w `src/engine`, np. `offcuts.ts`) i jak nazwać funkcję.
-- Tolerancja przy porównaniu wymiarów (kawałki z obcinania wielokątów mogą mieć 1e-7 różnicy).
-- Dokładne brzmienie tekstów w pomocy i podpowiedzi pod polem.
+- Where to put the packing (a separate module in `src/engine`, for example `offcuts.ts`) and what to name the function.
+- Tolerance when comparing dimensions (pieces from polygon clipping can differ by 1e-7).
+- The exact wording of the texts in the help and of the hint under the field.
